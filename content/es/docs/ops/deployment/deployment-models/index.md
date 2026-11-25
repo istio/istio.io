@@ -1,6 +1,6 @@
 ---
-title: Deployment Models
-description: Describes the options and considerations when configuring your Istio deployment.
+title: Modelos de despliegue
+description: Describe las opciones y consideraciones al configurar tu despliegue de Istio.
 weight: 20
 keywords:
   - single-cluster
@@ -20,555 +20,555 @@ owner: istio/wg-environments-maintainers
 test: n/a
 ---
 
-When configuring a production deployment of Istio, you need to answer a number of questions.
-Will the mesh be confined to a single {{< gloss >}}cluster{{< /gloss >}} or distributed across
-multiple clusters? Will all the services be located in a single fully connected network, or will
-gateways be required to connect services across multiple networks? Is there a single
-{{< gloss >}}control plane{{< /gloss >}}, potentially shared across clusters,
-or are there multiple control planes deployed to ensure high availability (HA)?
-Are all clusters going to be connected into a single {{< gloss >}}multicluster{{< /gloss >}}
-service mesh or will they be federated into a {{< gloss >}}multi-mesh{{< /gloss >}} deployment?
+Al configurar un despliegue de Istio en producción, necesitas responder a varias preguntas.
+¿El mesh estará limitado a un único {{< gloss "cluster" >}}clúster{{< /gloss >}} o se distribuirá entre
+varios clústeres? ¿Todos los servicios estarán ubicados en una única red completamente conectada, o se requerirán
+gateways para conectar servicios entre varias redes? ¿Hay un único
+{{< gloss >}}control plane{{< /gloss >}}, potencialmente compartido entre clústeres,
+o hay varios control planes desplegados para garantizar la alta disponibilidad (HA)?
+¿Se conectarán todos los clústeres en un único service mesh {{< gloss "multicluster" >}}multiclúster{{< /gloss >}}
+o se federarán en un despliegue {{< gloss >}}multi-mesh{{< /gloss >}}?
 
-All of these questions, among others, represent independent dimensions of configuration for an Istio deployment.
+Todas estas preguntas, entre otras, representan dimensiones independientes de configuración de un despliegue de Istio.
 
-1. single or multiple cluster
-1. single or multiple network
-1. single or multiple control plane
-1. single or multiple mesh
+1. uno o varios clústeres
+1. una o varias redes
+1. uno o varios control planes
+1. uno o varios meshes
 
-In a production environment involving multiple clusters, you can use a mix
-of deployment models. For example, having more than one control plane is recommended for HA,
-but you could achieve this for a 3 cluster deployment by deploying 2 clusters with
-a single shared control plane and then adding the third cluster with a second
-control plane in a different network. All three clusters could then be configured
-to share both control planes so that all the clusters have 2 sources of control
-to ensure HA.
+En un entorno de producción con varios clústeres, puedes usar una combinación
+de modelos de despliegue. Por ejemplo, se recomienda tener más de un control plane para la HA,
+pero podrías lograrlo en un despliegue de 3 clústeres desplegando 2 clústeres con
+un único control plane compartido y luego añadiendo el tercer clúster con un segundo
+control plane en una red diferente. Después, los tres clústeres podrían configurarse
+para compartir ambos control planes, de modo que todos los clústeres tengan 2 fuentes de control
+para garantizar la HA.
 
-Choosing the right deployment model depends on the isolation, performance,
-and HA requirements for your use case. This guide describes the various options and
-considerations when configuring your Istio deployment.
+Elegir el modelo de despliegue adecuado depende de los requisitos de aislamiento, rendimiento
+y HA de tu caso de uso. Esta guía describe las distintas opciones y
+consideraciones al configurar tu despliegue de Istio.
 
-## Cluster models
+## Modelos de clúster {#cluster-models}
 
-The workload instances of your application run in one or more
-{{< gloss "cluster" >}}clusters{{< /gloss >}}. For isolation, performance, and
-high availability, you can confine clusters to availability zones and regions.
+Las instancias de workload de tu aplicación se ejecutan en uno o más
+{{< gloss "cluster" >}}clústeres{{< /gloss >}}. Para lograr aislamiento, rendimiento y
+alta disponibilidad, puedes limitar los clústeres a zonas de disponibilidad y regiones.
 
-Production systems, depending on their requirements, can run across multiple
-clusters spanning a number of zones or regions, leveraging cloud load balancers
-to handle things like locality and zonal or regional fail over.
+Los sistemas de producción, según sus requisitos, pueden ejecutarse en varios
+clústeres que abarcan varias zonas o regiones, aprovechando los balanceadores de carga en la nube
+para gestionar aspectos como la localidad y el failover zonal o regional.
 
-In most cases, clusters represent boundaries for configuration and endpoint
-discovery. For example, each Kubernetes cluster has an API Server which manages
-the configuration for the cluster as well as serving
-{{< gloss >}}service endpoint{{< /gloss >}} information as pods are brought up
-or down. Since Kubernetes configures this behavior on a per-cluster basis, this
-approach helps limit the potential problems caused by incorrect configurations.
+En la mayoría de los casos, los clústeres representan límites para la configuración y el descubrimiento
+de endpoints. Por ejemplo, cada clúster de Kubernetes tiene un API Server que gestiona
+la configuración del clúster y, además, sirve la información de los
+{{< gloss "service endpoint" >}}endpoints de servicio{{< /gloss >}} a medida que los pods se levantan
+o se detienen. Como Kubernetes configura este comportamiento por clúster, este
+enfoque ayuda a limitar los posibles problemas causados por configuraciones incorrectas.
 
-In Istio, you can configure a single service mesh to span any number of
-clusters.
+En Istio, puedes configurar un único service mesh para que abarque cualquier número de
+clústeres.
 
-### Single cluster
+### Clúster único
 
-In the simplest case, you can confine an Istio mesh to a single
-{{< gloss >}}cluster{{< /gloss >}}. A cluster usually operates over a
-[single network](#single-network), but it varies between infrastructure
-providers. A single cluster and single network model includes a control plane,
-which results in the simplest Istio deployment.
+En el caso más simple, puedes limitar un mesh de Istio a un único
+{{< gloss "cluster" >}}clúster{{< /gloss >}}. Un clúster normalmente opera sobre una
+[red única](#single-network), aunque esto varía entre proveedores de
+infraestructura. Un modelo de clúster único y red única incluye un control plane,
+lo que da lugar al despliegue de Istio más simple.
 
 {{< image width="50%"
     link="single-cluster.svg"
-    alt="A service mesh with a single cluster"
-    title="Single cluster"
-    caption="A service mesh with a single cluster"
+    alt="Un service mesh con un único clúster"
+    title="Clúster único"
+    caption="Un service mesh con un único clúster"
     >}}
 
-Single cluster deployments offer simplicity, but lack other features, for
-example, fault isolation and fail over. If you need higher availability, you
-should use multiple clusters.
+Los despliegues de un único clúster ofrecen simplicidad, pero carecen de otras funcionalidades, por
+ejemplo, el aislamiento de fallos y el failover. Si necesitas una mayor disponibilidad,
+deberías usar varios clústeres.
 
-### Multiple clusters
+### Varios clústeres {#multiple-clusters}
 
-You can configure a single mesh to include
-multiple {{< gloss "cluster" >}}clusters{{< /gloss >}}. Using a
-{{< gloss >}}multicluster{{< /gloss >}} deployment within a single mesh affords
-the following capabilities beyond that of a single cluster deployment:
+Puedes configurar un único mesh para que incluya
+varios {{< gloss "cluster" >}}clústeres{{< /gloss >}}. Usar un despliegue
+{{< gloss "multicluster" >}}multiclúster{{< /gloss >}} dentro de un único mesh ofrece
+las siguientes capacidades, más allá de las de un despliegue de un único clúster:
 
-- Fault isolation and fail over: `cluster-1` goes down, fail over to `cluster-2`.
-- Location-aware routing and fail over: Send requests to the nearest service.
-- Various [control plane models](#control-plane-models): Support different
-  levels of availability.
-- Team or project isolation: Each team runs its own set of clusters.
+- Aislamiento de fallos y failover: si `cluster-1` cae, se hace failover a `cluster-2`.
+- Enrutamiento y failover según la ubicación: envía las solicitudes al servicio más cercano.
+- Distintos [modelos de control plane](#control-plane-models): soportan distintos
+  niveles de disponibilidad.
+- Aislamiento por equipo o proyecto: cada equipo ejecuta su propio conjunto de clústeres.
 
 {{< image width="75%"
     link="multi-cluster.svg"
-    alt="A service mesh with multiple clusters"
-    title="Multicluster"
-    caption="A service mesh with multiple clusters"
+    alt="Un service mesh con varios clústeres"
+    title="Multiclúster"
+    caption="Un service mesh con varios clústeres"
     >}}
 
-Multicluster deployments give you a greater degree of isolation and
-availability but increase complexity. If your systems have high availability
-requirements, you likely need clusters across multiple zones and regions. You
-can canary configuration changes or new binary releases in a single cluster,
-where the configuration changes only affect a small amount of user traffic.
-Additionally, if a cluster has a problem, you can temporarily route traffic to
-nearby clusters until you address the issue.
+Los despliegues multiclúster te ofrecen un mayor grado de aislamiento y
+disponibilidad, pero aumentan la complejidad. Si tus sistemas tienen requisitos de alta
+disponibilidad, probablemente necesites clústeres en varias zonas y regiones. Puedes
+hacer despliegues canary de cambios de configuración o de nuevas versiones de binarios en un único clúster,
+donde los cambios de configuración solo afectan a una pequeña parte del tráfico de los usuarios.
+Además, si un clúster tiene un problema, puedes enrutar temporalmente el tráfico a
+clústeres cercanos hasta que resuelvas el problema.
 
-You can configure inter-cluster communication based on the
-[network](#network-models) and the options supported by your cloud provider. For
-example, if two clusters reside on the same underlying network, you can enable
-cross-cluster communication by simply configuring firewall rules.
+Puedes configurar la comunicación entre clústeres en función de la
+[red](#network-models) y de las opciones que soporte tu proveedor de la nube. Por
+ejemplo, si dos clústeres residen en la misma red subyacente, puedes habilitar
+la comunicación entre clústeres simplemente configurando reglas de firewall.
 
-Within a multicluster mesh, all services are shared by default, according to the
-concept of {{< gloss "namespace sameness" >}}namespace sameness{{< /gloss >}}.
-[Traffic management rules](/docs/ops/configuration/traffic-management/multicluster)
-provide fine-grained control over the behavior of multicluster traffic.
+Dentro de un mesh multiclúster, todos los servicios se comparten por defecto, de acuerdo con el
+concepto de {{< gloss "namespace sameness" >}}namespace sameness{{< /gloss >}}.
+Las [reglas de gestión de tráfico](/es/docs/ops/configuration/traffic-management/multicluster)
+proporcionan un control detallado sobre el comportamiento del tráfico multiclúster.
 
-### DNS with multiple clusters
+### DNS con varios clústeres {#dns-with-multiple-clusters}
 
-When a client application makes a request to some host, it must first perform a
-DNS lookup for the hostname to obtain an IP address before it can proceed with
-the request.
-In Kubernetes, the DNS server residing within the cluster typically handles
-this DNS lookup, based on the configured `Service` definitions.
+Cuando una aplicación cliente hace una solicitud a algún host, primero debe realizar una
+búsqueda DNS del nombre de host para obtener una dirección IP antes de poder continuar con
+la solicitud.
+En Kubernetes, el servidor DNS que reside dentro del clúster normalmente gestiona
+esta búsqueda DNS, según las definiciones de `Service` configuradas.
 
-Istio uses the virtual IP returned by the DNS lookup to load balance
-across the list of active endpoints for the requested service, taking into account any
-Istio configured routing rules.
-Istio uses either Kubernetes `Service`/`Endpoint` or Istio `ServiceEntry` to
-configure its internal mapping of hostname to workload IP addresses.
+Istio usa la IP virtual devuelta por la búsqueda DNS para balancear la carga
+entre la lista de endpoints activos del servicio solicitado, teniendo en cuenta las
+reglas de enrutamiento configuradas en Istio.
+Istio usa los `Service`/`Endpoint` de Kubernetes o los `ServiceEntry` de Istio para
+configurar su correspondencia interna entre nombres de host y direcciones IP de workloads.
 
-This two-tiered naming system becomes more complicated when you have multiple
-clusters. Istio is inherently multicluster-aware, but Kubernetes is not
-(today). Because of this, the client cluster must have a DNS entry for the
-service in order for the DNS lookup to succeed, and a request to be
-successfully sent. This is true even if there are no instances of that
-service's pods running in the client cluster.
+Este sistema de nombres de dos niveles se vuelve más complicado cuando tienes varios
+clústeres. Istio está preparado de forma nativa para entornos multiclúster, pero Kubernetes no lo está
+(hoy en día). Por ello, el clúster cliente debe tener una entrada DNS para el
+servicio para que la búsqueda DNS tenga éxito y la solicitud se envíe
+correctamente. Esto se cumple incluso si no hay instancias de los pods de ese
+servicio ejecutándose en el clúster cliente.
 
-To ensure that DNS lookup succeeds, you must deploy a Kubernetes `Service` to
-each cluster that consumes that service. This ensures that regardless of
-where the request originates, it will pass DNS lookup and be handed to Istio
-for proper routing.
-This can also be achieved with Istio `ServiceEntry`, rather than Kubernetes
-`Service`. However, a `ServiceEntry` does not configure the Kubernetes DNS server.
-This means that DNS will need to be configured either manually or
-with automated tooling such as the
-[Address auto allocation](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation)
-feature of [Istio DNS Proxying](/docs/ops/configuration/traffic-management/dns-proxy/).
+Para garantizar que la búsqueda DNS tenga éxito, debes desplegar un `Service` de Kubernetes en
+cada clúster que consuma ese servicio. Esto garantiza que, independientemente de
+dónde se origine la solicitud, superará la búsqueda DNS y se entregará a Istio
+para un enrutamiento adecuado.
+Esto también se puede lograr con un `ServiceEntry` de Istio, en lugar de con un
+`Service` de Kubernetes. Sin embargo, un `ServiceEntry` no configura el servidor DNS de Kubernetes.
+Esto significa que el DNS tendrá que configurarse manualmente o
+con herramientas automatizadas, como la funcionalidad de
+[asignación automática de direcciones](/es/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation)
+del [proxy DNS de Istio](/es/docs/ops/configuration/traffic-management/dns-proxy/).
 
 {{< tip >}}
-There are a few efforts in progress that will help simplify the DNS story:
+Hay algunas iniciativas en curso que ayudarán a simplificar la gestión del DNS:
 
-- [Admiral](https://github.com/istio-ecosystem/admiral) is an Istio community
-  project that provides a number of multicluster capabilities. If you need to support multi-network
-  topologies, managing this configuration across multiple clusters at scale is challenging.
-  Admiral takes an opinionated view on this configuration and provides automatic provisioning and
-  synchronization across clusters.
+- [Admiral](https://github.com/istio-ecosystem/admiral) es un proyecto de la comunidad
+  de Istio que proporciona varias capacidades multiclúster. Si necesitas soportar topologías
+  multi-network, gestionar esta configuración en varios clústeres a escala es un desafío.
+  Admiral adopta un enfoque propio (opinionated) sobre esta configuración y proporciona aprovisionamiento y
+  sincronización automáticos entre clústeres.
 
 - [Kubernetes Multi-Cluster Services](https://github.com/kubernetes/enhancements/tree/master/keps/sig-multicluster/1645-multi-cluster-services-api)
-  is a Kubernetes Enhancement Proposal (KEP) that defines an API for exporting
-  services to multiple clusters. This effectively pushes the responsibility of
-  service visibility and DNS resolution for the entire `clusterset` onto
-  Kubernetes. There is also work in progress to build layers of `MCS` support
-  into Istio, which would allow Istio to work with any cloud vendor `MCS`
-  controller or even act as the `MCS` controller for the entire mesh.
+  es una Kubernetes Enhancement Proposal (KEP) que define una API para exportar
+  servicios a varios clústeres. En la práctica, esto traslada a Kubernetes la responsabilidad de
+  la visibilidad de los servicios y la resolución DNS de todo el `clusterset`.
+  También hay trabajo en curso para incorporar capas de soporte de `MCS`
+  en Istio, lo que permitiría a Istio funcionar con cualquier controlador `MCS` de un proveedor de la nube
+  o incluso actuar como el controlador `MCS` de todo el mesh.
 {{< /tip >}}
 
-## Network models
+## Modelos de red {#network-models}
 
-Istio uses a simplified definition of {{< gloss >}}network{{< /gloss >}} to
-refer to {{< gloss >}}workload instance{{< /gloss >}}s that have direct
-reachability. For example, by default all workload instances in a single
-cluster are on the same network.
+Istio usa una definición simplificada de {{< gloss "network" >}}red{{< /gloss >}} para
+referirse a las {{< gloss "workload instance" >}}instancias de workload{{< /gloss >}} que tienen
+conectividad directa. Por ejemplo, por defecto todas las instancias de workload de un único
+clúster están en la misma red.
 
-Many production systems require multiple networks or subnets for isolation
-and high availability. Istio supports spanning a service mesh over a variety of
-network topologies. This approach allows you to select the network model that
-fits your existing network topology.
+Muchos sistemas de producción requieren varias redes o subredes para el aislamiento
+y la alta disponibilidad. Istio permite extender un service mesh sobre una variedad de
+topologías de red. Este enfoque te permite seleccionar el modelo de red que
+se ajuste a tu topología de red existente.
 
-### Single network
+### Red única {#single-network}
 
-In the simplest case, a service mesh operates over a single fully connected
-network. In a single network model, all
-{{< gloss "workload instance" >}}workload instances{{< /gloss >}}
-can reach each other directly without an Istio gateway.
+En el caso más simple, un service mesh opera sobre una única red completamente
+conectada. En un modelo de red única, todas las
+{{< gloss "workload instance" >}}instancias de workload{{< /gloss >}}
+pueden comunicarse directamente entre sí sin un gateway de Istio.
 
-A single network allows Istio to configure service consumers in a uniform
-way across the mesh with the ability to directly address workload instances.
-Note, however, that for a single network across multiple clusters,
-services and endpoints cannot have overlapping IP addresses.
+Una red única permite a Istio configurar los consumidores de servicios de forma uniforme
+en todo el mesh, con la capacidad de dirigirse directamente a las instancias de workload.
+Sin embargo, ten en cuenta que, para una red única que abarque varios clústeres,
+los servicios y los endpoints no pueden tener direcciones IP superpuestas.
 
 {{< image width="50%"
     link="single-net.svg"
-    alt="A service mesh with a single network"
-    title="Single network"
-    caption="A service mesh with a single network"
+    alt="Un service mesh con una única red"
+    title="Red única"
+    caption="Un service mesh con una única red"
     >}}
 
-### Multiple networks
+### Varias redes
 
-You can span a single service mesh across multiple networks; such a
-configuration is known as **multi-network**.
+Puedes extender un único service mesh a través de varias redes; esta
+configuración se conoce como **multi-network**.
 
-Multiple networks afford the following capabilities beyond that of single networks:
+Tener varias redes ofrece las siguientes capacidades, más allá de las de una red única:
 
-- Overlapping IP or VIP ranges for **service endpoints**
-- Crossing of administrative boundaries
-- Fault tolerance
-- Scaling of network addresses
-- Compliance with standards that require network segmentation
+- Rangos de IP o VIP superpuestos para los **endpoints de servicio**
+- Cruce de límites administrativos
+- Tolerancia a fallos
+- Escalado de las direcciones de red
+- Cumplimiento de estándares que requieren segmentación de red
 
-In this model, the workload instances in different networks can only reach each
-other through one or more [Istio gateways](/docs/concepts/traffic-management/#gateways).
-Istio uses **partitioned service discovery** to provide consumers a different
-view of {{< gloss >}}service endpoint{{< /gloss >}}s. The view depends on the
-network of the consumers.
+En este modelo, las instancias de workload de redes diferentes solo pueden comunicarse entre
+sí a través de uno o más [gateways de Istio](/es/docs/concepts/traffic-management/#gateways).
+Istio usa el **descubrimiento de servicios particionado** para proporcionar a los consumidores una
+vista diferente de los {{< gloss "service endpoint" >}}endpoints de servicio{{< /gloss >}}. La vista depende de la
+red de los consumidores.
 
 {{< image width="50%"
     link="multi-net.svg"
-    alt="A service mesh with multiple networks"
-    title="Multi-network deployment"
-    caption="A service mesh with multiple networks"
+    alt="Un service mesh con varias redes"
+    title="Despliegue multi-network"
+    caption="Un service mesh con varias redes"
     >}}
 
-This solution requires exposing all services (or a subset) through the gateway.
-Cloud vendors may provide options that will not require exposing services on
-the public internet. Such an option, if it exists and meets your requirements,
-will likely be the best choice.
+Esta solución requiere exponer todos los servicios (o un subconjunto) a través del gateway.
+Los proveedores de la nube pueden ofrecer opciones que no requieran exponer los servicios en
+la internet pública. Una opción así, si existe y cumple tus requisitos,
+probablemente será la mejor elección.
 
 {{< tip >}}
-In order to ensure secure communications in a multi-network scenario, Istio
-only supports cross-network communication to workloads with an Istio proxy.
-This is due to the fact that Istio exposes services at the Ingress Gateway with TLS
-pass-through, which enables mTLS directly to the workload. A workload without
-an Istio proxy, however, will likely not be able to participate in mutual
-authentication with other workloads. For this reason, Istio filters
-out-of-network endpoints for proxyless services.
+Para garantizar comunicaciones seguras en un escenario multi-network, Istio
+solo soporta la comunicación entre redes con workloads que tengan un proxy de Istio.
+Esto se debe a que Istio expone los servicios en el Ingress Gateway con TLS
+pass-through, lo que permite mTLS directamente hasta el workload. Sin embargo, es probable que un workload sin
+un proxy de Istio no pueda participar en la autenticación
+mutua con otros workloads. Por este motivo, Istio filtra los
+endpoints que están fuera de la red para los servicios sin proxy (proxyless).
 {{< /tip >}}
 
-## Control plane models
+## Modelos de control plane {#control-plane-models}
 
-An Istio mesh uses the {{< gloss >}}control plane{{< /gloss >}} to configure all
-communication between workload instances within the mesh. Workload instances
-connect to a control plane instance to get their configuration.
+Un mesh de Istio usa el {{< gloss >}}control plane{{< /gloss >}} para configurar toda
+la comunicación entre las instancias de workload dentro del mesh. Las instancias de workload
+se conectan a una instancia del control plane para obtener su configuración.
 
-In the simplest case, you can run your mesh with a control plane on a single
-cluster.
+En el caso más simple, puedes ejecutar tu mesh con un control plane en un único
+clúster.
 
 {{< image width="50%"
     link="single-cluster.svg"
-    alt="A single cluster with a control plane"
-    title="Single control plane"
-    caption="A single cluster with a control plane"
+    alt="Un único clúster con un control plane"
+    title="Control plane único"
+    caption="Un único clúster con un control plane"
     >}}
 
-A cluster like this one, with its own local control plane, is referred to as
-a {{< gloss >}}primary cluster{{< /gloss >}}.
+Un clúster como este, con su propio control plane local, se denomina
+{{< gloss "primary cluster" >}}clúster primario{{< /gloss >}}.
 
-Multicluster deployments can also share control plane instances. In this case,
-the control plane instances can reside in one or more primary clusters.
-Clusters without their own control plane are referred to as
-{{< gloss "remote cluster" >}}remote clusters{{< /gloss >}}.
+Los despliegues multiclúster también pueden compartir instancias del control plane. En este caso,
+las instancias del control plane pueden residir en uno o más clústeres primarios.
+Los clústeres sin su propio control plane se denominan
+{{< gloss "remote cluster" >}}clústeres remotos{{< /gloss >}}.
 
 {{< image width="75%"
     link="shared-control.svg"
-    alt="A service mesh with a primary and a remote cluster"
-    title="Shared control plane"
-    caption="A service mesh with a primary and a remote cluster"
+    alt="Un service mesh con un clúster primario y un clúster remoto"
+    title="Control plane compartido"
+    caption="Un service mesh con un clúster primario y un clúster remoto"
     >}}
 
-To support remote clusters in a multicluster mesh, the control plane in
-a primary cluster must be accessible via a stable IP (e.g., a cluster IP).
-For clusters spanning networks,
-this can be achieved by exposing the control plane through an Istio gateway.
-Cloud vendors may provide options, such as internal load balancers, for
-providing this capability without exposing the control plane on the
-public internet. Such an option, if it exists and meets your requirements,
-will likely be the best choice.
+Para soportar clústeres remotos en un mesh multiclúster, el control plane de
+un clúster primario debe ser accesible a través de una IP estable (por ejemplo, una IP de clúster).
+Para los clústeres que abarcan varias redes,
+esto se puede lograr exponiendo el control plane a través de un gateway de Istio.
+Los proveedores de la nube pueden ofrecer opciones, como balanceadores de carga internos, para
+proporcionar esta capacidad sin exponer el control plane en
+la internet pública. Una opción así, si existe y cumple tus requisitos,
+probablemente será la mejor elección.
 
-In multicluster deployments with more than one primary cluster, each primary
-cluster receives its configuration (i.e., `Service` and `ServiceEntry`,
-`DestinationRule`, etc.) from the Kubernetes API Server residing in the same
-cluster. Each primary cluster, therefore, has an independent source of
-configuration.
-This duplication of configuration across primary clusters does require
-additional steps when rolling out changes. Large production
-systems may automate this process with tooling, such as CI/CD systems, in
-order to manage configuration rollout.
+En los despliegues multiclúster con más de un clúster primario, cada clúster
+primario recibe su configuración (es decir, `Service` y `ServiceEntry`,
+`DestinationRule`, etc.) del API Server de Kubernetes que reside en el mismo
+clúster. Por lo tanto, cada clúster primario tiene una fuente de
+configuración independiente.
+Esta duplicación de la configuración entre clústeres primarios sí requiere
+pasos adicionales al desplegar cambios. Los grandes sistemas
+de producción pueden automatizar este proceso con herramientas, como sistemas de CI/CD, para
+gestionar el despliegue de la configuración.
 
-Instead of running control planes in primary clusters inside the mesh, a
-service mesh composed entirely of remote clusters can be controlled by an
-{{< gloss >}}external control plane{{< /gloss >}}. This provides isolated
-management and complete separation of the control plane deployment from the
-data plane services that comprise the mesh.
+En lugar de ejecutar control planes en clústeres primarios dentro del mesh, un
+service mesh compuesto íntegramente por clústeres remotos puede estar controlado por un
+{{< gloss "external control plane" >}}control plane externo{{< /gloss >}}. Esto proporciona una gestión
+aislada y una separación completa entre el despliegue del control plane y los
+servicios del data plane que forman el mesh.
 
 {{< image width="100%"
     link="single-cluster-external-control-plane.svg"
-    alt="A single cluster with an external control plane"
-    title="External control plane"
-    caption="A single cluster with an external control plane"
+    alt="Un único clúster con un control plane externo"
+    title="Control plane externo"
+    caption="Un único clúster con un control plane externo"
     >}}
 
-A cloud vendor's {{< gloss >}}managed control plane{{< /gloss >}} is a
-typical example of an external control plane.
+El {{< gloss >}}control plane gestionado{{< /gloss >}} de un proveedor de la nube es un
+ejemplo típico de control plane externo.
 
-For high availability, you should deploy multiple control planes across
-clusters, zones, or regions.
+Para lograr alta disponibilidad, deberías desplegar varios control planes en distintos
+clústeres, zonas o regiones.
 
 {{< image width="75%"
     link="multi-control.svg"
-    alt="A service mesh with control plane instances for each region"
-    title="Multiple control planes"
-    caption="A service mesh with control plane instances for each region"
+    alt="Un service mesh con instancias del control plane en cada región"
+    title="Varios control planes"
+    caption="Un service mesh con instancias del control plane en cada región"
     >}}
 
-This model affords the following benefits:
+Este modelo ofrece los siguientes beneficios:
 
-- Improved availability: If a control plane becomes unavailable, the scope of
-  the outage is limited to only workloads in clusters managed by that control plane.
+- Mayor disponibilidad: si un control plane deja de estar disponible, el alcance de
+  la interrupción se limita solo a los workloads de los clústeres gestionados por ese control plane.
 
-- Configuration isolation: You can make configuration changes in one cluster,
-  zone, or region without impacting others.
+- Aislamiento de la configuración: puedes hacer cambios de configuración en un clúster,
+  zona o región sin afectar a los demás.
 
-- Controlled rollout: You have more fine-grained control over configuration
-  rollout (e.g., one cluster at a time). You can also canary configuration changes in a sub-section of the mesh
-  controlled by a given primary cluster.
+- Despliegue controlado: tienes un control más detallado sobre el despliegue de la configuración
+  (por ejemplo, un clúster a la vez). También puedes hacer despliegues canary de cambios de configuración en una subsección del mesh
+  controlada por un clúster primario determinado.
 
-- Selective service visibility: You can restrict service visibility to part
-  of the mesh, helping to establish service-level isolation. For example, an
-  administrator may choose to deploy the `HelloWorld` service to Cluster A,
-  but not Cluster B. Any attempt to call `HelloWorld` from Cluster B will
-  fail the DNS lookup.
+- Visibilidad selectiva de servicios: puedes restringir la visibilidad de los servicios a una parte
+  del mesh, lo que ayuda a establecer un aislamiento a nivel de servicio. Por ejemplo, un
+  administrador puede optar por desplegar el servicio `HelloWorld` en el clúster A,
+  pero no en el clúster B. Cualquier intento de llamar a `HelloWorld` desde el clúster B
+  fallará en la búsqueda DNS.
 
-The following list ranks control plane deployment examples by availability:
+La siguiente lista clasifica ejemplos de despliegue del control plane según su disponibilidad:
 
-- One cluster per region (**lowest availability**)
-- Multiple clusters per region
-- One cluster per zone
-- Multiple clusters per zone
-- Each cluster (**highest availability**)
+- Un clúster por región (**menor disponibilidad**)
+- Varios clústeres por región
+- Un clúster por zona
+- Varios clústeres por zona
+- Cada clúster (**mayor disponibilidad**)
 
-### Endpoint discovery with multiple control planes
+### Descubrimiento de endpoints con varios control planes
 
-An Istio control plane manages traffic within the mesh by providing each proxy
-with the list of service endpoints. In order to make this work in a
-multicluster scenario, each control plane must observe endpoints from the API
-Server in every cluster.
+Un control plane de Istio gestiona el tráfico dentro del mesh proporcionando a cada proxy
+la lista de endpoints de servicio. Para que esto funcione en un
+escenario multiclúster, cada control plane debe observar los endpoints del API
+Server de cada clúster.
 
-To enable endpoint discovery for a cluster, an administrator generates a
-`remote secret` and deploys it to each primary cluster in the mesh. The
-`remote secret` contains credentials, granting access to the API server in the
-cluster.
-The control planes will then connect and discover the service endpoints for
-the cluster, enabling cross-cluster load balancing for these services.
+Para habilitar el descubrimiento de endpoints de un clúster, un administrador genera un
+`remote secret` y lo despliega en cada clúster primario del mesh. El
+`remote secret` contiene credenciales que otorgan acceso al API server del
+clúster.
+Los control planes se conectarán entonces y descubrirán los endpoints de servicio del
+clúster, lo que habilita el balanceo de carga entre clústeres para estos servicios.
 
 {{< image width="75%"
     link="endpoint-discovery.svg"
-    caption="Primary clusters with endpoint discovery"
+    caption="Clústeres primarios con descubrimiento de endpoints"
     >}}
 
-By default, Istio will load balance requests evenly between endpoints in
-each cluster. In large systems that span geographic regions, it may be
-desirable to use [locality load balancing](/docs/tasks/traffic-management/locality-load-balancing)
-to prefer that traffic stay in the same zone or region.
+Por defecto, Istio balancea las solicitudes de forma uniforme entre los endpoints de
+cada clúster. En sistemas grandes que abarcan regiones geográficas, puede ser
+deseable usar el [balanceo de carga por localidad](/es/docs/tasks/traffic-management/locality-load-balancing)
+para preferir que el tráfico permanezca en la misma zona o región.
 
-In some advanced scenarios, load balancing across clusters may not be desired.
-For example, in a blue/green deployment, you may deploy different versions of
-the system to different clusters. In this case, each cluster is effectively
-operating as an independent mesh. This behavior can be achieved in a couple of
-ways:
+En algunos escenarios avanzados, puede que no se desee el balanceo de carga entre clústeres.
+Por ejemplo, en un despliegue blue/green, puedes desplegar distintas versiones del
+sistema en distintos clústeres. En este caso, cada clúster opera, en la práctica,
+como un mesh independiente. Este comportamiento se puede lograr de un par de
+formas:
 
-- Do not exchange remote secrets between the clusters. This offers the
-  strongest isolation between the clusters.
+- No intercambiar remote secrets entre los clústeres. Esto ofrece el
+  aislamiento más fuerte entre los clústeres.
 
-- Use `VirtualService` and `DestinationRule` to disallow routing between two
-  versions of the services.
+- Usar `VirtualService` y `DestinationRule` para impedir el enrutamiento entre dos
+  versiones de los servicios.
 
-In either case, cross-cluster load balancing is prevented. External traffic
-can be routed to one cluster or the other using an external load balancer.
+En cualquiera de los casos, se impide el balanceo de carga entre clústeres. El tráfico externo
+se puede enrutar a un clúster o al otro mediante un balanceador de carga externo.
 
-## Identity and trust models
+## Modelos de identidad y confianza {#identity-and-trust-models}
 
-When a workload instance is created within a service mesh, Istio assigns the
-workload an {{< gloss >}}identity{{< /gloss >}}.
+Cuando se crea una instancia de workload dentro de un service mesh, Istio asigna al
+workload una {{< gloss "identity" >}}identidad{{< /gloss >}}.
 
-The Certificate Authority (CA) creates and signs the certificates used to verify
-the identities used within the mesh. You can verify the identity of the message sender
-with the public key of the CA that created and signed the certificate
-for that identity. A **trust bundle** is the set of all CA public keys used by
-an Istio mesh. With a mesh's trust bundle, anyone can verify the sender of any
-message coming from that mesh.
+La Autoridad de Certificación (CA) crea y firma los certificados que se usan para verificar
+las identidades usadas dentro del mesh. Puedes verificar la identidad del remitente del mensaje
+con la clave pública de la CA que creó y firmó el certificado
+de esa identidad. Un **trust bundle** es el conjunto de todas las claves públicas de CA que usa
+un mesh de Istio. Con el trust bundle de un mesh, cualquiera puede verificar el remitente de cualquier
+mensaje que provenga de ese mesh.
 
-### Trust within a mesh
+### Confianza dentro de un mesh
 
-Within a single Istio mesh, Istio ensures each workload instance has an
-appropriate certificate representing its own identity, and the trust bundle
-necessary to recognize all identities within the mesh and any federated meshes.
-The CA creates and signs the certificates for those identities. This model
-allows workload instances in the mesh to authenticate each other when
-communicating.
+Dentro de un único mesh de Istio, Istio garantiza que cada instancia de workload tenga un
+certificado adecuado que represente su propia identidad, y el trust bundle
+necesario para reconocer todas las identidades dentro del mesh y de cualquier mesh federado.
+La CA crea y firma los certificados de esas identidades. Este modelo
+permite que las instancias de workload del mesh se autentiquen entre sí al
+comunicarse.
 
 {{< image width="50%"
     link="single-trust.svg"
-    alt="A service mesh with a common certificate authority"
-    title="Trust within a mesh"
-    caption="A service mesh with a common certificate authority"
+    alt="Un service mesh con una autoridad de certificación común"
+    title="Confianza dentro de un mesh"
+    caption="Un service mesh con una autoridad de certificación común"
     >}}
 
-### Trust between meshes
+### Confianza entre meshes {#trust-between-meshes}
 
-To enable communication between two meshes with different CAs, you must
-exchange the trust bundles of the meshes. Istio does not provide any tooling
-to exchange trust bundles across meshes. You can exchange the trust bundles
-either manually or automatically using a protocol such as [SPIFFE Trust Domain Federation](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Federation.md).
-Once you import a trust bundle to a mesh, you can configure local policies for
-those identities.
+Para habilitar la comunicación entre dos meshes con CAs diferentes, debes
+intercambiar los trust bundles de los meshes. Istio no proporciona ninguna herramienta
+para intercambiar trust bundles entre meshes. Puedes intercambiar los trust bundles
+manual o automáticamente mediante un protocolo como [SPIFFE Trust Domain Federation](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Federation.md).
+Una vez que importas un trust bundle en un mesh, puedes configurar políticas locales para
+esas identidades.
 
 {{< image width="50%"
     link="multi-trust.svg"
-    alt="Multiple service meshes with different certificate authorities"
-    title="Trust between meshes"
-    caption="Multiple service meshes with different certificate authorities"
+    alt="Varios service meshes con distintas autoridades de certificación"
+    title="Confianza entre meshes"
+    caption="Varios service meshes con distintas autoridades de certificación"
     >}}
 
-## Mesh models
+## Modelos de mesh
 
-Istio supports having all of your services in a
-{{< gloss "service mesh" >}}mesh{{< /gloss >}}, or federating multiple meshes
-together, which is also known as {{< gloss >}}multi-mesh{{< /gloss >}}.
+Istio permite tener todos tus servicios en un
+{{< gloss "service mesh" >}}mesh{{< /gloss >}}, o federar varios meshes
+entre sí, lo que también se conoce como {{< gloss >}}multi-mesh{{< /gloss >}}.
 
-### Single mesh
+### Mesh único
 
-The simplest Istio deployment is a single mesh. Within a mesh, service names are
-unique. For example, only one service can have the name `mysvc` in the `foo`
-namespace. Additionally, workload instances share a common identity since
-service account names are unique within a namespace, just like service names.
+El despliegue de Istio más simple es un único mesh. Dentro de un mesh, los nombres de servicio son
+únicos. Por ejemplo, solo un servicio puede llamarse `mysvc` en el namespace `foo`.
+Además, las instancias de workload comparten una identidad común, ya que los
+nombres de las cuentas de servicio son únicos dentro de un namespace, igual que los nombres de servicio.
 
-A single mesh can span [one or more clusters](#cluster-models) and
-[one or more networks](#network-models). Within a mesh,
-[namespaces](#namespace-tenancy) are used for [tenancy](#tenancy-models).
+Un único mesh puede abarcar [uno o más clústeres](#cluster-models) y
+[una o más redes](#network-models). Dentro de un mesh, los
+[namespaces](#namespace-tenancy) se usan para la [tenencia](#tenancy-models).
 
-### Multiple meshes
+### Varios meshes {#multiple-meshes}
 
-Multiple mesh deployments result from {{< gloss >}}mesh federation{{< /gloss >}}.
+Los despliegues de varios meshes son el resultado de la {{< gloss >}}mesh federation{{< /gloss >}}.
 
-Multiple meshes afford the following capabilities beyond that of a single mesh:
+Tener varios meshes ofrece las siguientes capacidades, más allá de las de un único mesh:
 
-- Organizational boundaries: lines of business
-- Service name or namespace reuse: multiple distinct uses of the `default`
-  namespace
-- Stronger isolation: isolating test workloads from production workloads
+- Límites organizativos: líneas de negocio
+- Reutilización de nombres de servicio o de namespaces: el namespace `default`
+  usado de varias formas distintas
+- Mayor aislamiento: aislar los workloads de prueba de los workloads de producción
 
-You can enable inter-mesh communication with {{< gloss >}}mesh federation{{<
-/gloss >}}. When federating, each mesh can expose a set of services and
-identities, which all participating meshes can recognize.
+Puedes habilitar la comunicación entre meshes con {{< gloss >}}mesh federation{{<
+/gloss >}}. Al federar, cada mesh puede exponer un conjunto de servicios e
+identidades, que todos los meshes participantes pueden reconocer.
 
 {{< image width="50%"
     link="multi-mesh.svg"
-    alt="Multiple service meshes"
+    alt="Varios service meshes"
     title="Multi-mesh"
-    caption="Multiple service meshes"
+    caption="Varios service meshes"
     >}}
 
-To avoid service naming collisions, you can give each mesh a globally unique
-**mesh ID**, to ensure that the fully qualified domain
-name (FQDN) for each service is distinct.
+Para evitar colisiones de nombres de servicio, puedes asignar a cada mesh un
+**ID de mesh** globalmente único, para garantizar que el nombre de dominio completo
+(FQDN) de cada servicio sea distinto.
 
-When federating two meshes that do not share the same
-{{< gloss >}}trust domain{{< /gloss >}}, you must federate
-{{< gloss >}}identity{{< /gloss >}} and **trust bundles** between them. See the
-section on [Trust between meshes](#trust-between-meshes) for more details.
+Al federar dos meshes que no comparten el mismo
+{{< gloss >}}trust domain{{< /gloss >}}, debes federar la
+{{< gloss "identity" >}}identidad{{< /gloss >}} y los **trust bundles** entre ellos. Consulta la
+sección [Confianza entre meshes](#trust-between-meshes) para más detalles.
 
-## Tenancy models
+## Modelos de tenencia {#tenancy-models}
 
-In Istio, a **tenant** is a group of users that share
-common access and privileges for a set of deployed workloads.
-Tenants can be used to provide a level of isolation between different teams.
+En Istio, un **inquilino** (tenant) es un grupo de usuarios que comparten
+acceso y privilegios comunes sobre un conjunto de workloads desplegados.
+Los inquilinos se pueden usar para proporcionar un nivel de aislamiento entre distintos equipos.
 
-You can configure tenancy models to satisfy the following organizational
-requirements for isolation:
+Puedes configurar los modelos de tenencia para satisfacer los siguientes requisitos
+organizativos de aislamiento:
 
-- Security
-- Policy
-- Capacity
-- Cost
-- Performance
+- Seguridad
+- Políticas
+- Capacidad
+- Costo
+- Rendimiento
 
-Istio supports three types of tenancy models:
+Istio soporta tres tipos de modelos de tenencia:
 
-- [Namespace tenancy](#namespace-tenancy)
-- [Cluster tenancy](#cluster-tenancy)
-- [Mesh tenancy](#mesh-tenancy)
+- [Tenencia por namespace](#namespace-tenancy)
+- [Tenencia por clúster](#cluster-tenancy)
+- [Tenencia por mesh](#mesh-tenancy)
 
-### Namespace tenancy
+### Tenencia por namespace {#namespace-tenancy}
 
-A cluster can be shared across multiple teams, each using a different namespace.
-You can grant a team permission to deploy its workloads only to a given namespace
-or set of namespaces.
+Un clúster se puede compartir entre varios equipos, cada uno con un namespace diferente.
+Puedes conceder a un equipo permiso para desplegar sus workloads solo en un namespace determinado
+o en un conjunto de namespaces.
 
-By default, services from multiple namespaces can communicate with each other,
-but you can increase isolation by selectively choosing which services to expose to other
-namespaces. You can configure authorization policies for exposed services to restrict
-access to only the appropriate callers.
+Por defecto, los servicios de varios namespaces pueden comunicarse entre sí,
+pero puedes aumentar el aislamiento eligiendo de forma selectiva qué servicios exponer a otros
+namespaces. Puedes configurar políticas de autorización para los servicios expuestos con el fin de restringir
+el acceso solo a los clientes autorizados.
 
 {{< image width="50%"
     link="exp-ns.svg"
-    alt="A service mesh with two namespaces and an exposed service"
-    title="Namespaces with an exposed service"
-    caption="A service mesh with two namespaces and an exposed service"
+    alt="Un service mesh con dos namespaces y un servicio expuesto"
+    title="Namespaces con un servicio expuesto"
+    caption="Un service mesh con dos namespaces y un servicio expuesto"
     >}}
 
-Namespace tenancy can extend beyond a single cluster.
-When using [multiple clusters](#multiple-clusters), the namespaces in each
-cluster sharing the same name are considered the same namespace by default.
-For example, `Service B` in the `Team-1` namespace of cluster `West` and `Service B` in the
-`Team-1` namespace of cluster `East` refer to the same service, and Istio merges their
-endpoints for service discovery and load balancing.
+La tenencia por namespace puede extenderse más allá de un único clúster.
+Al usar [varios clústeres](#multiple-clusters), los namespaces de cada
+clúster que comparten el mismo nombre se consideran, por defecto, el mismo namespace.
+Por ejemplo, `Service B` en el namespace `Team-1` del clúster `West` y `Service B` en el
+namespace `Team-1` del clúster `East` se refieren al mismo servicio, e Istio combina sus
+endpoints para el descubrimiento de servicios y el balanceo de carga.
 
 {{< image width="50%"
     link="cluster-ns.svg"
-    alt="A service mesh with two clusters with the same namespace"
-    title="Multicluster namespaces"
-    caption="A service mesh with clusters with the same namespace"
+    alt="Un service mesh con dos clústeres con el mismo namespace"
+    title="Namespaces multiclúster"
+    caption="Un service mesh con clústeres con el mismo namespace"
     >}}
 
-### Cluster tenancy
+### Tenencia por clúster {#cluster-tenancy}
 
-Istio supports using clusters as a unit of tenancy. In this case, you can give
-each team a dedicated cluster or set of clusters to deploy their
-workloads. Permissions for a cluster are usually limited to the members of the
-team that owns it. You can set various roles for finer grained control, for
-example:
+Istio permite usar los clústeres como unidad de tenencia. En este caso, puedes dar
+a cada equipo un clúster dedicado o un conjunto de clústeres para desplegar sus
+workloads. Los permisos de un clúster normalmente se limitan a los miembros del
+equipo propietario. Puedes establecer varios roles para un control más detallado, por
+ejemplo:
 
-- Cluster administrator
-- Developer
+- Administrador del clúster
+- Desarrollador
 
-To use cluster tenancy with Istio, you configure each team's cluster with its
-own {{< gloss >}}control plane{{< /gloss >}}, allowing each team to manage its own configuration.
-Alternatively, you can use Istio to implement a group of clusters as a single tenant
-using {{< gloss "remote cluster" >}}remote clusters{{< /gloss >}} or multiple
-synchronized {{< gloss "primary cluster" >}}primary clusters{{< /gloss >}}.
-Refer to [control plane models](#control-plane-models) for details.
+Para usar la tenencia por clúster con Istio, configuras el clúster de cada equipo con su
+propio {{< gloss >}}control plane{{< /gloss >}}, lo que permite a cada equipo gestionar su propia configuración.
+Como alternativa, puedes usar Istio para implementar un grupo de clústeres como un único inquilino
+usando {{< gloss "remote cluster" >}}clústeres remotos{{< /gloss >}} o varios
+{{< gloss "primary cluster" >}}clústeres primarios{{< /gloss >}} sincronizados.
+Consulta los [modelos de control plane](#control-plane-models) para más detalles.
 
-### Mesh Tenancy
+### Tenencia por mesh {#mesh-tenancy}
 
-In a multi-mesh deployment with {{< gloss >}}mesh federation{{< /gloss >}}, each mesh
-can be used as the unit of isolation.
+En un despliegue multi-mesh con {{< gloss >}}mesh federation{{< /gloss >}}, cada mesh
+puede usarse como unidad de aislamiento.
 
 {{< image width="50%"
     link="cluster-iso.svg"
-    alt="Two isolated service meshes with two clusters and two namespaces"
-    title="Cluster isolation"
-    caption="Two isolated service meshes with two clusters and two namespaces"
+    alt="Dos service meshes aislados con dos clústeres y dos namespaces"
+    title="Aislamiento de clústeres"
+    caption="Dos service meshes aislados con dos clústeres y dos namespaces"
     >}}
 
-Since a different team or organization operates each mesh, service naming
-is rarely distinct. For example, a `Service C` in the `foo` namespace of
-cluster `Team-1` and the `Service C` service in the `foo` namespace of cluster
-`Team-2` will not refer to the same service. The most common example is the
-scenario in Kubernetes where many teams deploy their workloads to the `default`
-namespace.
+Como cada mesh lo opera un equipo u organización diferente, la nomenclatura de los servicios
+rara vez es distinta. Por ejemplo, un `Service C` en el namespace `foo` del
+clúster `Team-1` y el servicio `Service C` en el namespace `foo` del clúster
+`Team-2` no se referirán al mismo servicio. El ejemplo más común es el
+escenario de Kubernetes en el que muchos equipos usan el namespace `default` para desplegar
+sus workloads.
 
-When each team has its own mesh, cross-mesh communication follows the
-concepts described in the [multiple meshes](#multiple-meshes) model.
+Cuando cada equipo tiene su propio mesh, la comunicación entre meshes sigue los
+conceptos descritos en el modelo de [varios meshes](#multiple-meshes).
