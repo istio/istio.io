@@ -8,7 +8,7 @@ replace github.com/imdario/mergo => github.com/imdario/mergo v0.3.5
 require (
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2
 	golang.org/x/sync v0.24.0
-	istio.io/istio v0.0.0-20261116163822-4c7358ad19c1
+	istio.io/istio v0.0.0-20261128212838-04f87e9dd42c
 	k8s.io/apimachinery v0.37.1
 	k8s.io/client-go v0.37.1
 )
@@ -39,8 +39,8 @@ require (
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.0 // indirect
 	github.com/emicklei/go-restful/v3 v3.13.0 // indirect
-	github.com/envoyproxy/go-control-plane/contrib v1.36.1-0.20261114165853-485ebf4bfa98 // indirect
-	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261114165853-485ebf4bfa98 // indirect
+	github.com/envoyproxy/go-control-plane/contrib v1.36.1-0.20261121235324-cf54211a9308 // indirect
+	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261121235324-cf54211a9308 // indirect
 	github.com/envoyproxy/protoc-gen-validate v1.3.3 // indirect
 	github.com/evanphx/json-patch v5.9.11+incompatible // indirect
 	github.com/evanphx/json-patch/v5 v5.9.11 // indirect
@@ -178,8 +178,8 @@ require (
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	helm.sh/helm/v4 v4.3.1 // indirect
-	istio.io/api v1.32.0-alpha.0.0.20261029205217-f519b9099219 // indirect
-	istio.io/client-go v1.32.0-alpha.0.0.20261029205517-3c1b082aaec6 // indirect
+	istio.io/api v1.32.0-alpha.0.0.20261126095238-60a1950225dc // indirect
+	istio.io/client-go v1.32.0-alpha.0.0.20261126095538-356c65d8ad0a // indirect
 	k8s.io/api v0.37.1 // indirect
 	k8s.io/apiextensions-apiserver v0.37.1 // indirect
 	k8s.io/apiserver v0.37.1 // indirect
