@@ -180,6 +180,38 @@ openssl command is expected.
     ./proxy-cert-1.pem: OK
     {{< /text >}}
 
+## Revoking certificates with a CRL
+
+Istio can distribute a certificate revocation list (CRL) for the plugged-in CA to the proxies in the mesh.
+To use it, include the optional `ca-crl.pem` file in the `cacerts` secret:
+
+{{< text bash >}}
+$ kubectl create secret generic cacerts -n istio-system \
+      --from-file=cluster1/ca-cert.pem \
+      --from-file=cluster1/ca-key.pem \
+      --from-file=cluster1/root-cert.pem \
+      --from-file=cluster1/cert-chain.pem \
+      --from-file=cluster1/ca-crl.pem \
+      --dry-run=client -o yaml | kubectl apply -f -
+{{< /text >}}
+
+istiod watches this file and distributes its contents to every namespace in a ConfigMap named `istio-ca-crl`.
+Sidecar, gateway and waypoint proxies mount this ConfigMap automatically and reject connections from peers
+presenting a revoked certificate. To disable the feature, set the `PILOT_ENABLE_CA_CRL` environment variable
+to `false` on istiod.
+
+{{< warning >}}
+The `ca-crl.pem` file must contain a CRL for every CA in the signing chain: the root CA and each intermediate.
+Envoy treats a chain with partial CRL coverage as a verification failure for all certificates, revoked or not,
+so istiod rejects a `cacerts` update whose CRL does not cover the full chain.
+{{< /warning >}}
+
+Ztunnel does not consume the CRL by default. To enable revocation checks in ambient mode, set the
+`peerCaCrl.enabled` value to `true` when installing the `ztunnel` Helm chart. Unlike Envoy, ztunnel
+treats certificates with unknown revocation status as valid.
+
+To clear all revocations, update the `cacerts` secret with an empty `ca-crl.pem` file.
+
 ## Cleanup
 
 *   Remove the certificates, keys, and intermediate files from your local disk:
