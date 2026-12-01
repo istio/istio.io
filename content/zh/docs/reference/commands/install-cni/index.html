@@ -1177,6 +1177,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>istiod</code></td>
 <td>The provider of Pilot DNS certificate. K8S RA will be used for k8s.io/NAME. &#39;istiod&#39; value will sign using Istio build in CA. Other values will not not generate TLS certs, but still  distribute ./etc/certs/root-cert.pem. Only used if custom certificates are not mounted.</td>
 </tr>
+<tr id='pilot-cluster-trust-bundle-name'>
+<td><a href='#pilot-cluster-trust-bundle-name'><code>PILOT_CLUSTER_TRUST_BUNDLE_NAME</code></a></td>
+<td>String</td>
+<td><code>istio.io:istiod-ca:root-cert</code></td>
+<td>The name of the ClusterTrustBundle resource that stores Istio&#39;s root certificate. Derived from global.trustBundleName and should not be set directly; it must match the name referenced by injected workloads.</td>
+</tr>
 <tr id='pilot-convert-sidecar-scope-concurrency'>
 <td><a href='#pilot-convert-sidecar-scope-concurrency'><code>PILOT_CONVERT_SIDECAR_SCOPE_CONCURRENCY</code></a></td>
 <td>Integer</td>
