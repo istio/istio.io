@@ -104,6 +104,7 @@
 4MiB
 4ms
 4s
+4xx
 5000qps
 50k
 50Mb
@@ -144,6 +145,7 @@ Agentgateway
 agentgateway
 Agentic
 Airbnb
+Aitel
 Aizhamal
 Akamai
 AKiileX
@@ -174,6 +176,7 @@ Ansari
 Ansible
 Ant
 AntiAffinity
+Antrea
 API
 api-server
 Apigee
@@ -269,6 +272,7 @@ bytecode
 BytecodeAlliance
 c.f.
 CACertificateRefs
+Cadetg
 Cai
 Cale
 callout
@@ -545,6 +549,7 @@ Datadog
 datagram
 datagrams
 datapath
+datapaths
 dataplane
 dataplanes
 dataset
@@ -634,6 +639,7 @@ env
 EnvoyCon
 EnvoyFilter
 envoyproxy
+eric-owo
 etcd
 Etezadi
 events.istio.io
@@ -704,25 +710,32 @@ GenAI
 Geneve
 GEP-91
 Gergely
+GHSA-2crx-44xc-8wq7
 GHSA-3wvj-j6qm-62mr
 GHSA-47vj-9r25-wv5j
 GHSA-635j-qv98-9275
 GHSA-77vw-rg85-wx5x
 GHSA-7m6f-j3gp-2r53
 GHSA-7p2q-4xvg-vxc6
+GHSA-7vw6-2xxx-fch6
 GHSA-8jw7-82jp-wr2c
 GHSA-8mq4-c2v5-3h39
 GHSA-8vc2-jrm4-835w
+GHSA-94hp-7c48-x2x3
 GHSA-974c-2wxh-g4ww
 GHSA-9gcg-w975-3rjh
 GHSA-9gqj-583v-mpqp
 GHSA-cxwg-46mx-q8hf
 GHSA-fgw5-hp8f-xfhc
+GHSA-g435-phf9-7g5m
 GHSA-gf6w-6mxv-5fj4
+GHSA-jjv7-h974-mjch
 GHSA-p7c7-7c47-pwch
 GHSA-qm8v-g4f9-qhjx
+GHSA-r567-vfff-9c27
 GHSA-rr2c-p22p-6r9r
 GHSA-v75c-crr9-733c
+GHSA-vwc3-94w5-r373
 GHSA-w44g-8m76-8gc5
 GiB
 GIDs
@@ -892,6 +905,7 @@ ISTIO-SECURITY-2026-006
 ISTIO-SECURITY-2026-007
 ISTIO-SECURITY-2026-008
 ISTIO-SECURITY-2026-009
+ISTIO-SECURITY-2026-010
 istio-system
 istio.io
 istio.io.
@@ -940,6 +954,7 @@ k3s
 k6
 K8gb
 k8s
+Kadirhan
 Kafka
 kagent
 Kaizhe
@@ -995,6 +1010,7 @@ kubernetes.default
 KubeSphere
 KubeVirt
 Kumar
+Kuromesi
 Kustomization
 Kustomize
 kustomize
@@ -1053,6 +1069,8 @@ Makefile
 Mandar
 Manolache
 Mansing
+Maoyi
+Marco
 Marshalers
 Mattix
 MaxInflateRatio
@@ -1064,6 +1082,7 @@ meetups
 Meira
 memcached
 memcached-2's
+Memis
 Mengxue
 Merbridge
 merbridge
@@ -1090,6 +1109,7 @@ middleware
 milliseconds
 minikube
 MirageDebug
+mis-encoded
 misconfiguration
 misconfigurations
 misconfigure
@@ -1189,6 +1209,7 @@ OneCloud
 onramp
 onsite
 onwards
+OOM-killed
 OpenAI
 OpenAPI
 OpenCensus
@@ -1355,6 +1376,7 @@ reimplement
 reimplemented
 reinject
 relabeling
+Reload3d
 reloadable
 remediate
 remoteIpBlocks
@@ -1392,6 +1414,7 @@ RPMs
 RSA
 runtime
 runtimes
+ryu11235
 sa
 Saarko
 SaaS
