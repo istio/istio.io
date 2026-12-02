@@ -80,6 +80,9 @@ function verify {
     if (( "$goodResponse">="$THRESHOLD" )); then
       return 0
     fi
+    if (( "$goodResponse"==0 )); then
+      sleep 1
+    fi
   done
 
   echo -e "want code ${wantCode} and text: $(printf "%s, " "${wantText[@]}")\ngot: ${lastResponse}\n"
@@ -101,6 +104,10 @@ else
   kubectl apply -f samples/bookinfo/networking/virtual-service-reviews-v3.yaml
   _wait_for_resource virtualservice default reviews
 fi
+
+# Make sure routing works end to end before adding policies. Once allow-nothing is
+# applied the gateway returns 403 before routing, so a missing route is hidden until later.
+verify 200 "William Shakespeare" "glyphicon glyphicon-star"
 
 snip_configure_access_control_for_workloads_using_http_traffic_1
 _wait_for_resource authorizationpolicy default allow-nothing
