@@ -8740,6 +8740,12 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td><code>true</code></td>
 <td>If true, allows users to bind Gateway API resources to existing gateway deployments.</td>
 </tr>
+<tr id='enable-gateway-api-tls-hostname-validation'>
+<td><a href='#enable-gateway-api-tls-hostname-validation'><code>ENABLE_GATEWAY_API_TLS_HOSTNAME_VALIDATION</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, verify the backend certificate against validation.hostname for BackendTLSPolicy and XBackend when no subjectAltNames are specified.</td>
+</tr>
 <tr id='enable-hcm-internal-networks'>
 <td><a href='#enable-hcm-internal-networks'><code>ENABLE_HCM_INTERNAL_NETWORKS</code></a></td>
 <td>Boolean</td>
