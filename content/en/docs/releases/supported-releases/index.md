@@ -72,9 +72,9 @@ Please keep up-to-date and use a supported version.
 
 | Minor Releases | Patched versions with no known CVEs |
 |----------------|-------------------------------------|
-| 1.32.x         | 1.32.0+                             |
-| 1.31.x         | 1.31.4+                             |
-| 1.30.x         | 1.30.8+                             |
+| 1.32.x         | 1.32.1+                             |
+| 1.31.x         | 1.31.5+                             |
+| 1.30.x         | 1.30.9+                             |
 
 ## Supported Envoy Versions
 
