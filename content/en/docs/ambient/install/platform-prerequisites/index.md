@@ -311,4 +311,4 @@ $ helm install istio-cni istio/cni -n istio-system --set profile=ambient --set c
 
 Use the name of your primary CNI config file, for example `10-aws.conflist` on EKS or `10-azure.conflist` on AKS.
 
-Do not enable `istioOwnedCNIConfig` with Antrea chaining. The Istio-owned config file sorts before `05-antrea.conflist`, so the container runtime never uses Antrea's file and Antrea network policies are not enforced for new pods.
+Do not enable `istioOwnedCNIConfig` with Antrea chaining. The Istio-owned config file is sorted before `05-antrea.conflist`, so the container runtime never uses Antrea's file and Antrea network policies are not enforced for new pods.
