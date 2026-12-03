@@ -303,7 +303,7 @@ When Cilium is used to replace kube-proxy, take note of the additional configura
 ### Antrea
 
 When Antrea runs in CNI chaining mode (`trafficEncapMode: networkPolicyOnly`), it copies the primary CNI config file into `05-antrea.conflist` and then watches only that primary file afterwards.
-Keep the Istio CNI plugin in its default chained mode and point it at the primary CNI config file, so both plugins chain on the same file regardless of which one starts first on a node:
+Keep the Istio CNI plugin in its default chained mode and point it at the primary CNI config file so both plugins chain on the same file regardless of which one starts first on a node:
 
 {{< text syntax=bash >}}
 $ helm install istio-cni istio/cni -n istio-system --set profile=ambient --set cniConfFileName=10-aws.conflist --wait
