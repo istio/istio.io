@@ -38,7 +38,7 @@ técnica. Por separado, terceros y partners pueden ofrecer soluciones de soporte
 
 Puedes encontrar las versiones disponibles en la [página de versiones](https://github.com/istio/istio/releases),
 y si te gusta la aventura, puedes obtener información sobre nuestras compilaciones de desarrollo en la [wiki de compilaciones de desarrollo](https://github.com/istio/istio/wiki/Dev%20Builds).
-Puedes encontrar notas de versión generales de cada versión menor y de parche [aquí](/news).
+Puedes encontrar notas de versión generales de cada versión menor y de parche [aquí](/es/news).
 
 ## Esquema de nomenclatura {#naming-scheme}
 
@@ -61,6 +61,8 @@ Por ahora, la comunicación entre data planes es compatible entre todas las vers
 
 {{< support_status_table >}}
 
+La versión de Gateway API es la versión de la [Gateway API de Kubernetes](https://gateway-api.sigs.k8s.io/) con la que se compila y prueba cada versión de Istio.
+
 ## Versiones soportadas sin vulnerabilidades y exposiciones comunes (CVEs) conocidas {#supported-releases-without-known-common-vulnerabilities-and-exposures-cves}
 
 {{< warning >}}
@@ -70,9 +72,9 @@ Mantente actualizado y usa una versión soportada.
 
 | Versiones menores | Versiones con parches sin CVEs conocidas |
 |----------------|-------------------------------------|
-| 1.31.x         | 1.31.2+                             |
-| 1.30.x         | 1.30.6+                             |
-| 1.29.x         | 1.29.9+                             |
+| 1.32.x         | 1.32.1+                             |
+| 1.31.x         | 1.31.5+                             |
+| 1.30.x         | 1.30.9+                             |
 
 ## Versiones de Envoy soportadas {#supported-envoy-versions}
 
@@ -82,9 +84,8 @@ La relación entre las versiones de ambos proyectos:
 
 | Versión de Istio | Rama de versión de Envoy |
 |---------------|----------------------|
+| 1.32.x        | release/v1.40        |
 | 1.31.x        | release/v1.39        |
 | 1.30.x        | release/v1.38        |
-| 1.29.x        | release/v1.37        |
-| 1.28.x        | release/v1.36        |
 
 Puedes encontrar el commit exacto de Envoy que usa Istio [en el repositorio `istio/proxy`](https://github.com/istio/proxy/blob/{{< source_branch_name >}}/WORKSPACE#L26): busca la variable `ENVOY_SHA`.
