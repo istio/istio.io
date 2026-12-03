@@ -50,7 +50,7 @@ Without a waypoint installed, you can only use [Layer 4 security policies](/docs
 
 In ambient mode, authorization policies can either be *targeted* (for ztunnel enforcement) or *attached* (for waypoint enforcement). For an authorization policy to be attached to a waypoint it must have a `targetRef` which refers to the waypoint, or a Service which uses that waypoint.
 
-The ztunnel cannot enforce L7 policies. If a policy with rules matching L7 attributes is targeted with a workload selector (rather than attached with a `targetRef`), such that it is enforced by a ztunnel, it will fail safe by becoming a `DENY` policy.
+The ztunnel cannot enforce L7 policies. If a policy with rules matching L7 attributes is targeted with a workload selector (rather than attached with a `targetRef`), such that it is enforced by a ztunnel, it fails closed: rules matching L7 attributes are omitted from `ALLOW` policies, while `DENY` policies treat L7 attributes as matching all traffic and are enforced on their remaining L4 attributes. Both outcomes are more restrictive than the policy as written.
 
 A policy attached to a waypoint is only enforced for traffic that actually reaches the waypoint. Traffic can bypass the waypoint, and its Layer 7 policies, when the waypoint does not exist or has no address, or when the traffic type does not match the traffic the waypoint handles (see [Waypoint traffic types](/docs/ambient/usage/waypoint/#waypoint-traffic-types)). To require that traffic traverses the waypoint, pair the waypoint policy with an `AuthorizationPolicy` enforced by ztunnel that allows only the waypoint's identity. See [Require traffic to traverse the waypoint](/docs/ambient/usage/waypoint/#require-waypoint).
 
