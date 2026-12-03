@@ -63,7 +63,7 @@ This list of attributes determines whether a policy is considered L4-only:
 
 ### Policies with Layer 7 conditions
 
-The ztunnel cannot enforce L7 policies. If a policy with rules matching L7 attributes (i.e. those not listed in the table above) is targeted such that it will be enforced by a receiving ztunnel, it fails closed: the L7 attributes are treated as matching, and the policy is enforced more restrictively than written. The outcome depends on the policy action:
+The ztunnel cannot enforce L7 policies. If a policy with rules matching L7 attributes (i.e. those not listed in the table above) is targeted such that it will be enforced by a receiving ztunnel, it fails closed and the policy is enforced more restrictively than written. The outcome depends on the policy action:
 
 | Policy | Behavior in ztunnel | Result |
 |--------|---------------------|--------|
@@ -104,6 +104,27 @@ Even if the identity of the client pod is correct, the presence of a L7 attribut
 {{< text plain >}}
 command terminated with exit code 56
 {{< /text >}}
+
+A `DENY` policy behaves the opposite way: the rule stays active without its L7 attributes. This policy is intended to deny only unauthenticated requests:
+
+{{< text yaml >}}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+ name: require-jwt-for-httpbin
+spec:
+ selector:
+   matchLabels:
+     app: httpbin
+ action: DENY
+ rules:
+ - from:
+   - source:
+       notRequestPrincipals:
+       - "*"
+{{< /text >}}
+
+Because `notRequestPrincipals` is an L7 attribute, the rule has nothing left to match on and applies to all traffic: the ztunnel denies every connection to the workload, authenticated or not.
 
 ## Choosing enforcement points when waypoints are introduced {#considerations}
 
