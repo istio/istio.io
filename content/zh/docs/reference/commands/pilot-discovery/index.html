@@ -1466,6 +1466,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>2001:2::/48</code></td>
 <td>The CIDR range/prefix to use for auto-allocated IPv6 addresses. This should be a private range, and not conflict with any other IPs in the cluster.</td>
 </tr>
+<tr id='pilot-jwks-resolver-max-response-bytes'>
+<td><a href='#pilot-jwks-resolver-max-response-bytes'><code>PILOT_JWKS_RESOLVER_MAX_RESPONSE_BYTES</code></a></td>
+<td>String</td>
+<td><code>1048576</code></td>
+<td>Maximum size in bytes of a JWKS or OpenID discovery HTTP response that istiod will read into memory. Responses larger than this are rejected. Real JWKS documents are only a few KB; this bound prevents a malicious or compromised JWKS endpoint (referenced by a RequestAuthentication) from exhausting control-plane memory.</td>
+</tr>
 <tr id='pilot-jwt-enable-remote-jwks'>
 <td><a href='#pilot-jwt-enable-remote-jwks'><code>PILOT_JWT_ENABLE_REMOTE_JWKS</code></a></td>
 <td>String</td>
