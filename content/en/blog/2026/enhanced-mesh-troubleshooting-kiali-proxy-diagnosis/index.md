@@ -8,6 +8,8 @@ keywords: [istio, kiali, envoy, observability, troubleshooting, ambient, waypoin
 
 Keeping your service mesh healthy means catching problems before they show up as failed requests or restart loops. [Kiali](https://kiali.io/) has long helped you visualize traffic and configuration; with **Kiali v2.34**, troubleshooting goes further by highlighting **istio-proxy** memory pressure and pointing you toward the right next step while the proxy is still healthy.
 
+In Istio’s classic **sidecar** model, that proxy is **[Envoy](https://www.envoyproxy.io/)**: the injected `istio-proxy` container runs Envoy on behalf of your application. **Ingress gateways** and **ambient waypoints** use the same Envoy-based data plane. Throughout this article, “proxy,” “sidecar,” and `istio-proxy` refer to that Envoy process unless we call out ambient **ztunnel**, which is a separate component.
+
 High memory use in Envoy is easy to overlook in production. Until a pod hits its limit or the kubelet evicts it, you might not notice anything wrong unless you are watching the right dashboards. Kiali adds a **workload-level memory indicator** that warns when a proxy is approaching its limits:
 
 {{< image width="90%" link="./envoy-indicator-workload-details.png" caption="Envoy indicator on the workload details page" >}}
