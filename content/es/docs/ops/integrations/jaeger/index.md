@@ -1,34 +1,34 @@
 ---
 title: Jaeger
-description: How to integrate with Jaeger.
+description: Cómo integrarse con Jaeger.
 weight: 28
 keywords: [integration,jaeger,tracing]
 owner: istio/wg-environments-maintainers
 test: n/a
 ---
 
-[Jaeger](https://www.jaegertracing.io/) is an open source end to end distributed tracing system,
-allowing users to monitor and troubleshoot transactions in complex distributed systems.
+[Jaeger](https://www.jaegertracing.io/) es un sistema de trazado distribuido de extremo a extremo y de código abierto
+que permite a los usuarios monitorear y solucionar problemas de transacciones en sistemas distribuidos complejos.
 
-## Installation
+## Instalación {#installation}
 
-### Option 1: Quick start
+### Opción 1: Inicio rápido {#option-1-quick-start}
 
-Istio provides a basic sample installation to quickly get Jaeger up and running:
+Istio proporciona una instalación de ejemplo básica para poner en marcha Jaeger rápidamente:
 
 {{< text bash >}}
 $ kubectl apply -f {{< github_file >}}/samples/addons/jaeger.yaml
 {{< /text >}}
 
-This will deploy Jaeger into your cluster. This is intended for demonstration only,
-and is not tuned for performance or security.
+Esto desplegará Jaeger en tu clúster. Está pensado solo para demostraciones
+y no está ajustado para rendimiento ni seguridad.
 
-### Option 2: Customizable install
+### Opción 2: Instalación personalizable {#option-2-customizable-install}
 
-Consult the [Jaeger documentation](https://www.jaegertracing.io/) to get started.
-No special changes are needed for Jaeger to work with Istio.
+Consulta la [documentación de Jaeger](https://www.jaegertracing.io/) para empezar.
+No se necesitan cambios especiales para que Jaeger funcione con Istio.
 
-## Usage
+## Uso {#usage}
 
-For information on using Jaeger, please refer to the
-[Jaeger task](/es/docs/tasks/observability/distributed-tracing/jaeger/).
+Para obtener información sobre cómo usar Jaeger, consulta la
+[tarea de Jaeger](/es/docs/tasks/observability/distributed-tracing/jaeger/).
