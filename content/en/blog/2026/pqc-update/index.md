@@ -52,5 +52,3 @@ The Istio project is working with maintainers, contributors, and the broader eco
 - We are following the related work in Go: a CNSA 2.0 profile ([`golang/go#79406`](https://github.com/golang/go/issues/79406)) and key exchange hardening ([`golang/go#83640`](https://github.com/golang/go/issues/83640), [`golang/go#83641`](https://github.com/golang/go/issues/83641)).
 
 Please follow the Istio GitHub repository and release notes for updates.
-
-The Istio PSWG, Steering Committee, and Technical Oversight Committee
