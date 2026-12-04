@@ -147,7 +147,7 @@ Below are the equivalent manual registrations based off the automatic registrati
 
 ## Install Istio
 
-1. [Download the Istio release](/es/docs/setup/additional-setup/download-istio-release/).
+1. [Download the Istio release](/docs/setup/additional-setup/download-istio-release/).
 
 1. Create the Istio configuration with custom patches for the Ingress Gateway and `istio-proxy`. The Ingress Gateway component includes the `spiffe.io/spire-managed-identity: "true"` label.
 
@@ -165,13 +165,15 @@ Below are the equivalent manual registrations based off the automatic registrati
         # This is used to customize the sidecar template.
         # It adds both the label to indicate that SPIRE should manage the
         # identity of this pod, as well as the CSI driver mounts.
+        # With native sidecars (default on Kubernetes 1.33+), istio-proxy is
+        # injected as an initContainer, so patch it there.
         sidecarInjectorWebhook:
           templates:
             spire: |
               labels:
                 spiffe.io/spire-managed-identity: "true"
               spec:
-                containers:
+                initContainers:
                 - name: istio-proxy
                   volumeMounts:
                   - name: workload-socket
@@ -208,29 +210,13 @@ Below are the equivalent manual registrations based off the automatic registrati
                         name: workload-socket
                         mountPath: "/run/secrets/workload-spiffe-uds"
                         readOnly: true
-                    - path: spec.template.spec.initContainers
-                      value:
-                        - name: wait-for-spire-socket
-                          image: busybox:1.36
-                          volumeMounts:
-                            - name: workload-socket
-                              mountPath: /run/secrets/workload-spiffe-uds
-                              readOnly: true
-                          env:
-                            - name: CHECK_FILE
-                              value: /run/secrets/workload-spiffe-uds/socket
-                          command:
-                            - sh
-                            - "-c"
-                            - |-
-                              echo "$(date -Iseconds)" Waiting for: ${CHECK_FILE}
-                              while [[ ! -e ${CHECK_FILE} ]] ; do
-                                echo "$(date -Iseconds)" File does not exist: ${CHECK_FILE}
-                                sleep 15
-                              done
-                              ls -l ${CHECK_FILE}
     EOF
     {{< /text >}}
+
+    {{< warning >}}
+    The sidecar template above patches `initContainers` because [native sidecars](/blog/2023/native-sidecars/) (the default on Kubernetes 1.33+) inject `istio-proxy` as an initContainer. If you have explicitly disabled native sidecar support in the Istio control plane, change `initContainers` back to `containers` in the `spire` template.
+    **NOTE:** The SPIRE template for gateways should continue to use regular `containers` regardless of native sidecar mode.
+    {{< /warning >}}
 
 1. Apply the configuration:
 
