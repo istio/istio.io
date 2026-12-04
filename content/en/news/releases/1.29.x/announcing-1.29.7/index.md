@@ -35,7 +35,7 @@ For more information, see [ISTIO-SECURITY-2026-006](/news/security/istio-securit
 
 ### Istio CVEs
 
-- [GHSA-qm8v-g4f9-qhjx](https://github.com/istio/istio/security/advisories/GHSA-qm8v-g4f9-qhjx) (CVSS score 6.8, Moderate): `BackendTLSPolicy` fails open to plaintext on sidecar proxies when its CA reference is unresolved.
+- [CVE-2026-144418](https://nvd.nist.gov/vuln/detail/CVE-2026-144418) / [GHSA-qm8v-g4f9-qhjx](https://github.com/istio/istio/security/advisories/GHSA-qm8v-g4f9-qhjx) (CVSS score 6.8, Moderate): `BackendTLSPolicy` fails open to plaintext on sidecar proxies when its CA reference is unresolved.
 
 ### Other Istio Security Fixes
 
