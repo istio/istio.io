@@ -358,7 +358,7 @@ When this option is done, you will need to manually link the `Gateway` to the `S
 
 In order to support Policy Attachment, e.g. when you're using the [`targetRef`](/docs/reference/config/type/workload-selector/#PolicyTargetReference) field on an AuthorizationPolicy, you will also need to reference the name of your `Gateway` by adding the following label to your gateway pod: `gateway.networking.k8s.io/gateway-name: <gateway name>`.
 
-To link a `Gateway` to a `Service`, configure the `addresses` field to point to a **single** `Hostname`.
+Use `gatewayClassName: istio` so that Istio reconciles the `Gateway`. Set `addresses` to a single `Hostname` containing the DNS name of the existing gateway `Service`. The Service type determines how clients reach it: use `ClusterIP` for in-cluster access, or `LoadBalancer` if your environment provisions an external load balancer.
 
 {{< tip >}}
 Istio's controller will not configure the `Service` if it is in a different namespace to the `Gateway`.
@@ -369,11 +369,23 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: gateway
+  namespace: istio-gateways
 spec:
+  gatewayClassName: istio
   addresses:
   - value: ingress.istio-gateways.svc.cluster.local
     type: Hostname
-...
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+{{< /text >}}
+
+With the gateway Deployment ready and the `ingress` Service exposing port 80, check the Gateway condition and the Service address:
+
+{{< text bash >}}
+$ kubectl wait -n istio-gateways --for=condition=Programmed gateway.gateway.networking.k8s.io/gateway --timeout=90s
+$ kubectl get service ingress -n istio-gateways
 {{< /text >}}
 
 ## Mesh Traffic
