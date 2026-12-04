@@ -13,7 +13,7 @@ Follow this guide to install the Istio control plane on both `cluster1` and
 across cluster boundaries.
 
 Before proceeding, be sure to complete the steps under
-[before you begin](/es/docs/setup/install/multicluster/before-you-begin).
+[before you begin](/docs/setup/install/multicluster/before-you-begin).
 
 {{< boilerplate multi-cluster-with-metallb >}}
 
@@ -97,6 +97,10 @@ default, this gateway will be public on the Internet. Production systems may
 require additional access restrictions (e.g. via firewall rules) to prevent
 external attacks. Check with your cloud vendor to see what options are
 available.
+
+{{< warning >}}
+Layer 7 load balancers terminate TLS and are incompatible with `AUTO_PASSTHROUGH`, which can result in mTLS handshake failures and 503 errors. Do not expose an east-west gateway with a Layer 7 load balancer.
+{{< /warning >}}
 
 {{< tabset category-name="east-west-gateway-install-type-cluster-1" >}}
 
@@ -284,7 +288,7 @@ primary clusters on different networks!
 
 ## Next Steps
 
-You can now [verify the installation](/es/docs/setup/install/multicluster/verify).
+You can now [verify the installation](/docs/setup/install/multicluster/verify).
 
 ## Cleanup
 
