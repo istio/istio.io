@@ -1,41 +1,41 @@
 ---
 title: Kiali
-description: Information on how to integrate with Kiali.
+description: Información sobre cómo integrarse con Kiali.
 weight: 29
 keywords: [integration,kiali]
 owner: istio/wg-environments-maintainers
 test: no
 ---
 
-[Kiali](https://kiali.io/) is an observability console for Istio with service mesh configuration and validation capabilities.
-It helps you understand the structure and health of your service mesh by monitoring traffic flow to infer the topology and report errors.
-Kiali provides detailed metrics and a basic [Grafana](/docs/ops/integrations/grafana) integration, which can be used for advanced queries.
-Distributed tracing is provided by integration with [Jaeger](/docs/ops/integrations/jaeger).
+[Kiali](https://kiali.io/) es una consola de observabilidad para Istio con capacidades de configuración y validación del service mesh.
+Te ayuda a entender la estructura y el estado de tu service mesh monitoreando el flujo de tráfico para inferir la topología e informar de errores.
+Kiali proporciona métricas detalladas y una integración básica con [Grafana](/es/docs/ops/integrations/grafana), que se puede usar para consultas avanzadas.
+El trazado distribuido se proporciona mediante la integración con [Jaeger](/es/docs/ops/integrations/jaeger).
 
-## Installation
+## Instalación {#installation}
 
-### Option 1: Quick start
+### Opción 1: Inicio rápido {#option-1-quick-start}
 
-Istio provides a basic sample installation to quickly get Kiali up and running:
+Istio proporciona una instalación de ejemplo básica para poner en marcha Kiali rápidamente:
 
 {{< text bash >}}
 $ kubectl apply -f {{< github_file >}}/samples/addons/kiali.yaml
 {{< /text >}}
 
-This will deploy Kiali into your cluster. This is intended for demonstration only, and is not tuned for performance or security.
+Esto desplegará Kiali en tu clúster. Está pensado solo para demostraciones y no está ajustado para rendimiento ni seguridad.
 
 {{< idea >}}
-If you use this sample YAML and plan to publicly expose the resulting Kiali
-installation, be sure to change the `signing_key` in Kiali's ConfigMap when using an
-authentication strategy other than `anonymous`.
+Si usas este YAML de ejemplo y planeas exponer públicamente la instalación de Kiali
+resultante, asegúrate de cambiar la `signing_key` en el ConfigMap de Kiali cuando uses una
+estrategia de autenticación distinta de `anonymous`.
 {{< /idea >}}
 
-### Option 2: Customizable install
+### Opción 2: Instalación personalizable {#option-2-customizable-install}
 
-The Kiali project offers its own [quick start guide](https://kiali.io/docs/installation/quick-start)
-and [customizable installation methods](https://kiali.io/docs/installation/installation-guide).
-We recommend production users follow those instructions to ensure they stay up to date with the latest versions and best practices.
+El proyecto Kiali ofrece su propia [guía de inicio rápido](https://kiali.io/docs/installation/quick-start)
+y [métodos de instalación personalizables](https://kiali.io/docs/installation/installation-guide).
+Recomendamos que los usuarios en producción sigan esas instrucciones para asegurarse de mantenerse al día con las últimas versiones y las mejores prácticas.
 
-## Usage
+## Uso {#usage}
 
-For more information about using Kiali, see the [Visualizing Your Mesh](/docs/tasks/observability/kiali/) task.
+Para obtener más información sobre cómo usar Kiali, consulta la tarea [Visualizar tu mesh](/es/docs/tasks/observability/kiali/).

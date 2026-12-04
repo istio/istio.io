@@ -1,6 +1,6 @@
 ---
 title: SPIRE
-description: How to configure Istio to integrate with SPIRE to get cryptographic identities through Envoy's SDS API.
+description: Cómo configurar Istio para integrarlo con SPIRE y obtener identidades criptográficas a través de la API SDS de Envoy.
 weight: 31
 keywords: [kubernetes,spiffe,spire]
 aliases:
@@ -8,22 +8,22 @@ owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-[SPIRE](https://spiffe.io/docs/latest/spire-about/spire-concepts/) is a production-ready implementation of the SPIFFE specification that performs node and workload attestation in order to securely
-issue cryptographic identities to workloads running in heterogeneous environments. SPIRE can be configured as a source of cryptographic identities for Istio workloads through an integration with
-[Envoy's SDS API](https://www.envoyproxy.io/docs/envoy/latest/configuration/security/secret). Istio can detect the existence of a UNIX Domain Socket that implements the Envoy SDS API on a defined
-socket path, allowing Envoy to communicate and fetch identities directly from it.
+[SPIRE](https://spiffe.io/docs/latest/spire-about/spire-concepts/) es una implementación lista para producción de la especificación SPIFFE que realiza la atestación de nodos y workloads para emitir de forma segura
+identidades criptográficas a los workloads que se ejecutan en entornos heterogéneos. SPIRE se puede configurar como fuente de identidades criptográficas para los workloads de Istio mediante una integración con la
+[API SDS de Envoy](https://www.envoyproxy.io/docs/envoy/latest/configuration/security/secret). Istio puede detectar la existencia de un socket de dominio UNIX que implementa la API SDS de Envoy en una ruta de socket
+definida, lo que permite que Envoy se comunique con él y obtenga identidades directamente de él.
 
-This integration with SPIRE provides flexible attestation options not available with the default Istio identity management while harnessing Istio's powerful service management.
-For example, SPIRE's plugin architecture enables diverse workload attestation options beyond the Kubernetes namespace and service account attestation offered by Istio.
-SPIRE's node attestation extends attestation to the physical or virtual hardware on which workloads run.
+Esta integración con SPIRE ofrece opciones de atestación flexibles que no están disponibles con la gestión de identidades por defecto de Istio, a la vez que aprovecha la potente gestión de servicios de Istio.
+Por ejemplo, la arquitectura de plugins de SPIRE permite diversas opciones de atestación de workloads más allá de la atestación por namespace y cuenta de servicio de Kubernetes que ofrece Istio.
+La atestación de nodos de SPIRE extiende la atestación al hardware físico o virtual en el que se ejecutan los workloads.
 
-For a quick demo of how this SPIRE integration with Istio works, see [Integrating SPIRE as a CA through Envoy's SDS API]({{< github_tree >}}/samples/security/spire).
+Para ver una demostración rápida de cómo funciona esta integración de SPIRE con Istio, consulta [Integrar SPIRE como CA a través de la API SDS de Envoy]({{< github_tree >}}/samples/security/spire).
 
-## Install SPIRE
+## Instalar SPIRE {#install-spire}
 
-We recommend you follow SPIRE's installation instructions and best practices for installing SPIRE, and for deploying SPIRE in production environments.
+Te recomendamos seguir las instrucciones de instalación y las mejores prácticas de SPIRE para instalar SPIRE y para desplegarlo en entornos de producción.
 
-For the examples in this guide, the [SPIRE Helm charts](https://artifacthub.io/packages/helm/spiffe/spire) will be used with upstream defaults, to focus on just the configuration necessary to integrate SPIRE and Istio.
+Para los ejemplos de esta guía, se usarán los [charts de Helm de SPIRE](https://artifacthub.io/packages/helm/spiffe/spire) con los valores por defecto de upstream, para centrarnos solo en la configuración necesaria para integrar SPIRE e Istio.
 
 {{< text syntax=bash snip_id=install_spire_crds >}}
 $ helm upgrade --install -n spire-server spire-crds spire-crds --repo https://spiffe.github.io/helm-charts-hardened/ --create-namespace
@@ -34,38 +34,38 @@ $ helm upgrade --install -n spire-server spire spire --repo https://spiffe.githu
 {{< /text >}}
 
 {{< tip >}}
-See the [SPIRE Helm chart](https://artifacthub.io/packages/helm/spiffe/spire) documentation for other values you can configure for your installation.
+Consulta la documentación del [chart de Helm de SPIRE](https://artifacthub.io/packages/helm/spiffe/spire) para ver otros valores que puedes configurar en tu instalación.
 
-It is important that SPIRE and Istio are configured with the exact same trust domain, to prevent authentication and authorization errors, and that the [SPIFFE CSI driver](https://github.com/spiffe/spiffe-csi) is enabled and installed.
+Es importante que SPIRE e Istio se configuren exactamente con el mismo trust domain, para evitar errores de autenticación y autorización, y que el [driver CSI de SPIFFE](https://github.com/spiffe/spiffe-csi) esté habilitado e instalado.
 {{< /tip >}}
 
-By default, the above will also install:
+Por defecto, lo anterior también instalará:
 
-- The [SPIFFE CSI driver](https://github.com/spiffe/spiffe-csi), which is used to mount an Envoy-compatible SDS socket into proxies. Using the SPIFFE CSI driver to mount SDS sockets is strongly recommended by both Istio and SPIRE, as `hostMounts` are a larger security risk and introduce operational hurdles. This guide assumes the use of the SPIFFE CSI driver.
+- El [driver CSI de SPIFFE](https://github.com/spiffe/spiffe-csi), que se usa para montar en los proxies un socket SDS compatible con Envoy. Tanto Istio como SPIRE recomiendan encarecidamente usar el driver CSI de SPIFFE para montar los sockets SDS, ya que los `hostMounts` suponen un mayor riesgo de seguridad e introducen obstáculos operativos. Esta guía asume el uso del driver CSI de SPIFFE.
 
-- The [SPIRE Controller Manager](https://github.com/spiffe/spire-controller-manager), which eases the creation of SPIFFE registrations for workloads.
+- El [SPIRE Controller Manager](https://github.com/spiffe/spire-controller-manager), que facilita la creación de registros SPIFFE para los workloads.
 
-## Register workloads
+## Registrar workloads {#register-workloads}
 
-By design, SPIRE only grants identities to workloads that have been registered with the SPIRE server; this includes user workloads, as well as Istio components. Istio sidecars and gateways, once configured for SPIRE integration, cannot get identities, and therefore cannot reach READY status, unless there is a preexisting, matching SPIRE registration created for them ahead of time.
+Por diseño, SPIRE solo otorga identidades a los workloads que se han registrado en el servidor de SPIRE; esto incluye tanto los workloads de usuario como los componentes de Istio. Los sidecars y gateways de Istio, una vez configurados para la integración con SPIRE, no pueden obtener identidades y, por lo tanto, no pueden alcanzar el estado READY, a menos que exista un registro de SPIRE coincidente creado previamente para ellos.
 
-See the [SPIRE docs on registering workloads](https://spiffe.io/docs/latest/deploying/registering/) for more information on using multiple selectors to strengthen attestation criteria, and the selectors available.
+Consulta la [documentación de SPIRE sobre el registro de workloads](https://spiffe.io/docs/latest/deploying/registering/) para obtener más información sobre cómo usar varios selectores para reforzar los criterios de atestación, y sobre los selectores disponibles.
 
-This section describes the options available for registering Istio workloads in a SPIRE Server and provides some example workload registrations.
+Esta sección describe las opciones disponibles para registrar workloads de Istio en un SPIRE Server y proporciona algunos ejemplos de registros de workloads.
 
 {{< warning >}}
-Istio currently requires a specific SPIFFE ID format for workloads. All registrations must follow the Istio SPIFFE ID pattern: `spiffe://<trust.domain>/ns/<namespace>/sa/<service-account>`
+Actualmente, Istio requiere un formato de SPIFFE ID específico para los workloads. Todos los registros deben seguir el patrón de SPIFFE ID de Istio: `spiffe://<trust.domain>/ns/<namespace>/sa/<service-account>`
 {{< /warning >}}
 
-### Option 1: Auto-registration using the SPIRE Controller Manager
+### Opción 1: Registro automático con el SPIRE Controller Manager {#option-1-auto-registration-using-the-spire-controller-manager}
 
-New entries will be automatically registered for each new pod that matches the selector defined in a [ClusterSPIFFEID](https://github.com/spiffe/spire-controller-manager/blob/main/docs/clusterspiffeid-crd.md) custom resource.
+Se registrarán automáticamente nuevas entradas para cada pod nuevo que coincida con el selector definido en un recurso personalizado [ClusterSPIFFEID](https://github.com/spiffe/spire-controller-manager/blob/main/docs/clusterspiffeid-crd.md).
 
-Both Istio sidecars and Istio gateways need to be registered with SPIRE, so that they can request identities.
+Tanto los sidecars de Istio como los gateways de Istio deben registrarse en SPIRE para poder solicitar identidades.
 
-#### Istio Gateway `ClusterSPIFFEID`
+#### `ClusterSPIFFEID` del gateway de Istio {#istio-gateway-clusterspiffeid}
 
-The following will create a `ClusterSPIFFEID`, which will auto-register any Istio Ingress gateway pod with SPIRE if it is scheduled into the `istio-system` namespace, and has a service account named `istio-ingressgateway-service-account`. These selectors are used as a simple example; consult the [SPIRE Controller Manager documentation](https://github.com/spiffe/spire-controller-manager/blob/main/docs/clusterspiffeid-crd.md) for more details.
+Lo siguiente creará un `ClusterSPIFFEID` que registrará automáticamente en SPIRE cualquier pod del ingress gateway de Istio si se programa en el namespace `istio-system` y tiene una cuenta de servicio llamada `istio-ingressgateway-service-account`. Estos selectores se usan como un ejemplo sencillo; consulta la [documentación del SPIRE Controller Manager](https://github.com/spiffe/spire-controller-manager/blob/main/docs/clusterspiffeid-crd.md) para obtener más detalles.
 
 {{< text syntax=bash snip_id=spire_csid_istio_gateway >}}
 $ kubectl apply -f - <<EOF
@@ -81,9 +81,9 @@ spec:
 EOF
 {{< /text >}}
 
-#### Istio Sidecar `ClusterSPIFFEID`
+#### `ClusterSPIFFEID` del sidecar de Istio {#istio-sidecar-clusterspiffeid}
 
-The following will create a `ClusterSPIFFEID` which will auto-register any pod with the `spiffe.io/spire-managed-identity: true` label that is deployed into the `default` namespace with SPIRE. These selectors are used as a simple example; consult the [SPIRE Controller Manager documentation](https://github.com/spiffe/spire-controller-manager/blob/main/docs/clusterspiffeid-crd.md) for more details.
+Lo siguiente creará un `ClusterSPIFFEID` que registrará automáticamente en SPIRE cualquier pod con la etiqueta `spiffe.io/spire-managed-identity: true` que se despliegue en el namespace `default`. Estos selectores se usan como un ejemplo sencillo; consulta la [documentación del SPIRE Controller Manager](https://github.com/spiffe/spire-controller-manager/blob/main/docs/clusterspiffeid-crd.md) para obtener más detalles.
 
 {{< text syntax=bash snip_id=spire_csid_istio_sidecar >}}
 $ kubectl apply -f - <<EOF
@@ -101,19 +101,19 @@ spec:
 EOF
 {{< /text >}}
 
-### Option 2: Manual Registration
+### Opción 2: Registro manual {#option-2-manual-registration}
 
-If you wish to manually create your SPIRE registrations, rather than use the SPIRE Controller Manager mentioned in [the recommended option](#option-1-auto-registration-using-the-spire-controller-manager), refer to the [SPIRE documentation on manual registration](https://spiffe.io/docs/latest/deploying/registering/).
+Si prefieres crear tus registros de SPIRE manualmente, en lugar de usar el SPIRE Controller Manager mencionado en [la opción recomendada](#option-1-auto-registration-using-the-spire-controller-manager), consulta la [documentación de SPIRE sobre el registro manual](https://spiffe.io/docs/latest/deploying/registering/).
 
-Below are the equivalent manual registrations based off the automatic registrations in [Option 1](#option-1-auto-registration-using-the-spire-controller-manager). The following steps assume you have [already followed the SPIRE documentation to manually register your SPIRE agent and node attestation](https://spiffe.io/docs/latest/deploying/registering/#1-defining-the-spiffe-id-of-the-agent) and that your SPIRE agent was registered with the SPIFFE identity `spiffe://example.org/ns/spire/sa/spire-agent`.
+A continuación se muestran los registros manuales equivalentes a los registros automáticos de la [Opción 1](#option-1-auto-registration-using-the-spire-controller-manager). Los siguientes pasos asumen que [ya seguiste la documentación de SPIRE para registrar manualmente tu agente de SPIRE y la atestación de nodos](https://spiffe.io/docs/latest/deploying/registering/#1-defining-the-spiffe-id-of-the-agent) y que tu agente de SPIRE se registró con la identidad SPIFFE `spiffe://example.org/ns/spire/sa/spire-agent`.
 
-1. Get the `spire-server` pod:
+1. Obtén el pod `spire-server`:
 
     {{< text syntax=bash snip_id=set_spire_server_pod_name_var >}}
     $ SPIRE_SERVER_POD=$(kubectl get pod -l statefulset.kubernetes.io/pod-name=spire-server-0 -n spire-server -o jsonpath="{.items[0].metadata.name}")
     {{< /text >}}
 
-1. Register an entry for the Istio Ingress gateway pod:
+1. Registra una entrada para el pod del ingress gateway de Istio:
 
     {{< text bash >}}
     $ kubectl exec -n spire "$SPIRE_SERVER_POD" -- \
@@ -133,7 +133,7 @@ Below are the equivalent manual registrations based off the automatic registrati
     Selector         : k8s:sa:istio-ingressgateway-service-account
     {{< /text >}}
 
-1. Register an entry for workloads injected with an Istio sidecar:
+1. Registra una entrada para los workloads inyectados con un sidecar de Istio:
 
     {{< text bash >}}
     $ kubectl exec -n spire "$SPIRE_SERVER_POD" -- \
@@ -145,11 +145,11 @@ Below are the equivalent manual registrations based off the automatic registrati
         -socketPath /run/spire/sockets/server.sock
     {{< /text >}}
 
-## Install Istio
+## Instalar Istio {#install-istio}
 
-1. [Download the Istio release](/docs/setup/additional-setup/download-istio-release/).
+1. [Descarga la versión de Istio](/es/docs/setup/additional-setup/download-istio-release/).
 
-1. Create the Istio configuration with custom patches for the Ingress Gateway and `istio-proxy`. The Ingress Gateway component includes the `spiffe.io/spire-managed-identity: "true"` label.
+1. Crea la configuración de Istio con parches personalizados para el Ingress Gateway y `istio-proxy`. El componente Ingress Gateway incluye la etiqueta `spiffe.io/spire-managed-identity: "true"`.
 
     {{< text syntax=bash snip_id=define_istio_operator_for_auto_registration >}}
     $ cat <<EOF > ./istio.yaml
@@ -214,17 +214,17 @@ Below are the equivalent manual registrations based off the automatic registrati
     {{< /text >}}
 
     {{< warning >}}
-    The sidecar template above patches `initContainers` because [native sidecars](/blog/2023/native-sidecars/) (the default on Kubernetes 1.33+) inject `istio-proxy` as an initContainer. If you have explicitly disabled native sidecar support in the Istio control plane, change `initContainers` back to `containers` in the `spire` template.
-    **NOTE:** The SPIRE template for gateways should continue to use regular `containers` regardless of native sidecar mode.
+    La plantilla de sidecar anterior aplica un parche a `initContainers` porque los [sidecars nativos](/blog/2023/native-sidecars/) (el comportamiento por defecto en Kubernetes 1.33+) inyectan `istio-proxy` como un initContainer. Si deshabilitaste explícitamente la compatibilidad con sidecars nativos en el control plane de Istio, vuelve a cambiar `initContainers` por `containers` en la plantilla `spire`.
+    **NOTA:** La plantilla de SPIRE para gateways debe seguir usando `containers` normales, independientemente del modo de sidecar nativo.
     {{< /warning >}}
 
-1. Apply the configuration:
+1. Aplica la configuración:
 
     {{< text syntax=bash snip_id=apply_istio_operator_configuration >}}
     $ istioctl install --skip-confirmation -f ./istio.yaml
     {{< /text >}}
 
-1. Check Ingress Gateway pod state:
+1. Comprueba el estado del pod del Ingress Gateway:
 
     {{< text syntax=bash snip_id=none >}}
     $ kubectl get pods -n istio-system
@@ -233,19 +233,19 @@ Below are the equivalent manual registrations based off the automatic registrati
     istiod-989f54d9c-sg7sn                  1/1     Running   0          23s
     {{< /text >}}
 
-    The Ingress Gateway pod is `Ready` since the corresponding registration entry is automatically created for it on the SPIRE Server. Envoy is able to fetch cryptographic identities from SPIRE.
+    El pod del Ingress Gateway está `Ready` porque la entrada de registro correspondiente se crea automáticamente para él en el SPIRE Server. Envoy puede obtener identidades criptográficas de SPIRE.
 
-    This configuration also adds an `initContainer` to the gateway that will wait for SPIRE to create the UNIX Domain Socket before starting the `istio-proxy`. If the SPIRE agent is not ready, or has not been properly configured with the same socket path, the Ingress Gateway `initContainer` will wait forever.
+    Esta configuración también agrega al gateway un `initContainer` que esperará a que SPIRE cree el socket de dominio UNIX antes de iniciar `istio-proxy`. Si el agente de SPIRE no está listo, o no se ha configurado correctamente con la misma ruta de socket, el `initContainer` del Ingress Gateway esperará indefinidamente.
 
-1. Deploy an example workload:
+1. Despliega un workload de ejemplo:
 
     {{< text syntax=bash snip_id=apply_curl >}}
     $ istioctl kube-inject --filename @samples/security/spire/curl-spire.yaml@ | kubectl apply -f -
     {{< /text >}}
 
-    In addition to needing `spiffe.io/spire-managed-identity` label, the workload will need the SPIFFE CSI Driver volume to access the SPIRE Agent socket. To accomplish this,
-    you can leverage the `spire` pod annotation template from the [Install Istio](#install-istio) section or add the CSI volume to
-    the deployment spec of your workload. Both of these alternatives are highlighted on the example snippet below:
+    Además de necesitar la etiqueta `spiffe.io/spire-managed-identity`, el workload necesitará el volumen del driver CSI de SPIFFE para acceder al socket del SPIRE Agent. Para ello,
+    puedes aprovechar la plantilla de anotación de pod `spire` de la sección [Instalar Istio](#install-istio) o agregar el volumen CSI a
+    la especificación del despliegue de tu workload. Ambas alternativas se destacan en el siguiente fragmento de ejemplo:
 
     {{< text syntax=yaml snip_id=none >}}
     apiVersion: apps/v1
@@ -287,14 +287,14 @@ Below are the equivalent manual registrations based off the automatic registrati
                   readOnly: true
     {{< /text >}}
 
-The Istio configuration shares the `spiffe-csi-driver` with the Ingress Gateway and the sidecars that are going to be injected on workload pods, granting them access to the SPIRE Agent's UNIX Domain Socket.
+La configuración de Istio comparte el `spiffe-csi-driver` con el Ingress Gateway y con los sidecars que se inyectarán en los pods de los workloads, lo que les da acceso al socket de dominio UNIX del SPIRE Agent.
 
-See [Verifying that identities were created for workloads](#verifying-that-identities-were-created-for-workloads)
-to check issued identities.
+Consulta [Verificar que se crearon identidades para los workloads](#verifying-that-identities-were-created-for-workloads)
+para comprobar las identidades emitidas.
 
-## Verifying that identities were created for workloads
+## Verificar que se crearon identidades para los workloads {#verifying-that-identities-were-created-for-workloads}
 
-Use the following command to confirm that identities were created for the workloads:
+Usa el siguiente comando para confirmar que se crearon identidades para los workloads:
 
 {{< text syntax=bash snip_id=none >}}
 $ kubectl exec -t "$SPIRE_SERVER_POD" -n spire-server -c spire-server -- ./bin/spire-server entry show
@@ -316,7 +316,7 @@ JWT-SVID TTL     : default
 Selector         : k8s:pod-uid:ee490447-e502-46bd-8532-5a746b0871d6
 {{< /text >}}
 
-Check the Ingress-gateway pod state:
+Comprueba el estado del pod del Ingress gateway:
 
 {{< text syntax=bash snip_id=none >}}
 $ kubectl get pods -n istio-system
@@ -325,50 +325,50 @@ istio-ingressgateway-5b45864fd4-lgrxs   1/1     Running   0          60s
 istiod-989f54d9c-sg7sn                  1/1     Running   0          45s
 {{< /text >}}
 
-After registering an entry for the Ingress-gateway pod, Envoy receives the identity issued by SPIRE and uses it for all TLS and mTLS communications.
+Después de registrar una entrada para el pod del Ingress gateway, Envoy recibe la identidad emitida por SPIRE y la usa para todas las comunicaciones TLS y mTLS.
 
-### Check that the workload identity was issued by SPIRE
+### Comprobar que SPIRE emitió la identidad del workload {#check-that-the-workload-identity-was-issued-by-spire}
 
-1. Get pod information:
+1. Obtén la información del pod:
 
     {{< text syntax=bash snip_id=set_curl_pod_var >}}
     $ CURL_POD=$(kubectl get pod -l app=curl -o jsonpath="{.items[0].metadata.name}")
     {{< /text >}}
 
-1. Retrieve curl's SVID identity document using the istioctl proxy-config secret command:
+1. Recupera el documento de identidad SVID de curl con el comando istioctl proxy-config secret:
 
     {{< text syntax=bash snip_id=get_curl_svid >}}
     $ istioctl proxy-config secret "$CURL_POD" -o json | jq -r \
     '.dynamicActiveSecrets[0].secret.tlsCertificate.certificateChain.inlineBytes' | base64 --decode > chain.pem
     {{< /text >}}
 
-1. Inspect the certificate and verify that SPIRE was the issuer:
+1. Inspecciona el certificado y verifica que SPIRE fue el emisor:
 
     {{< text syntax=bash snip_id=get_svid_subject >}}
     $ openssl x509 -in chain.pem -text | grep SPIRE
         Subject: C = US, O = SPIRE, CN = curl-5f4d47c948-njvpk
     {{< /text >}}
 
-## SPIFFE federation
+## Federación SPIFFE {#spiffe-federation}
 
-SPIRE Servers are able to authenticate SPIFFE identities originating from different trust domains. This is known as SPIFFE federation.
+Los SPIRE Server pueden autenticar identidades SPIFFE que provienen de distintos trust domains. Esto se conoce como federación SPIFFE.
 
-SPIRE Agent can be configured to push federated bundles to Envoy through the Envoy SDS API, allowing Envoy to use [validation context](https://spiffe.io/docs/latest/microservices/envoy/#validation-context)
-to verify peer certificates and trust a workload from another trust domain.
-To enable Istio to federate SPIFFE identities through SPIRE integration, consult [SPIRE Agent SDS configuration](https://github.com/spiffe/spire/blob/main/doc/spire_agent.md#sds-configuration) and set the following
-SDS configuration values for your SPIRE Agent configuration file.
+El SPIRE Agent se puede configurar para enviar bundles federados a Envoy a través de la API SDS de Envoy, lo que permite que Envoy use el [contexto de validación](https://spiffe.io/docs/latest/microservices/envoy/#validation-context)
+para verificar los certificados de los peers y confiar en un workload de otro trust domain.
+Para que Istio pueda federar identidades SPIFFE mediante la integración con SPIRE, consulta la [configuración SDS del SPIRE Agent](https://github.com/spiffe/spire/blob/main/doc/spire_agent.md#sds-configuration) y establece los siguientes
+valores de configuración SDS en el archivo de configuración de tu SPIRE Agent.
 
-| Configuration              | Description                                                                                      | Resource Name |
+| Configuración              | Descripción                                                                                      | Nombre del recurso |
 |----------------------------|--------------------------------------------------------------------------------------------------|---------------|
-| `default_svid_name`        | The TLS Certificate resource name to use for the default `X509-SVID` with Envoy SDS              | default       |
-| `default_bundle_name`      | The Validation Context resource name to use for the default X.509 bundle with Envoy SDS          | null          |
-| `default_all_bundles_name` | The Validation Context resource name to use for all bundles (including federated) with Envoy SDS | ROOTCA        |
+| `default_svid_name`        | El nombre del recurso de certificado TLS que se usa para el `X509-SVID` por defecto con Envoy SDS | default       |
+| `default_bundle_name`      | El nombre del recurso de contexto de validación que se usa para el bundle X.509 por defecto con Envoy SDS | null          |
+| `default_all_bundles_name` | El nombre del recurso de contexto de validación que se usa para todos los bundles (incluidos los federados) con Envoy SDS | ROOTCA        |
 
-This will allow Envoy to get federated bundles directly from SPIRE.
+Esto permitirá que Envoy obtenga los bundles federados directamente de SPIRE.
 
-### Create federated registration entries
+### Crear entradas de registro federadas {#create-federated-registration-entries}
 
-- If using the SPIRE Controller Manager, create federated entries for workloads by setting the `federatesWith` field of the [ClusterSPIFFEID CR](https://github.com/spiffe/spire-controller-manager/blob/main/docs/clusterspiffeid-crd.md) to the trust domains you want the pod to federate with:
+- Si usas el SPIRE Controller Manager, crea entradas federadas para los workloads estableciendo el campo `federatesWith` del [CR ClusterSPIFFEID](https://github.com/spiffe/spire-controller-manager/blob/main/docs/clusterspiffeid-crd.md) con los trust domains con los que quieres que el pod se federe:
 
     {{< text syntax=yaml snip_id=none >}}
     apiVersion: spire.spiffe.io/v1alpha1
@@ -383,11 +383,11 @@ This will allow Envoy to get federated bundles directly from SPIRE.
       federatesWith: ["example.io", "example.ai"]
     {{< /text >}}
 
-- For manual registration see [Create Registration Entries for Federation](https://spiffe.io/docs/latest/architecture/federation/readme/#create-registration-entries-for-federation).
+- Para el registro manual, consulta [Crear entradas de registro para la federación](https://spiffe.io/docs/latest/architecture/federation/readme/#create-registration-entries-for-federation).
 
-## Cleanup SPIRE
+## Limpiar SPIRE {#cleanup-spire}
 
-Remove SPIRE by uninstalling its Helm charts:
+Elimina SPIRE desinstalando sus charts de Helm:
 
 {{< text syntax=bash snip_id=uninstall_spire >}}
 $ helm delete -n spire-server spire

@@ -1,32 +1,32 @@
 ---
 title: Apache SkyWalking
-description: How to integrate with Apache SkyWalking.
+description: Cómo integrarse con Apache SkyWalking.
 weight: 32
 keywords: [integration,skywalking,tracing]
 owner: istio/wg-environments-maintainers
 test: no
 ---
 
-[Apache SkyWalking](http://skywalking.apache.org) is an application performance monitoring (APM) system, especially designed for
-microservices, cloud native and container-based architectures. SkyWalking is a one-stop solution for observability that not only
-provides distributed tracing ability like Jaeger and Zipkin, metrics ability like Prometheus and Grafana, logging ability like Kiali,
-it also extends the observability to many other scenarios, such as associating the logs with traces, collecting system events and
-associating the events with metrics, service performance profiling based on eBPF, etc.
+[Apache SkyWalking](http://skywalking.apache.org) es un sistema de monitoreo del rendimiento de aplicaciones (APM), diseñado especialmente para
+arquitecturas de microservicios, cloud native y basadas en contenedores. SkyWalking es una solución integral de observabilidad que no solo
+proporciona capacidad de trazado distribuido como Jaeger y Zipkin, capacidad de métricas como Prometheus y Grafana, y capacidad de logs como Kiali,
+sino que también extiende la observabilidad a muchos otros escenarios, como asociar los logs con las trazas, recopilar eventos del sistema,
+asociar los eventos con las métricas, perfilar el rendimiento de los servicios con eBPF, etc.
 
-## Installation
+## Instalación {#installation}
 
-### Option 1: Quick start
+### Opción 1: Inicio rápido {#option-1-quick-start}
 
-Istio provides a basic sample installation to quickly get SkyWalking up and running:
+Istio proporciona una instalación de ejemplo básica para poner en marcha SkyWalking rápidamente:
 
 {{< text bash >}}
 $ kubectl apply -f @samples/addons/extras/skywalking.yaml@
 {{< /text >}}
 
-This will deploy SkyWalking into your cluster. This is intended for demonstration only, and is not tuned for performance or security.
+Esto desplegará SkyWalking en tu clúster. Está pensado solo para demostraciones y no está ajustado para rendimiento ni seguridad.
 
-Istio proxies by default don't send traces to SkyWalking. You will also need to enable the SkyWalking tracing extension provider by adding
-the following fields to your configuration:
+Por defecto, los proxies de Istio no envían trazas a SkyWalking. También tendrás que habilitar el proveedor de extensión de trazado de SkyWalking agregando
+los siguientes campos a tu configuración:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -43,13 +43,13 @@ spec:
         - "skywalking"
 {{< /text >}}
 
-### Option 2: Customizable install
+### Opción 2: Instalación personalizable {#option-2-customizable-install}
 
-Consult the [SkyWalking documentation](http://skywalking.apache.org) to get started. No special changes are needed for SkyWalking to work with Istio.
+Consulta la [documentación de SkyWalking](http://skywalking.apache.org) para empezar. No se necesitan cambios especiales para que SkyWalking funcione con Istio.
 
-Once SkyWalking is installed, remember to modify the option `--set meshConfig.extensionProviders[0].skywalking.service` to point to the `skywalking-oap` deployment.
-See [`ProxyConfig.Tracing`](/docs/reference/config/istio.mesh.v1alpha1/#Tracing) for advanced configuration such as TLS settings.
+Una vez instalado SkyWalking, recuerda modificar la opción `--set meshConfig.extensionProviders[0].skywalking.service` para que apunte al despliegue `skywalking-oap`.
+Consulta [`ProxyConfig.Tracing`](/es/docs/reference/config/istio.mesh.v1alpha1/#Tracing) para ver configuraciones avanzadas, como los ajustes de TLS.
 
-## Usage
+## Uso {#usage}
 
-For information on using SkyWalking, please refer to the [SkyWalking task](/docs/tasks/observability/distributed-tracing/skywalking/).
+Para obtener información sobre cómo usar SkyWalking, consulta la [tarea de SkyWalking](/es/docs/tasks/observability/distributed-tracing/skywalking/).

@@ -1,30 +1,30 @@
 ---
 title: Zipkin
-description: How to integrate with Zipkin.
+description: Cómo integrarse con Zipkin.
 weight: 32
 keywords: [integration,zipkin,tracing]
 owner: istio/wg-environments-maintainers
 test: n/a
 ---
 
-[Zipkin](https://zipkin.io/) is a distributed tracing system. It helps gather timing data needed to troubleshoot latency problems in service architectures. Features include both the collection and lookup of this data.
+[Zipkin](https://zipkin.io/) es un sistema de trazado distribuido. Ayuda a recopilar los datos de tiempos necesarios para solucionar problemas de latencia en arquitecturas de servicios. Sus funcionalidades incluyen tanto la recopilación como la consulta de estos datos.
 
-## Installation
+## Instalación {#installation}
 
-### Option 1: Quick start
+### Opción 1: Inicio rápido {#option-1-quick-start}
 
-Istio provides a basic sample installation to quickly get Zipkin up and running:
+Istio proporciona una instalación de ejemplo básica para poner en marcha Zipkin rápidamente:
 
 {{< text bash >}}
 $ kubectl apply -f {{< github_file >}}/samples/addons/extras/zipkin.yaml
 {{< /text >}}
 
-This will deploy Zipkin into your cluster. This is intended for demonstration only, and is not tuned for performance or security.
+Esto desplegará Zipkin en tu clúster. Está pensado solo para demostraciones y no está ajustado para rendimiento ni seguridad.
 
-### Option 2: Customizable install
+### Opción 2: Instalación personalizable {#option-2-customizable-install}
 
-Consult the [Zipkin documentation](https://zipkin.io/) to get started. No special changes are needed for Zipkin to work with Istio.
+Consulta la [documentación de Zipkin](https://zipkin.io/) para empezar. No se necesitan cambios especiales para que Zipkin funcione con Istio.
 
-## Usage
+## Uso {#usage}
 
-For information on using Zipkin, please refer to the [Zipkin task](/docs/tasks/observability/distributed-tracing/zipkin/).
+Para obtener información sobre cómo usar Zipkin, consulta la [tarea de Zipkin](/es/docs/tasks/observability/distributed-tracing/zipkin/).
