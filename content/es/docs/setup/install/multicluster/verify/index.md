@@ -10,7 +10,7 @@ Follow this guide to verify that your multicluster Istio installation is working
 properly.
 
 Before proceeding, be sure to complete the steps under
-[before you begin](/es/docs/setup/install/multicluster/before-you-begin) as well as
+[before you begin](/docs/setup/install/multicluster/before-you-begin) as well as
 choosing and following one of the multicluster installation guides.
 
 In this guide, we will verify multicluster is functional, deploy the `HelloWorld`
@@ -29,9 +29,9 @@ of the remote cluster.
 
 {{< text bash >}}
 $ istioctl remote-clusters --context="${CTX_CLUSTER1}"
-NAME         SECRET                                        STATUS      ISTIOD
-cluster1                                                   synced      istiod-7b74b769db-kb4kj
-cluster2     istio-system/istio-remote-secret-cluster2     synced      istiod-7b74b769db-kb4kj
+NAME         SECRET                                        STATUS     ISTIOD                      REVISION
+cluster1                                                   synced     istiod-7b74b769db-kb4kj     default
+cluster2     istio-system/istio-remote-secret-cluster2     synced     istiod-7b74b769db-kb4kj     default
 {{< /text >}}
 
 All clusters should indicate their status as `synced`. If a cluster is listed with
@@ -49,7 +49,7 @@ match the certificate being used by the intermediate host.
 
 In order to make the `HelloWorld` service callable from any cluster, the DNS
 lookup must succeed in each cluster (see
-[deployment models](/es/docs/ops/deployment/deployment-models#dns-with-multiple-clusters)
+[deployment models](/docs/ops/deployment/deployment-models#dns-with-multiple-clusters)
 for details). We will address this by deploying the `HelloWorld` Service to
 each cluster in the mesh.
 
@@ -199,5 +199,5 @@ clusters!
 
 ## Next Steps
 
-Check out the [locality load balancing tasks](/es/docs/tasks/traffic-management/locality-load-balancing)
+Check out the [locality load balancing tasks](/docs/tasks/traffic-management/locality-load-balancing)
 to learn how to control the traffic across a multicluster mesh.
