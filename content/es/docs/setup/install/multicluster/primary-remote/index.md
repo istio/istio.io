@@ -1,53 +1,53 @@
 ---
-title: Install Primary-Remote
-description: Install an Istio mesh across primary and remote clusters.
+title: Instalar Primary-Remote
+description: Instala un mesh de Istio en clústeres primarios y remotos.
 weight: 20
 keywords: [kubernetes,multicluster]
 test: yes
 owner: istio/wg-environments-maintainers
 ---
-Follow this guide to install the Istio control plane on `cluster1` (the
-{{< gloss >}}primary cluster{{< /gloss >}}) and configure `cluster2` (the
-{{< gloss >}}remote cluster{{< /gloss >}}) to use the control plane in `cluster1`.
-Both clusters reside on the `network1` network, meaning there is direct
-connectivity between the pods in both clusters.
+Sigue esta guía para instalar el control plane de Istio en `cluster1` (el
+{{< gloss "primary cluster" >}}clúster primario{{< /gloss >}}) y configurar `cluster2` (el
+{{< gloss "remote cluster" >}}clúster remoto{{< /gloss >}}) para que use el control plane de `cluster1`.
+Ambos clústeres están en la red `network1`, lo que significa que hay conectividad
+directa entre los pods de ambos clústeres.
 
-Before proceeding, be sure to complete the steps under
-[before you begin](/docs/setup/install/multicluster/before-you-begin).
+Antes de continuar, asegúrate de completar los pasos de
+[antes de empezar](/es/docs/setup/install/multicluster/before-you-begin).
 
 {{< boilerplate multi-cluster-with-metallb >}}
 {{< warning >}}
-These instructions are not suitable for AWS EKS primary cluster deployment.
-The reason behind this incompatibility is that AWS Load Balancers (LB) are
-presented as Fully Qualified Domain Names (FQDN), while the remote cluster
-utilizes the Kubernetes service type `ExternalName`. However, the `ExternalName`
-type exclusively supports IP addresses and does not accommodate FQDNs.
+Estas instrucciones no son adecuadas para el despliegue de un clúster primario en AWS EKS.
+El motivo de esta incompatibilidad es que los balanceadores de carga (LB) de AWS se
+presentan como nombres de dominio completos (FQDN), mientras que el clúster remoto
+usa el tipo de servicio de Kubernetes `ExternalName`. Sin embargo, el tipo `ExternalName`
+solo admite direcciones IP y no admite FQDN.
 {{< /warning >}}
 
-In this configuration, cluster `cluster1` will observe the API Servers in
-both clusters for endpoints. In this way, the control plane will be able to
-provide service discovery for workloads in both clusters.
+En esta configuración, el clúster `cluster1` observará los API Servers de
+ambos clústeres para obtener los endpoints. De esta forma, el control plane podrá
+proporcionar descubrimiento de servicios a los workloads de ambos clústeres.
 
-Service workloads communicate directly (pod-to-pod) across cluster boundaries.
+Los workloads de los servicios se comunican directamente (de pod a pod) entre clústeres.
 
-Services in `cluster2` will reach the control plane in `cluster1` via a
-dedicated gateway for [east-west](https://en.wikipedia.org/wiki/East-west_traffic)
-traffic.
+Los servicios de `cluster2` llegarán al control plane de `cluster1` a través de un
+gateway dedicado al tráfico
+[east-west](https://en.wikipedia.org/wiki/East-west_traffic).
 
 {{< image width="75%"
     link="arch.svg"
-    caption="Primary and remote clusters on the same network"
+    caption="Clústeres primario y remoto en la misma red"
     >}}
 
-## Configure `cluster1` as a primary
+## Configurar `cluster1` como primario {#configure-cluster1-as-a-primary}
 
-Create the `istioctl` configuration for `cluster1`:
+Crea la configuración de `istioctl` para `cluster1`:
 
 {{< tabset category-name="multicluster-primary-remote-install-type-primary-cluster" >}}
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-Install Istio as primary in `cluster1` using istioctl and the `IstioOperator` API.
+Instala Istio como primario en `cluster1` usando istioctl y la API `IstioOperator`.
 
 {{< text bash >}}
 $ cat <<EOF > cluster1.yaml
@@ -64,54 +64,54 @@ spec:
 EOF
 {{< /text >}}
 
-Apply the configuration to `cluster1`:
+Aplica la configuración a `cluster1`:
 
 {{< text bash >}}
 $ istioctl install --context="${CTX_CLUSTER1}" -f cluster1.yaml
 {{< /text >}}
 
-Notice that `values.global.externalIstiod` is set to `true`. This enables the control plane
-installed on `cluster1` to also serve as an external control plane for other remote clusters.
-When this feature is enabled, `istiod` will attempt to acquire the leadership lock, and consequently manage,
-[appropriately annotated](#set-the-control-plane-cluster-for-cluster2) remote clusters that are
-attached to it (`cluster2` in this case).
+Observa que `values.global.externalIstiod` está establecido en `true`. Esto permite que el control plane
+instalado en `cluster1` también funcione como control plane externo para otros clústeres remotos.
+Cuando esta función está habilitada, `istiod` intentará adquirir el bloqueo de liderazgo y, en consecuencia, gestionar
+los clústeres remotos [anotados adecuadamente](#set-the-control-plane-cluster-for-cluster2) que estén
+conectados a él (en este caso, `cluster2`).
 
 {{< /tab >}}
 
 {{< tab name="Helm" category-value="helm" >}}
 
-Install Istio as primary in `cluster1` using the following Helm commands:
+Instala Istio como primario en `cluster1` con los siguientes comandos de Helm:
 
-Install the `base` chart in `cluster1`:
+Instala el chart `base` en `cluster1`:
 
 {{< text bash >}}
 $ helm install istio-base istio/base -n istio-system --kube-context "${CTX_CLUSTER1}"
 {{< /text >}}
 
-Then, install the `istiod` chart in `cluster1` with the following multi-cluster settings:
+Luego, instala el chart `istiod` en `cluster1` con la siguiente configuración multiclúster:
 
 {{< text bash >}}
 $ helm install istiod istio/istiod -n istio-system --kube-context "${CTX_CLUSTER1}" --set global.meshID=mesh1 --set global.externalIstiod=true --set global.multiCluster.clusterName=cluster1 --set global.network=network1
 {{< /text >}}
 
-Notice that `values.global.externalIstiod` is set to `true`. This enables the control plane
-installed on `cluster1` to also serve as an external control plane for other remote clusters.
-When this feature is enabled, `istiod` will attempt to acquire the leadership lock, and consequently manage,
-[appropriately annotated](#set-the-control-plane-cluster-for-cluster2) remote clusters that are
-attached to it (`cluster2` in this case).
+Observa que `values.global.externalIstiod` está establecido en `true`. Esto permite que el control plane
+instalado en `cluster1` también funcione como control plane externo para otros clústeres remotos.
+Cuando esta función está habilitada, `istiod` intentará adquirir el bloqueo de liderazgo y, en consecuencia, gestionar
+los clústeres remotos [anotados adecuadamente](#set-the-control-plane-cluster-for-cluster2) que estén
+conectados a él (en este caso, `cluster2`).
 
 {{< /tab >}}
 
 {{< /tabset >}}
 
-## Install the east-west gateway in `cluster1`
+## Instalar el east-west gateway en `cluster1` {#install-the-east-west-gateway-in-cluster1}
 
-Install a gateway in `cluster1` that is dedicated to
-[east-west](https://en.wikipedia.org/wiki/East-west_traffic) traffic. By
-default, this gateway will be public on the Internet. Production systems may
-require additional access restrictions (e.g. via firewall rules) to prevent
-external attacks. Check with your cloud vendor to see what options are
-available.
+Instala un gateway en `cluster1` dedicado al tráfico
+[east-west](https://en.wikipedia.org/wiki/East-west_traffic). Por
+defecto, este gateway será público en Internet. Los sistemas en producción pueden
+requerir restricciones de acceso adicionales (p. ej., mediante reglas de firewall) para evitar
+ataques externos. Consulta con tu proveedor de nube qué opciones hay
+disponibles.
 
 {{< tabset category-name="east-west-gateway-install-type-cluster-1" >}}
 
@@ -124,27 +124,27 @@ $ @samples/multicluster/gen-eastwest-gateway.sh@ \
 {{< /text >}}
 
 {{< warning >}}
-If the control-plane was installed with a revision, add the `--revision rev` flag to the `gen-eastwest-gateway.sh` command.
+Si el control plane se instaló con una revisión, agrega el flag `--revision rev` al comando `gen-eastwest-gateway.sh`.
 {{< /warning >}}
 
 {{< /tab >}}
 {{< tab name="Helm" category-value="helm" >}}
 
-Install the east-west gateway in `cluster1` using the following Helm command:
+Instala el east-west gateway en `cluster1` con el siguiente comando de Helm:
 
 {{< text bash >}}
 $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-context "${CTX_CLUSTER1}" --set name=istio-eastwestgateway --set networkGateway=network1
 {{< /text >}}
 
 {{< warning >}}
-If the control-plane was installed with a revision, you must add a `--set revision=<my-revision>` flag to the Helm install command.
+Si el control plane se instaló con una revisión, debes agregar el flag `--set revision=<my-revision>` al comando de instalación de Helm.
 {{< /warning >}}
 
 {{< /tab >}}
 
 {{< /tabset >}}
 
-Wait for the east-west gateway to be assigned an external IP address:
+Espera a que se asigne una dirección IP externa al east-west gateway:
 
 {{< text bash >}}
 $ kubectl --context="${CTX_CLUSTER1}" get svc istio-eastwestgateway -n istio-system
@@ -152,10 +152,10 @@ NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AG
 istio-eastwestgateway   LoadBalancer   10.80.6.124   34.75.71.237   ...       51s
 {{< /text >}}
 
-## Expose the control plane in `cluster1`
+## Exponer el control plane en `cluster1` {#expose-the-control-plane-in-cluster1}
 
-Before we can install on `cluster2`, we need to first expose the control plane in
-`cluster1` so that services in `cluster2` will be able to access service discovery:
+Antes de poder instalar en `cluster2`, primero tenemos que exponer el control plane de
+`cluster1` para que los servicios de `cluster2` puedan acceder al descubrimiento de servicios:
 
 {{< text bash >}}
 $ kubectl apply --context="${CTX_CLUSTER1}" -n istio-system -f \
@@ -163,7 +163,7 @@ $ kubectl apply --context="${CTX_CLUSTER1}" -n istio-system -f \
 {{< /text >}}
 
 {{< warning >}}
-If the control-plane was installed with a revision `rev`, use the following command instead:
+Si el control plane se instaló con una revisión `rev`, usa en su lugar el siguiente comando:
 
 {{< text bash >}}
 $ sed 's/{{.Revision}}/rev/g' @samples/multicluster/expose-istiod-rev.yaml.tmpl@ | kubectl apply --context="${CTX_CLUSTER1}" -n istio-system -f -
@@ -171,23 +171,23 @@ $ sed 's/{{.Revision}}/rev/g' @samples/multicluster/expose-istiod-rev.yaml.tmpl@
 
 {{< /warning >}}
 
-## Set the control plane cluster for `cluster2`
+## Establecer el clúster del control plane para `cluster2` {#set-the-control-plane-cluster-for-cluster2}
 
-We need identify the external control plane cluster that should manage `cluster2` by annotating the
-istio-system namespace:
+Tenemos que identificar el clúster del control plane externo que debe gestionar `cluster2` anotando el
+namespace istio-system:
 
 {{< text bash >}}
 $ kubectl --context="${CTX_CLUSTER2}" create namespace istio-system
 $ kubectl --context="${CTX_CLUSTER2}" annotate namespace istio-system topology.istio.io/controlPlaneClusters=cluster1
 {{< /text >}}
 
-Setting the `topology.istio.io/controlPlaneClusters` namespace annotation to `cluster1` instructs the `istiod`
-running in the same namespace (istio-system in this case) on `cluster1` to manage `cluster2` when it
-is [attached as a remote cluster](#attach-cluster2-as-a-remote-cluster-of-cluster1).
+Establecer la anotación de namespace `topology.istio.io/controlPlaneClusters` en `cluster1` indica al `istiod`
+que se ejecuta en el mismo namespace (istio-system en este caso) en `cluster1` que gestione `cluster2` cuando este
+se [conecte como clúster remoto](#attach-cluster2-as-a-remote-cluster-of-cluster1).
 
-## Configure `cluster2` as a remote
+## Configurar `cluster2` como remoto {#configure-cluster2-as-a-remote}
 
-Save the address of `cluster1`’s east-west gateway.
+Guarda la dirección del east-west gateway de `cluster1`.
 
 {{< text bash >}}
 $ export DISCOVERY_ADDRESS=$(kubectl \
@@ -196,7 +196,7 @@ $ export DISCOVERY_ADDRESS=$(kubectl \
     -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
 {{< /text >}}
 
-Now create a remote configuration for `cluster2`.
+Ahora crea una configuración remota para `cluster2`.
 
 {{< tabset category-name="multicluster-primary-remote-install-type-remote-cluster" >}}
 
@@ -216,7 +216,7 @@ spec:
 EOF
 {{< /text >}}
 
-Apply the configuration to `cluster2`:
+Aplica la configuración a `cluster2`:
 
 {{< text bash >}}
 $ istioctl install --context="${CTX_CLUSTER2}" -f cluster2.yaml
@@ -225,15 +225,15 @@ $ istioctl install --context="${CTX_CLUSTER2}" -f cluster2.yaml
 {{< /tab >}}
 {{< tab name="Helm" category-value="helm" >}}
 
-Install Istio as remote in `cluster2` using the following Helm commands:
+Instala Istio como remoto en `cluster2` con los siguientes comandos de Helm:
 
-Install the `base` chart in `cluster2`:
+Instala el chart `base` en `cluster2`:
 
 {{< text bash >}}
 $ helm install istio-base istio/base -n istio-system --set profile=remote --kube-context "${CTX_CLUSTER2}"
 {{< /text >}}
 
-Then, install the `istiod` chart in `cluster2` with the following multi-cluster settings:
+Luego, instala el chart `istiod` en `cluster2` con la siguiente configuración multiclúster:
 
 {{< text bash >}}
 $ helm install istiod istio/istiod -n istio-system --set profile=remote --set global.multiCluster.clusterName=cluster2 --set istiodRemote.injectionPath=/inject/cluster/cluster2/net/network1 --set global.configCluster=true --set global.remotePilotAddress="${DISCOVERY_ADDRESS}" --kube-context "${CTX_CLUSTER2}"
@@ -241,7 +241,7 @@ $ helm install istiod istio/istiod -n istio-system --set profile=remote --set gl
 
 {{< tip >}}
 
-The `remote` profile for the `base` and `istiod` Helm charts is only available from Istio release 1.24 onwards.
+El perfil `remote` de los charts de Helm `base` e `istiod` solo está disponible a partir de la versión 1.24 de Istio.
 
 {{< /tip >}}
 
@@ -250,34 +250,34 @@ The `remote` profile for the `base` and `istiod` Helm charts is only available f
 {{< /tabset >}}
 
 {{< tip >}}
-Here we're configuring the location of the control plane using the `injectionPath` and
-`remotePilotAddress` parameters. Although convenient for demonstration, in a production
-environment it is recommended to instead configure the `injectionURL` parameter using
-properly signed DNS certs similar to the configuration shown in the
-[external control plane instructions](/docs/setup/install/external-controlplane/#register-the-new-cluster).
+Aquí configuramos la ubicación del control plane mediante los parámetros `injectionPath` y
+`remotePilotAddress`. Aunque es práctico para una demostración, en un entorno de
+producción se recomienda configurar en su lugar el parámetro `injectionURL` con
+certificados DNS firmados correctamente, de forma similar a la configuración que se muestra en las
+[instrucciones del control plane externo](/es/docs/setup/install/external-controlplane/#register-the-new-cluster).
 {{< /tip >}}
 
-## Attach `cluster2` as a remote cluster of `cluster1`
+## Conectar `cluster2` como clúster remoto de `cluster1` {#attach-cluster2-as-a-remote-cluster-of-cluster1}
 
-To attach the remote cluster to its control plane, we give the control
-plane in `cluster1` access to the API Server in `cluster2`. This will do the
-following:
+Para conectar el clúster remoto a su control plane, damos al control
+plane de `cluster1` acceso al API Server de `cluster2`. Esto hará lo
+siguiente:
 
-- Enables the control plane to authenticate connection requests from
-  workloads running in `cluster2`. Without API Server access, the control
-  plane will reject the requests.
+- Permite que el control plane autentique las solicitudes de conexión de los
+  workloads que se ejecutan en `cluster2`. Sin acceso al API Server, el control
+  plane rechazará las solicitudes.
 
-- Enables discovery of service endpoints running in `cluster2`.
+- Habilita el descubrimiento de los endpoints de los servicios que se ejecutan en `cluster2`.
 
-Because it has been included in the `topology.istio.io/controlPlaneClusters` namespace
-annotation, the control plane on `cluster1` will also:
+Como se ha incluido en la anotación de namespace `topology.istio.io/controlPlaneClusters`,
+el control plane de `cluster1` también:
 
-- Patch certs in the webhooks in `cluster2`.
+- Parchea los certificados de los webhooks de `cluster2`.
 
-- Start the namespace controller which writes configmaps in namespaces in `cluster2`.
+- Inicia el controlador de namespaces, que escribe configmaps en los namespaces de `cluster2`.
 
-To provide API Server access to `cluster2`, we generate a remote secret and
-apply it to `cluster1`:
+Para dar acceso al API Server de `cluster2`, generamos un remote secret y
+lo aplicamos a `cluster1`:
 
 {{< text bash >}}
 $ istioctl create-remote-secret \
@@ -286,29 +286,29 @@ $ istioctl create-remote-secret \
     kubectl apply -f - --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
-**Congratulations!** You successfully installed an Istio mesh across primary
-and remote clusters!
+**¡Felicidades!** ¡Instalaste correctamente un mesh de Istio en clústeres primarios
+y remotos!
 
-## Next Steps
+## Próximos pasos {#next-steps}
 
-You can now [verify the installation](/docs/setup/install/multicluster/verify).
+Ahora puedes [verificar la instalación](/es/docs/setup/install/multicluster/verify).
 
-## Cleanup
+## Limpieza {#cleanup}
 
-Uninstall Istio from both `cluster1` and `cluster2` using the same mechanism you installed Istio with (istioctl or Helm).
+Desinstala Istio de `cluster1` y de `cluster2` usando el mismo mecanismo con el que lo instalaste (istioctl o Helm).
 
 {{< tabset category-name="multicluster-uninstall-type-cluster-1" >}}
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-Uninstall Istio in `cluster1`:
+Desinstala Istio en `cluster1`:
 
 {{< text syntax=bash snip_id=none >}}
 $ istioctl uninstall --context="${CTX_CLUSTER1}" -y --purge
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
-Uninstall Istio in `cluster2`:
+Desinstala Istio en `cluster2`:
 
 {{< text syntax=bash snip_id=none >}}
 $ istioctl uninstall --context="${CTX_CLUSTER2}" -y --purge
@@ -319,7 +319,7 @@ $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 
 {{< tab name="Helm" category-value="helm" >}}
 
-Delete Istio Helm installation from `cluster1`:
+Elimina la instalación de Istio con Helm de `cluster1`:
 
 {{< text syntax=bash >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER1}"
@@ -327,29 +327,29 @@ $ helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTE
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
 {{< /text >}}
 
-Delete the `istio-system` namespace from `cluster1`:
+Elimina el namespace `istio-system` de `cluster1`:
 
 {{< text syntax=bash >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
-Delete Istio Helm installation from `cluster2`:
+Elimina la instalación de Istio con Helm de `cluster2`:
 
 {{< text syntax=bash >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER2}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
 {{< /text >}}
 
-Delete the `istio-system` namespace from `cluster2`:
+Elimina el namespace `istio-system` de `cluster2`:
 
 {{< text syntax=bash >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 {{< /text >}}
 
-(Optional) Delete CRDs installed by Istio:
+(Opcional) Elimina los CRDs instalados por Istio:
 
-Deleting CRDs permanently removes any Istio resources you have created in your clusters.
-To delete Istio CRDs installed in your clusters:
+Eliminar los CRDs borra de forma permanente todos los recursos de Istio que hayas creado en tus clústeres.
+Para eliminar los CRDs de Istio instalados en tus clústeres:
 
 {{< text syntax=bash snip_id=delete_crds >}}
 $ kubectl get crd -oname --context "${CTX_CLUSTER1}" | grep --color=never 'istio.io' | xargs kubectl delete --context "${CTX_CLUSTER1}"

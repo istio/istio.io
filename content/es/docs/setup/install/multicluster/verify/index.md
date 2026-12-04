@@ -1,31 +1,31 @@
 ---
-title: Verify the installation
-description: Verify that Istio has been installed properly on multiple clusters.
+title: Verificar la instalación
+description: Verifica que Istio se haya instalado correctamente en varios clústeres.
 weight: 50
 keywords: [kubernetes,multicluster]
 test: yes
 owner: istio/wg-environments-maintainers
 ---
-Follow this guide to verify that your multicluster Istio installation is working
-properly.
+Sigue esta guía para verificar que tu instalación multiclúster de Istio funciona
+correctamente.
 
-Before proceeding, be sure to complete the steps under
-[before you begin](/docs/setup/install/multicluster/before-you-begin) as well as
-choosing and following one of the multicluster installation guides.
+Antes de continuar, asegúrate de completar los pasos de
+[antes de empezar](/es/docs/setup/install/multicluster/before-you-begin), además de
+elegir y seguir una de las guías de instalación multiclúster.
 
-In this guide, we will verify multicluster is functional, deploy the `HelloWorld`
-application `V1` to `cluster1` and `V2` to `cluster2`. Upon receiving a request,
-`HelloWorld` will include its version in its response.
+En esta guía, verificaremos que la configuración multiclúster funciona y desplegaremos la versión `V1` de la aplicación `HelloWorld`
+en `cluster1` y la `V2` en `cluster2`. Al recibir una solicitud,
+`HelloWorld` incluirá su versión en la respuesta.
 
-We will also deploy the `curl` container to both clusters. We will use these
-pods as the source of requests to the `HelloWorld` service,
-simulating in-mesh traffic. Finally, after generating traffic, we will observe
-which cluster received the requests.
+También desplegaremos el contenedor `curl` en ambos clústeres. Usaremos estos
+pods como origen de las solicitudes al servicio `HelloWorld`,
+simulando tráfico dentro del mesh. Por último, después de generar tráfico, observaremos
+qué clúster recibió las solicitudes.
 
-## Verify Multicluster
+## Verificar la configuración multiclúster {#verify-multicluster}
 
-To confirm that Istiod is now able to communicate with the Kubernetes control plane
-of the remote cluster.
+Para confirmar que Istiod ya puede comunicarse con el control plane de Kubernetes
+del clúster remoto:
 
 {{< text bash >}}
 $ istioctl remote-clusters --context="${CTX_CLUSTER1}"
@@ -34,33 +34,33 @@ cluster1                                                   synced     istiod-7b7
 cluster2     istio-system/istio-remote-secret-cluster2     synced     istiod-7b74b769db-kb4kj     default
 {{< /text >}}
 
-All clusters should indicate their status as `synced`. If a cluster is listed with
-a `STATUS` of `timeout` that means that Istiod in the primary cluster is unable to
-communicate with the remote cluster. See the Istiod logs for detailed error
-messages.
+Todos los clústeres deberían indicar su estado como `synced`. Si un clúster aparece con
+un `STATUS` de `timeout`, significa que Istiod en el clúster primario no puede
+comunicarse con el clúster remoto. Consulta los logs de Istiod para ver mensajes
+de error detallados.
 
-Note: if you do see `timeout` issues and there is an intermediary host (such as the [Rancher auth proxy](https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/manage-clusters/access-clusters/authorized-cluster-endpoint#two-authentication-methods-for-rke-clusters))
-sitting between Istiod in the primary cluster and the Kubernetes control plane in
-the remote cluster, you may need to update the `certificate-authority-data` field
-of the kubeconfig that `istioctl create-remote-secret` generates in order to
-match the certificate being used by the intermediate host.
+Nota: si ves problemas de `timeout` y hay un host intermediario (como el [proxy de autenticación de Rancher](https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/manage-clusters/access-clusters/authorized-cluster-endpoint#two-authentication-methods-for-rke-clusters))
+entre Istiod en el clúster primario y el control plane de Kubernetes en
+el clúster remoto, es posible que tengas que actualizar el campo `certificate-authority-data`
+del kubeconfig que genera `istioctl create-remote-secret` para que
+coincida con el certificado que usa el host intermediario.
 
-## Deploy the `HelloWorld` Service
+## Desplegar el servicio `HelloWorld` {#deploy-the-helloworld-service}
 
-In order to make the `HelloWorld` service callable from any cluster, the DNS
-lookup must succeed in each cluster (see
-[deployment models](/docs/ops/deployment/deployment-models#dns-with-multiple-clusters)
-for details). We will address this by deploying the `HelloWorld` Service to
-each cluster in the mesh.
+Para que el servicio `HelloWorld` se pueda llamar desde cualquier clúster, la búsqueda
+DNS debe resolverse correctamente en cada clúster (consulta
+[modelos de despliegue](/es/docs/ops/deployment/deployment-models#dns-with-multiple-clusters)
+para más detalles). Para resolverlo, desplegaremos el servicio `HelloWorld` en
+cada clúster del mesh.
 
-To begin, create the `sample` namespace in each cluster:
+Para empezar, crea el namespace `sample` en cada clúster:
 
 {{< text bash >}}
 $ kubectl create --context="${CTX_CLUSTER1}" namespace sample
 $ kubectl create --context="${CTX_CLUSTER2}" namespace sample
 {{< /text >}}
 
-Enable automatic sidecar injection for the `sample` namespace:
+Habilita la inyección automática de sidecar para el namespace `sample`:
 
 {{< text bash >}}
 $ kubectl label --context="${CTX_CLUSTER1}" namespace sample \
@@ -69,7 +69,7 @@ $ kubectl label --context="${CTX_CLUSTER2}" namespace sample \
     istio-injection=enabled
 {{< /text >}}
 
-Create the `HelloWorld` service in both clusters:
+Crea el servicio `HelloWorld` en ambos clústeres:
 
 {{< text bash >}}
 $ kubectl apply --context="${CTX_CLUSTER1}" \
@@ -80,9 +80,9 @@ $ kubectl apply --context="${CTX_CLUSTER2}" \
     -l service=helloworld -n sample
 {{< /text >}}
 
-## Deploy `HelloWorld` `V1`
+## Desplegar `HelloWorld` `V1` {#deploy-helloworld-v1}
 
-Deploy the `helloworld-v1` application to `cluster1`:
+Despliega la aplicación `helloworld-v1` en `cluster1`:
 
 {{< text bash >}}
 $ kubectl apply --context="${CTX_CLUSTER1}" \
@@ -90,7 +90,7 @@ $ kubectl apply --context="${CTX_CLUSTER1}" \
     -l version=v1 -n sample
 {{< /text >}}
 
-Confirm the `helloworld-v1` pod status:
+Confirma el estado del pod `helloworld-v1`:
 
 {{< text bash >}}
 $ kubectl get pod --context="${CTX_CLUSTER1}" -n sample -l app=helloworld
@@ -98,11 +98,11 @@ NAME                            READY     STATUS    RESTARTS   AGE
 helloworld-v1-86f77cd7bd-cpxhv  2/2       Running   0          40s
 {{< /text >}}
 
-Wait until the status of `helloworld-v1` is `Running`.
+Espera hasta que el estado de `helloworld-v1` sea `Running`.
 
-## Deploy `HelloWorld` `V2`
+## Desplegar `HelloWorld` `V2` {#deploy-helloworld-v2}
 
-Deploy the `helloworld-v2` application to `cluster2`:
+Despliega la aplicación `helloworld-v2` en `cluster2`:
 
 {{< text bash >}}
 $ kubectl apply --context="${CTX_CLUSTER2}" \
@@ -110,7 +110,7 @@ $ kubectl apply --context="${CTX_CLUSTER2}" \
     -l version=v2 -n sample
 {{< /text >}}
 
-Confirm the status the `helloworld-v2` pod status:
+Confirma el estado del pod `helloworld-v2`:
 
 {{< text bash >}}
 $ kubectl get pod --context="${CTX_CLUSTER2}" -n sample -l app=helloworld
@@ -118,11 +118,11 @@ NAME                            READY     STATUS    RESTARTS   AGE
 helloworld-v2-758dd55874-6x4t8  2/2       Running   0          40s
 {{< /text >}}
 
-Wait until the status of `helloworld-v2` is `Running`.
+Espera hasta que el estado de `helloworld-v2` sea `Running`.
 
-## Deploy `curl`
+## Desplegar `curl` {#deploy-curl}
 
-Deploy the `curl` application to both clusters:
+Despliega la aplicación `curl` en ambos clústeres:
 
 {{< text bash >}}
 $ kubectl apply --context="${CTX_CLUSTER1}" \
@@ -131,7 +131,7 @@ $ kubectl apply --context="${CTX_CLUSTER2}" \
     -f @samples/curl/curl.yaml@ -n sample
 {{< /text >}}
 
-Confirm the status `curl` pod on `cluster1`:
+Confirma el estado del pod `curl` en `cluster1`:
 
 {{< text bash >}}
 $ kubectl get pod --context="${CTX_CLUSTER1}" -n sample -l app=curl
@@ -139,9 +139,9 @@ NAME                             READY   STATUS    RESTARTS   AGE
 curl-754684654f-n6bzf            2/2     Running   0          5s
 {{< /text >}}
 
-Wait until the status of the `curl` pod is `Running`.
+Espera hasta que el estado del pod `curl` sea `Running`.
 
-Confirm the status of the `curl` pod on `cluster2`:
+Confirma el estado del pod `curl` en `cluster2`:
 
 {{< text bash >}}
 $ kubectl get pod --context="${CTX_CLUSTER2}" -n sample -l app=curl
@@ -149,16 +149,16 @@ NAME                             READY   STATUS    RESTARTS   AGE
 curl-754684654f-dzl9j            2/2     Running   0          5s
 {{< /text >}}
 
-Wait until the status of the `curl` pod is `Running`.
+Espera hasta que el estado del pod `curl` sea `Running`.
 
-## Verifying Cross-Cluster Traffic
+## Verificar el tráfico entre clústeres {#verifying-cross-cluster-traffic}
 
-To verify that cross-cluster load balancing works as expected, call the
-`HelloWorld` service several times using the `curl` pod. To ensure load
-balancing is working properly, call the `HelloWorld` service from all
-clusters in your deployment.
+Para verificar que el balanceo de carga entre clústeres funciona como se espera, llama
+varias veces al servicio `HelloWorld` desde el pod `curl`. Para asegurarte de que el balanceo
+de carga funciona correctamente, llama al servicio `HelloWorld` desde todos los
+clústeres de tu despliegue.
 
-Send one request from the `curl` pod on `cluster1` to the `HelloWorld` service:
+Envía una solicitud desde el pod `curl` de `cluster1` al servicio `HelloWorld`:
 
 {{< text bash >}}
 $ kubectl exec --context="${CTX_CLUSTER1}" -n sample -c curl \
@@ -167,8 +167,8 @@ $ kubectl exec --context="${CTX_CLUSTER1}" -n sample -c curl \
     -- curl -sS helloworld.sample:5000/hello
 {{< /text >}}
 
-Repeat this request several times and verify that the `HelloWorld` version
-should toggle between `v1` and `v2`:
+Repite esta solicitud varias veces y verifica que la versión de `HelloWorld`
+alterna entre `v1` y `v2`:
 
 {{< text plain >}}
 Hello version: v2, instance: helloworld-v2-758dd55874-6x4t8
@@ -176,7 +176,7 @@ Hello version: v1, instance: helloworld-v1-86f77cd7bd-cpxhv
 ...
 {{< /text >}}
 
-Now repeat this process from the `curl` pod on `cluster2`:
+Ahora repite este proceso desde el pod `curl` de `cluster2`:
 
 {{< text bash >}}
 $ kubectl exec --context="${CTX_CLUSTER2}" -n sample -c curl \
@@ -185,8 +185,8 @@ $ kubectl exec --context="${CTX_CLUSTER2}" -n sample -c curl \
     -- curl -sS helloworld.sample:5000/hello
 {{< /text >}}
 
-Repeat this request several times and verify that the `HelloWorld` version
-should toggle between `v1` and `v2`:
+Repite esta solicitud varias veces y verifica que la versión de `HelloWorld`
+alterna entre `v1` y `v2`:
 
 {{< text plain >}}
 Hello version: v2, instance: helloworld-v2-758dd55874-6x4t8
@@ -194,10 +194,10 @@ Hello version: v1, instance: helloworld-v1-86f77cd7bd-cpxhv
 ...
 {{< /text >}}
 
-**Congratulations!** You successfully installed and verified Istio on multiple
-clusters!
+**¡Felicidades!** ¡Instalaste y verificaste correctamente Istio en varios
+clústeres!
 
-## Next Steps
+## Próximos pasos {#next-steps}
 
-Check out the [locality load balancing tasks](/docs/tasks/traffic-management/locality-load-balancing)
-to learn how to control the traffic across a multicluster mesh.
+Consulta las [tareas de balanceo de carga por localidad](/es/docs/tasks/traffic-management/locality-load-balancing)
+para aprender a controlar el tráfico en un mesh multiclúster.
