@@ -114,7 +114,7 @@ $ kubectl exec "$(kubectl get pod -l app=curl -n foo -o jsonpath={.items..metada
 
 {{< /text >}}
 
-## Habilitar globalmente mTLS de Istio en modo STRICT
+## Habilitar globalmente mTLS de Istio en modo STRICT {#globally-enabling-istio-mutual-tls-in-strict-mode}
 
 Aunque Istio actualiza automáticamente todo el tráfico entre los proxies y los workloads a mTLS,
 los workloads aún pueden recibir tráfico de texto plano. Para evitar el tráfico no mTLS para toda la mesh,
