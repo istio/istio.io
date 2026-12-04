@@ -1,50 +1,50 @@
 ---
 title: Grafana
-description: Information on how to integrate with Grafana to set up Istio dashboards.
+description: Información sobre cómo integrarse con Grafana para configurar dashboards de Istio.
 weight: 27
 keywords: [integration,grafana]
 owner: istio/wg-environments-maintainers
 test: no
 ---
 
-[Grafana](https://grafana.com/) is an open source monitoring solution that can be
-used to configure dashboards for Istio. You can use Grafana to monitor the health
-of Istio and of applications within the service mesh.
+[Grafana](https://grafana.com/) es una solución de monitoreo de código abierto que se puede
+usar para configurar dashboards para Istio. Puedes usar Grafana para monitorear el estado
+de Istio y de las aplicaciones dentro del service mesh.
 
-## Configuration
+## Configuración {#configuration}
 
-While you can build your own dashboards, Istio offers a set of preconfigured dashboards
-for all of the most important metrics for the mesh and for the control plane.
+Aunque puedes crear tus propios dashboards, Istio ofrece un conjunto de dashboards preconfigurados
+con todas las métricas más importantes del mesh y del control plane.
 
-* [Mesh Dashboard](https://grafana.com/grafana/dashboards/7639) provides an overview of all services in the mesh.
-* [Service Dashboard](https://grafana.com/grafana/dashboards/7636) provides a detailed breakdown of metrics for a service.
-* [Workload Dashboard](https://grafana.com/grafana/dashboards/7630) provides a detailed breakdown of metrics for a workload.
-* [Performance Dashboard](https://grafana.com/grafana/dashboards/11829) monitors the resource usage of the mesh.
-* [Control Plane Dashboard](https://grafana.com/grafana/dashboards/7645) monitors the health and performance of the control plane.
-* [WASM Extension Dashboard](https://grafana.com/grafana/dashboards/13277) provides an overview of mesh wide WebAssembly extension runtime and loading state.
-* [Ztunnel Dashboard](https://grafana.com/grafana/dashboards/21306) monitors the ztunnel component used in Istio ambient mode.
+* [Mesh Dashboard](https://grafana.com/grafana/dashboards/7639) proporciona una visión general de todos los servicios del mesh.
+* [Service Dashboard](https://grafana.com/grafana/dashboards/7636) proporciona un desglose detallado de las métricas de un servicio.
+* [Workload Dashboard](https://grafana.com/grafana/dashboards/7630) proporciona un desglose detallado de las métricas de un workload.
+* [Performance Dashboard](https://grafana.com/grafana/dashboards/11829) monitorea el uso de recursos del mesh.
+* [Control Plane Dashboard](https://grafana.com/grafana/dashboards/7645) monitorea el estado y el rendimiento del control plane.
+* [WASM Extension Dashboard](https://grafana.com/grafana/dashboards/13277) proporciona una visión general del estado de ejecución y de carga de las extensiones WebAssembly en todo el mesh.
+* [Ztunnel Dashboard](https://grafana.com/grafana/dashboards/21306) monitorea el componente ztunnel que se usa en el modo ambient de Istio.
 
-There are a few ways to configure Grafana to use these dashboards:
+Hay varias formas de configurar Grafana para usar estos dashboards:
 
-### Option 1: Quick start
+### Opción 1: Inicio rápido {#option-1-quick-start}
 
-Istio provides a basic sample installation to quickly get Grafana up and running,
-bundled with all of the Istio dashboards already installed:
+Istio proporciona una instalación de ejemplo básica para poner en marcha Grafana rápidamente,
+con todos los dashboards de Istio ya instalados:
 
 {{< text bash >}}
 $ kubectl apply -f {{< github_file >}}/samples/addons/grafana.yaml
 {{< /text >}}
 
-This will deploy Grafana into your cluster. This is intended for demonstration only,
-and is not tuned for performance or security.
+Esto desplegará Grafana en tu clúster. Está pensado solo para demostraciones
+y no está ajustado para rendimiento ni seguridad.
 
-### Option 2: Import from `grafana.com` into an existing deployment
+### Opción 2: Importar desde `grafana.com` a un despliegue existente {#option-2-import-from-grafanacom-into-an-existing-deployment}
 
-To quickly import the Istio dashboards to an existing Grafana instance, you can use the
-[**Import** button in the Grafana UI](https://grafana.com/docs/grafana/latest/reference/export_import/#importing-a-dashboard)
-to add the dashboard links above. When you import the dashboards, note that you must select a Prometheus data source.
+Para importar rápidamente los dashboards de Istio a una instancia existente de Grafana, puedes usar el
+[botón **Import** de la interfaz de Grafana](https://grafana.com/docs/grafana/latest/reference/export_import/#importing-a-dashboard)
+para agregar los enlaces de los dashboards anteriores. Al importar los dashboards, ten en cuenta que debes seleccionar una fuente de datos de Prometheus.
 
-You can also use a script to import all dashboards at once. For example:
+También puedes usar un script para importar todos los dashboards a la vez. Por ejemplo:
 
 {{< text bash >}}
 $ # Address of Grafana
@@ -72,14 +72,14 @@ $ done
 {{< /text >}}
 
 {{< tip >}}
-A new revision of the dashboards is created for each version of Istio. To ensure compatibility,
-it is recommended that you select the appropriate revision for the Istio version you are deploying.
+Se crea una nueva revisión de los dashboards para cada versión de Istio. Para garantizar la compatibilidad,
+se recomienda seleccionar la revisión adecuada para la versión de Istio que estás desplegando.
 {{< /tip >}}
 
-### Option 3: Implementation-specific methods
+### Opción 3: Métodos específicos de la implementación {#option-3-implementation-specific-methods}
 
-Grafana can be installed and configured through other methods. To import Istio dashboards,
-refer to the documentation for the installation method. For example:
+Grafana se puede instalar y configurar mediante otros métodos. Para importar los dashboards de Istio,
+consulta la documentación del método de instalación. Por ejemplo:
 
-* [Grafana provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards) official documentation.
-* [Importing dashboards](https://github.com/grafana/helm-charts/tree/main/charts/grafana#import-dashboards) for the `stable/grafana` Helm chart.
+* Documentación oficial sobre el [aprovisionamiento de Grafana](https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards).
+* [Importar dashboards](https://github.com/grafana/helm-charts/tree/main/charts/grafana#import-dashboards) para el chart de Helm `stable/grafana`.

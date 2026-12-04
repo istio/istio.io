@@ -1,6 +1,6 @@
 ---
 title: cert-manager
-description: Information on how to integrate with cert-manager.
+description: Información sobre cómo integrarse con cert-manager.
 weight: 26
 keywords: [integration,cert-manager]
 aliases:
@@ -10,21 +10,21 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-[cert-manager](https://cert-manager.io/) is a tool that automates certificate management.
-This can be integrated with Istio gateways to manage TLS certificates.
+[cert-manager](https://cert-manager.io/) es una herramienta que automatiza la gestión de certificados.
+Se puede integrar con los gateways de Istio para gestionar certificados TLS.
 
-## Configuration
+## Configuración {#configuration}
 
-Consult the [cert-manager installation documentation](https://cert-manager.io/docs/installation/kubernetes/)
-to get started. No special changes are needed to work with Istio.
+Consulta la [documentación de instalación de cert-manager](https://cert-manager.io/docs/installation/kubernetes/)
+para empezar. No se necesitan cambios especiales para que funcione con Istio.
 
-## Usage
+## Uso {#usage}
 
-### Istio Gateway
+### Gateway de Istio {#istio-gateway}
 
-cert-manager can be used to write a secret to Kubernetes, which can then be referenced by a Gateway.
+cert-manager se puede usar para escribir un secreto en Kubernetes, al que luego puede hacer referencia un Gateway.
 
-1. To get started, configure an `Issuer` resource, following the [cert-manager issuer documentation](https://cert-manager.io/docs/configuration/). `Issuer`s are Kubernetes resources that represent certificate authorities (CAs) that are able to generate signed certificates by honoring certificate signing requests. For example: an `Issuer` may look like:
+1. Para empezar, configura un recurso `Issuer` siguiendo la [documentación de emisores de cert-manager](https://cert-manager.io/docs/configuration/). Los `Issuer` son recursos de Kubernetes que representan autoridades de certificación (CA) capaces de generar certificados firmados al atender solicitudes de firma de certificados. Por ejemplo, un `Issuer` puede tener este aspecto:
 
     {{< text yaml >}}
     apiVersion: cert-manager.io/v1
@@ -38,13 +38,13 @@ cert-manager can be used to write a secret to Kubernetes, which can then be refe
     {{< /text >}}
 
     {{< tip >}}
-    For a common Issuer type, ACME, a pod and service are created to respond to challenge requests in order to verify the client owns the domain. To respond to those challenges, an endpoint at `http://<YOUR_DOMAIN>/.well-known/acme-challenge/<TOKEN>` will need to be reachable. That configuration may be implementation specific.
+    Para un tipo de emisor habitual, ACME, se crean un pod y un servicio que responden a las solicitudes de desafío para verificar que el cliente es el propietario del dominio. Para responder a esos desafíos, un endpoint en `http://<YOUR_DOMAIN>/.well-known/acme-challenge/<TOKEN>` deberá ser accesible. Esa configuración puede depender de la implementación.
     {{< /tip >}}
 
-1. Next, configure a `Certificate` resource, following the
-[cert-manager documentation](https://cert-manager.io/docs/usage/certificate/).
-The `Certificate` should be created in the same namespace as the `istio-ingressgateway` deployment.
-For example, a `Certificate` may look like:
+1. A continuación, configura un recurso `Certificate` siguiendo la
+[documentación de cert-manager](https://cert-manager.io/docs/usage/certificate/).
+El `Certificate` debe crearse en el mismo namespace que el despliegue `istio-ingressgateway`.
+Por ejemplo, un `Certificate` puede tener este aspecto:
 
     {{< text yaml >}}
     apiVersion: cert-manager.io/v1
@@ -60,8 +60,8 @@ For example, a `Certificate` may look like:
       ...
     {{< /text >}}
 
-1. Once we have the certificate created, we should see the secret created in the `istio-system` namespace.
-  This can then be referenced in the `tls` config for a Gateway under `credentialName`:
+1. Una vez creado el certificado, deberías ver el secreto creado en el namespace `istio-system`.
+  Luego puedes hacer referencia a él en la configuración `tls` de un Gateway, en `credentialName`:
 
     {{< text yaml >}}
     apiVersion: networking.istio.io/v1
@@ -83,15 +83,15 @@ For example, a `Certificate` may look like:
         - my.example.com # This should match a DNS name in the Certificate
     {{< /text >}}
 
-### Kubernetes Ingress
+### Ingress de Kubernetes {#kubernetes-ingress}
 
-cert-manager provides direct integration with Kubernetes Ingress by configuring an
-[annotation on the Ingress object](https://cert-manager.io/docs/usage/ingress/).
-If this method is used, the Ingress must reside in the same namespace as the
-`istio-ingressgateway` deployment, as secrets will only be read within the same namespace.
+cert-manager ofrece integración directa con Kubernetes Ingress mediante la configuración de una
+[anotación en el objeto Ingress](https://cert-manager.io/docs/usage/ingress/).
+Si se usa este método, el Ingress debe estar en el mismo namespace que el
+despliegue `istio-ingressgateway`, ya que los secretos solo se leen dentro del mismo namespace.
 
-Alternatively, a `Certificate` can be created as described in [Istio Gateway](#istio-gateway),
-then referenced in the `Ingress` object:
+Como alternativa, se puede crear un `Certificate` como se describe en [Gateway de Istio](#istio-gateway)
+y luego hacer referencia a él en el objeto `Ingress`:
 
 {{< text yaml >}}
 apiVersion: networking.k8s.io/v1
