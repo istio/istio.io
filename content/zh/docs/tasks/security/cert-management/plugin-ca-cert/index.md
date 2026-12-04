@@ -174,6 +174,38 @@ Istio CA 签发中间证书。Istio CA 可以使用管理员指定的证书和�
     ./proxy-cert-1.pem: OK
     {{< /text >}}
 
+## 使用 CRL 吊销证书 {#revoking-certificates-with-a-crl}
+
+Istio 可以将接入 CA 的证书吊销列表（CRL）分发到网格中的代理。
+要使用此功能，请在 `cacerts` Secret 中包含可选的 `ca-crl.pem` 文件：
+
+{{< text bash >}}
+$ kubectl create secret generic cacerts -n istio-system \
+      --from-file=cluster1/ca-cert.pem \
+      --from-file=cluster1/ca-key.pem \
+      --from-file=cluster1/root-cert.pem \
+      --from-file=cluster1/cert-chain.pem \
+      --from-file=cluster1/ca-crl.pem \
+      --dry-run=client -o yaml | kubectl apply -f -
+{{< /text >}}
+
+istiod 会监视此文件，并将其内容分发到每个命名空间中名为 `istio-ca-crl` 的 ConfigMap。
+Sidecar、网关和 waypoint 代理会自动挂载此 ConfigMap，
+并拒绝与提供了已吊销证书的对等端建立连接。
+要禁用此功能，请在 istiod 上将 `PILOT_ENABLE_CA_CRL` 环境变量设置为 `false`。
+
+{{< warning >}}
+`ca-crl.pem` 文件必须包含签名链中每个 CA 的 CRL：根 CA 和每个中间 CA。
+Envoy 会将仅部分覆盖 CRL 的证书链视为所有证书的验证失败，无论证书是否已被吊销，
+因此 istiod 会拒绝 CRL 未覆盖完整证书链的 `cacerts` 更新。
+{{< /warning >}}
+
+默认情况下，ztunnel 不使用 CRL。要在 Ambient 模式中启用吊销检查，
+请在安装 `ztunnel` Helm Chart 时将 `peerCaCrl.enabled` 的值设置为 `true`。
+与 Envoy 不同，ztunnel 会将吊销状态未知的证书视为有效。
+
+要清除所有吊销记录，请使用空的 `ca-crl.pem` 文件更新 `cacerts` Secret。
+
 ## 清理{#cleanup}
 
 *  从本地磁盘中删除证书、密钥和中间文件：
