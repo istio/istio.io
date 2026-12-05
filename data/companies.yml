@@ -398,6 +398,13 @@ pro_services:
       - "Venturenox helps companies plan and implement Istio service mesh, while taking the performance and security of your application to the next level."
       - "We have been using Istio since 2018, and we have evolved with it, and have built our internal tooling and boilerplate which helps in quickly adopting Istio. We specialize in integrating Istio with DevOps and observability tools to create a high performance infrastructure."
       - "We can work as contractors or as part of your team. We also provide managed services and hands-on trainings for Istio."
+  - name: "Oreon IT"
+    logo: "/logos/oreon-it.svg"
+    url: "https://www.oreonit.com/istio-service-mesh-consulting/"
+    description: "Oreon IT is a London cloud and DevOps consultancy that reviews, rolls out, upgrades and supports Istio for small and medium companies on GKE, EKS and other Kubernetes."
+    details:
+      - "We design and install Istio in ambient or sidecar mode with strict mTLS and Gateway API ingress, and take over meshes built by others."
+      - "We run revision-based canary upgrades, apply patch releases when Istio security advisories land, and offer monitoring and on-call for the mesh as a monthly service."
   - name: "Your Name Here"
     logo: "/logos/istio.svg"
     url: "https://github.com/istio/community/blob/master/CONTRIBUTING.md#promote-your-company-on-istioio"
