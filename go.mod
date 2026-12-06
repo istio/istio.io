@@ -8,7 +8,7 @@ replace github.com/imdario/mergo => github.com/imdario/mergo v0.3.5
 require (
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2
 	golang.org/x/sync v0.24.0
-	istio.io/istio v0.0.0-20261128212838-04f87e9dd42c
+	istio.io/istio v0.0.0-20261205211550-2964bec57bf9
 	k8s.io/apimachinery v0.37.1
 	k8s.io/client-go v0.37.1
 )
@@ -178,8 +178,8 @@ require (
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	helm.sh/helm/v4 v4.3.1 // indirect
-	istio.io/api v1.32.0-alpha.0.0.20261126095238-60a1950225dc // indirect
-	istio.io/client-go v1.32.0-alpha.0.0.20261126095538-356c65d8ad0a // indirect
+	istio.io/api v1.32.0-alpha.0.0.20261130232941-0b6d841b7a80 // indirect
+	istio.io/client-go v1.32.0-alpha.0.0.20261130233341-e4c9ab5d963f // indirect
 	k8s.io/api v0.37.1 // indirect
 	k8s.io/apiextensions-apiserver v0.37.1 // indirect
 	k8s.io/apiserver v0.37.1 // indirect
