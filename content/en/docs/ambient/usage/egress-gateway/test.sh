@@ -37,7 +37,7 @@ snip_label_default_ambient
 snip_create_egress_ns
 _verify_contains snip_apply_egress_waypoint "$snip_apply_egress_waypoint_out"
 
-_wait_for_deployment istio-egress waypoint
+_wait_for_gateway istio-egress waypoint
 _verify_contains snip_wait_egress_waypoint "True"
 
 # Define the external service
