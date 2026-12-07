@@ -256,12 +256,22 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: gateway
+  namespace: istio-gateways
 spec:
+  gatewayClassName: istio
   addresses:
   - value: ingress.istio-gateways.svc.cluster.local
     type: Hostname
-...
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
 ENDSNIP
+
+snip_manual_deployment_2() {
+kubectl wait -n istio-gateways --for=condition=Programmed gateway.gateway.networking.k8s.io/gateway --timeout=90s
+kubectl get service ingress -n istio-gateways
+}
 
 ! IFS=$'\n' read -r -d '' snip_mesh_traffic_1 <<\ENDSNIP
 apiVersion: gateway.networking.k8s.io/v1
