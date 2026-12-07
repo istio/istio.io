@@ -390,6 +390,13 @@ pro_services:
     description: "CloudRaft offers comprehensive cloud-native solutions including Istio service mesh and Kubernetes."
     details:
       - "CloudRaft specializes in full-stack cloud-native solutions, including expert support for Istio service mesh integration. With extensive experience in cloud consulting, Kubernetes deployment, and Istio implementation, we ensure seamless operation within your environment. From consulting to training and production support, our comprehensive services maximize efficiency and scalability. With proven expertise and a client-centric approach, CloudRaft is your trusted partner for unlocking Istio's full potential in Kubernetes."
+  - name: "Todea"
+    logo: "/logos/todea.svg"
+    url: "https://todea.co.kr/en/implementation-project"
+    description: "Todea assesses, builds, and operates production Kubernetes platforms, including the Istio service mesh."
+    details:
+      - "Our Platform Readiness Review assesses the mesh as part of the whole platform: traffic management, mesh policy, and how retries and timeouts in the ingress, the mesh, and application clients add up."
+      - "An Implementation Project builds a working platform with Istio integrated with ingress, DNS, certificates, identity, and observability, and hands it over documented. Under a Managed Platform engagement, our engineers operate and upgrade the mesh with the rest of the platform and take issues to the Istio project when needed."
   - name: "Venturenox"
     logo: "/logos/venturenox.svg"
     url: "https://venturenox.com/"
