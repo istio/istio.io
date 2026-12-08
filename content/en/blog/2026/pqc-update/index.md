@@ -11,7 +11,7 @@ The Istio Product Security Working Group (PSWG), Steering Committee and Technica
 ## Summary
 
 Istio 1.32+ supports the NSA’s recommended hybrid curve by default on all TLS connections. Users of earlier versions (1.26+), as well as those who wish to remove support for weakened classical curves,
-may do so by explicitly setting ecdhCurves in MeshConfig. To remove all standalone classical curves from Istio TLS (which may break non-istio clients), use the [PQC compliance policy](https://istio.io/latest/docs/reference/commands/pilot-discovery/#compliance-policy).
+may do so by explicitly setting `ecdhCurves` in `MeshConfig`. To remove all standalone classical curves from Istio TLS (which may break non-istio clients), use the [PQC compliance policy](/docs/reference/commands/pilot-discovery/#compliance-policy).
 
 ## How does this impact Istio?
 
