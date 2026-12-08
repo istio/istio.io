@@ -1,6 +1,6 @@
 ---
 title: KubeSphere Container Platform
-description: Instructions to set up a KubeSphere Container Platform for Istio.
+description: Instrucciones para configurar KubeSphere Container Platform para Istio.
 weight: 40
 skip_seealso: true
 keywords: [platform-setup,kubesphere,kubernetes]
@@ -8,26 +8,26 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-This page was last updated March 9, 2021.
+Esta página se actualizó por última vez el 9 de marzo de 2021.
 
 {{< boilerplate untested-document >}}
 
-Follow these instructions to prepare the [KubeSphere Container Platform](https://github.com/kubesphere/kubesphere) for Istio. You can download KubeSphere to easily install a Kubernetes cluster on your Linux machines.
+Sigue estas instrucciones para preparar [KubeSphere Container Platform](https://github.com/kubesphere/kubesphere) para Istio. Puedes descargar KubeSphere para instalar fácilmente un clúster de Kubernetes en tus máquinas Linux.
 
 {{< tip >}}
-KubeSphere provides [All-in-One](https://kubesphere.io/docs/installation/all-in-one/) and [Multi-Node](https://kubesphere.io/docs/installation/multi-node/) installations. This enables quick setup and manages Kubernetes and Istio in a unified web console. This tutorial will walk you through the All-in-One installation. Reference [Multi-node Installation](https://kubesphere.io/docs/installation/multi-node/) for further information.
+KubeSphere ofrece instalaciones [All-in-One](https://kubesphere.io/docs/installation/all-in-one/) y [Multi-Node](https://kubesphere.io/docs/installation/multi-node/). Esto permite configurar rápidamente y gestionar Kubernetes e Istio desde una consola web unificada. Este tutorial te guiará por la instalación All-in-One. Consulta la [instalación Multi-node](https://kubesphere.io/docs/installation/multi-node/) para obtener más información.
 {{< /tip >}}
 
-## Prerequisites
+## Prerrequisitos {#prerequisites}
 
-A Linux machine that is either a virtual machine or bare metal. This machine requires at a minimum:
+Una máquina Linux, ya sea una máquina virtual o bare metal. Esta máquina requiere como mínimo:
 
 - Hardware:
 
-    - CPU: at least 2 Cores
-    - Memory: at least 4 `GB`
+    - CPU: al menos 2 núcleos
+    - Memoria: al menos 4 `GB`
 
-- Operating Systems:
+- Sistemas operativos:
 
     - CentOS 7.4 ~ 7.7 (`64-bit`)
     - Ubuntu 16.04/18.04 LTS (`64-bit`)
@@ -35,12 +35,12 @@ A Linux machine that is either a virtual machine or bare metal. This machine req
     - Debian Stretch 9.5 (`64-bit`)
 
 {{< tip >}}
-Ensure your firewall meets the [port requirements](https://kubesphere.io/docs/installation/port-firewall/). If this is not immediately feasible, you may evaluate Istio and KubeSphere by disabling the firewall as documented in your distribution.
+Asegúrate de que tu firewall cumpla los [requisitos de puertos](https://kubesphere.io/docs/installation/port-firewall/). Si esto no es posible de inmediato, puedes evaluar Istio y KubeSphere deshabilitando el firewall como se documenta en tu distribución.
 {{< /tip >}}
 
-## Provisioning a Kubernetes cluster
+## Aprovisionar un clúster de Kubernetes {#provisioning-a-kubernetes-cluster}
 
-1. Download KubeSphere to your Linux machine, move to the KubeSphere directory. For example, if the created directory is `kubesphere-all-v2.1.1`:
+1. Descarga KubeSphere en tu máquina Linux y ve al directorio de KubeSphere. Por ejemplo, si el directorio creado es `kubesphere-all-v2.1.1`:
 
     {{< text bash >}}
     $ curl -L https://kubesphere.io/download/stable/latest > installer.tar.gz
@@ -48,13 +48,13 @@ Ensure your firewall meets the [port requirements](https://kubesphere.io/docs/in
     $ cd kubesphere-all-v2.1.1/scripts
     {{< /text >}}
 
-1. Execute the installation script, it will create a standard Kubernetes cluster. Select the **"1) All-in-one"** option when prompted:
+1. Ejecuta el script de instalación, que creará un clúster de Kubernetes estándar. Selecciona la opción **"1) All-in-one"** cuando se te pregunte:
 
     {{< text bash >}}
     $ ./install.sh
     {{< /text >}}
 
-1. Installation may take 15 ~ 20 minutes. Wait until all pods are running. Access the console using the account information obtained from the installation logs:
+1. La instalación puede tardar entre 15 y 20 minutos. Espera hasta que todos los pods estén en ejecución. Accede a la consola con la información de la cuenta que aparece en los logs de instalación:
 
     {{< text plain >}}
     #####################################################
@@ -66,11 +66,11 @@ Ensure your firewall meets the [port requirements](https://kubesphere.io/docs/in
     {{< /text >}}
 
     {{< tip >}}
-    At the same time, Kubernetes has been installed into your environment.
+    Al mismo tiempo, Kubernetes se ha instalado en tu entorno.
     {{< /tip >}}
 
-    ![KubeSphere Console](images/kubesphere-console.png)
+    ![Consola de KubeSphere](images/kubesphere-console.png)
 
-## Enable installing Istio on Kubernetes
+## Habilitar la instalación de Istio en Kubernetes {#enable-installing-istio-on-kubernetes}
 
-KubeSphere will install Istio within Kubernetes. Now reference [Enable Service Mesh](https://kubesphere.io/docs/pluggable-components/service-mesh/) to enable Istio.
+KubeSphere instalará Istio dentro de Kubernetes. Ahora consulta [Enable Service Mesh](https://kubesphere.io/docs/pluggable-components/service-mesh/) para habilitar Istio.

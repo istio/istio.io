@@ -1,6 +1,6 @@
 ---
 title: MicroK8s
-description: Instructions to set up MicroK8s for use with Istio.
+description: Instrucciones para configurar MicroK8s para usarlo con Istio.
 weight: 45
 skip_seealso: true
 aliases:
@@ -11,32 +11,32 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-This page was last updated August 28, 2019.
+Esta página se actualizó por última vez el 28 de agosto de 2019.
 
 {{< boilerplate untested-document >}}
 
-Follow these instructions to prepare MicroK8s for using Istio.
+Sigue estas instrucciones para preparar MicroK8s para usar Istio.
 
 {{< warning >}}
-Administrative privileges are required to run MicroK8s.
+Se requieren privilegios de administrador para ejecutar MicroK8s.
 {{< /warning >}}
 
-1.  Install the latest version of [MicroK8s](https://microk8s.io) using the command
+1.  Instala la versión más reciente de [MicroK8s](https://microk8s.io) con el comando
 
     {{< text bash >}}
     $ sudo snap install microk8s --classic
     {{< /text >}}
 
-1.  Enable Istio with the following command:
+1.  Habilita Istio con el siguiente comando:
 
     {{< text bash >}}
     $ microk8s.enable istio
     {{< /text >}}
 
-1.  When prompted, choose whether to enforce mutual TLS authentication among sidecars.
-    If you have a mixed deployment with non-Istio and Istio enabled services or you're unsure, choose No.
+1.  Cuando se te pregunte, elige si quieres exigir la autenticación con TLS mutuo entre sidecars.
+    Si tienes un despliegue mixto con servicios con y sin Istio habilitado, o no estás seguro, elige No.
 
-Please run the following command to check deployment progress:
+Ejecuta el siguiente comando para comprobar el progreso del despliegue:
 
     {{< text bash >}}
     $ watch microk8s.kubectl get all --all-namespaces

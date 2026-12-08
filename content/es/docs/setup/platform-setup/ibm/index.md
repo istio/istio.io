@@ -1,6 +1,6 @@
 ---
 title: IBM Cloud
-description: Instructions to set up an IBM Cloud cluster for Istio.
+description: Instrucciones para configurar un clúster de IBM Cloud para Istio.
 weight: 25
 skip_seealso: true
 aliases:
@@ -11,28 +11,28 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-Follow these instructions to prepare a cluster for Istio using the
+Sigue estas instrucciones para preparar un clúster para Istio usando
 [IBM Cloud Kubernetes Service](https://cloud.ibm.com/docs/containers?topic=containers-getting-started).
 
 {{< tip >}}
-IBM offers a {{< gloss >}}managed control plane{{< /gloss >}} add-on for the IBM Cloud Kubernetes Service,
-which you can use instead of installing Istio manually.
-Refer to [Istio on IBM Cloud Kubernetes Service](https://cloud.ibm.com/docs/containers?topic=containers-istio)
-for details and instructions.
+IBM ofrece un complemento de {{< gloss >}}control plane gestionado{{< /gloss >}} para IBM Cloud Kubernetes Service,
+que puedes usar en lugar de instalar Istio manualmente.
+Consulta [Istio on IBM Cloud Kubernetes Service](https://cloud.ibm.com/docs/containers?topic=containers-istio)
+para ver detalles e instrucciones.
 {{< /tip >}}
 
-To prepare a cluster before manually installing Istio, proceed as follows:
+Para preparar un clúster antes de instalar Istio manualmente, procede de la siguiente manera:
 
-1.  [Install the IBM Cloud CLI, the IBM Cloud Kubernetes Service plug-in, and the Kubernetes CLI](https://cloud.ibm.com/docs/containers?topic=containers-cs_cli_install).
+1.  [Instala la CLI de IBM Cloud, el plug-in de IBM Cloud Kubernetes Service y la CLI de Kubernetes](https://cloud.ibm.com/docs/containers?topic=containers-cs_cli_install).
 
-1.  Create a standard Kubernetes cluster using the following command.
-    Replace `<cluster-name>` with the name you want to use for your cluster and `<zone-name>` with the name of an
-    available zone.
+1.  Crea un clúster de Kubernetes estándar con el siguiente comando.
+    Reemplaza `<cluster-name>` por el nombre que quieras usar para tu clúster y `<zone-name>` por el nombre de una
+    zona disponible.
 
     {{< tip >}}
-    You can display your available zones by running `ibmcloud ks zones --provider classic`.
-    The IBM Cloud Kubernetes Service [Locations Reference Guide](https://cloud.ibm.com/docs/containers?topic=containers-regions-and-zones)
-    describes the available zones and how to specify them.
+    Puedes ver tus zonas disponibles ejecutando `ibmcloud ks zones --provider classic`.
+    La [guía de referencia de ubicaciones](https://cloud.ibm.com/docs/containers?topic=containers-regions-and-zones) de IBM Cloud Kubernetes Service
+    describe las zonas disponibles y cómo especificarlas.
     {{< /tip >}}
 
     {{< text bash >}}
@@ -41,17 +41,17 @@ To prepare a cluster before manually installing Istio, proceed as follows:
     {{< /text >}}
 
     {{< tip >}}
-    If you already have a private or a public VLAN, you must specify them in the above command
-    using the `--private-vlan` and `--public-vlan` options. Otherwise, they will be automatically created for you.
-    You can view your available VLANs by running `ibmcloud ks vlans --zone <zone-name>`.
+    Si ya tienes una VLAN privada o pública, debes especificarlas en el comando anterior
+    con las opciones `--private-vlan` y `--public-vlan`. De lo contrario, se crearán automáticamente.
+    Puedes ver tus VLAN disponibles ejecutando `ibmcloud ks vlans --zone <zone-name>`.
     {{< /tip >}}
 
-1.  Run the following command to download your cluster configuration.
+1.  Ejecuta el siguiente comando para descargar la configuración de tu clúster.
 
     {{< text bash >}}
     $ ibmcloud ks cluster config --cluster <cluster-name>
     {{< /text >}}
 
     {{< warning >}}
-    Make sure to use the `kubectl` CLI version that matches the Kubernetes version of your cluster.
+    Asegúrate de usar la versión de la CLI `kubectl` que coincida con la versión de Kubernetes de tu clúster.
     {{< /warning >}}

@@ -1,6 +1,6 @@
 ---
 title: kind
-description: Instructions to set up kind for Istio.
+description: Instrucciones para configurar kind para Istio.
 weight: 30
 skip_seealso: true
 keywords: [platform-setup,kubernetes,kind]
@@ -8,35 +8,35 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-[kind](https://kind.sigs.k8s.io/) is a tool for running local Kubernetes clusters using Docker container `nodes`.
-kind was primarily designed for testing Kubernetes itself, but may be used for local development or CI.
-Follow these instructions to prepare a kind cluster for Istio installation.
+[kind](https://kind.sigs.k8s.io/) es una herramienta para ejecutar clústeres de Kubernetes locales usando contenedores de Docker como `nodes`.
+kind se diseñó principalmente para probar el propio Kubernetes, pero se puede usar para el desarrollo local o para CI.
+Sigue estas instrucciones para preparar un clúster de kind para la instalación de Istio.
 
-## Prerequisites
+## Prerrequisitos {#prerequisites}
 
-- Please use the latest Go version.
-- To use kind, you will also need to [install docker](https://docs.docker.com/install/).
-- Install the latest version of [kind](https://kind.sigs.k8s.io/docs/user/quick-start/).
-- Increase Docker's [memory limit](/docs/setup/platform-setup/docker/).
+- Usa la versión más reciente de Go.
+- Para usar kind, también necesitarás [instalar docker](https://docs.docker.com/install/).
+- Instala la versión más reciente de [kind](https://kind.sigs.k8s.io/docs/user/quick-start/).
+- Aumenta el [límite de memoria](/es/docs/setup/platform-setup/docker/) de Docker.
 
-## Installation steps
+## Pasos de instalación {#installation-steps}
 
-1.  Create a cluster with the following command:
+1.  Crea un clúster con el siguiente comando:
 
     {{< text bash >}}
     $ kind create cluster --name istio-testing
     {{< /text >}}
 
-    `--name` is used to assign a specific name to the cluster. By default, the cluster will be given the name "kind".
+    `--name` se usa para asignar un nombre específico al clúster. Por defecto, el clúster recibirá el nombre "kind".
 
-1.  To see the list of kind clusters, use the following command:
+1.  Para ver la lista de clústeres de kind, usa el siguiente comando:
 
     {{< text bash >}}
     $ kind get clusters
     istio-testing
     {{< /text >}}
 
-1.  To list the local Kubernetes contexts, use the following command.
+1.  Para listar los contextos locales de Kubernetes, usa el siguiente comando.
 
     {{< text bash >}}
     $ kubectl config get-contexts
@@ -46,44 +46,44 @@ Follow these instructions to prepare a kind cluster for Istio installation.
     {{< /text >}}
 
     {{< tip >}}
-    `kind` is prefixed to the context and cluster names, for example: `kind-istio-testing`
+    Se agrega el prefijo `kind` a los nombres del contexto y del clúster, por ejemplo: `kind-istio-testing`
     {{< /tip >}}
 
-1.  If you run multiple clusters, you need to choose which cluster `kubectl` talks to. You can set a default cluster
-    for `kubectl` by setting the current context in the [Kubernetes kubeconfig](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/) file. Additionally you can run following command
-    to set the current context for `kubectl`.
+1.  Si ejecutas varios clústeres, debes elegir con qué clúster se comunica `kubectl`. Puedes establecer un clúster por defecto
+    para `kubectl` configurando el contexto actual en el archivo [kubeconfig de Kubernetes](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/). Además, puedes ejecutar el siguiente comando
+    para establecer el contexto actual de `kubectl`.
 
     {{< text bash >}}
     $ kubectl config use-context kind-istio-testing
     Switched to context "kind-istio-testing".
     {{< /text >}}
 
-    Once you are done setting up a kind cluster, you can proceed to [install Istio](/docs/setup/additional-setup/download-istio-release/)
-    on it.
+    Una vez que hayas terminado de configurar un clúster de kind, puedes proceder a [instalar Istio](/es/docs/setup/additional-setup/download-istio-release/)
+    en él.
 
-1.  When you are done experimenting and you want to delete the existing cluster, use the following command:
+1.  Cuando termines de experimentar y quieras eliminar el clúster existente, usa el siguiente comando:
 
     {{< text bash >}}
     $ kind delete cluster --name istio-testing
     Deleting cluster "istio-testing" ...
     {{< /text >}}
 
-## Setup LoadBalancer for kind
+## Configurar un LoadBalancer para kind {#setup-loadbalancer-for-kind}
 
-kind does not have any built-in way to provide IP addresses to your `Loadbalancer` service types, to ensure IP address assignments to `Gateway` Services please consult [this guide](https://kind.sigs.k8s.io/docs/user/loadbalancer/) for more information.
+kind no tiene ninguna forma integrada de proporcionar direcciones IP a tus servicios de tipo `Loadbalancer`; para garantizar la asignación de direcciones IP a los Services de `Gateway`, consulta [esta guía](https://kind.sigs.k8s.io/docs/user/loadbalancer/) para obtener más información.
 
-## Setup Dashboard UI for kind
+## Configurar la UI de Dashboard para kind {#setup-dashboard-ui-for-kind}
 
-kind does not have a built-in Dashboard UI like minikube. But you can still setup Dashboard, a web-based Kubernetes UI, to view your cluster.
-Follow these instructions to set up Dashboard for kind.
+kind no tiene una UI de Dashboard integrada como minikube. Pero aun así puedes configurar Dashboard, una UI web de Kubernetes, para ver tu clúster.
+Sigue estas instrucciones para configurar Dashboard para kind.
 
-1.  To deploy Dashboard, run the following command:
+1.  Para desplegar Dashboard, ejecuta el siguiente comando:
 
     {{< text bash >}}
     $ kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.7.0/aio/deploy/recommended.yaml
     {{< /text >}}
 
-1.  Verify that Dashboard is deployed and running.
+1.  Verifica que Dashboard esté desplegado y en ejecución.
 
     {{< text bash >}}
     $ kubectl get pod -n kubernetes-dashboard
@@ -92,35 +92,35 @@ Follow these instructions to set up Dashboard for kind.
     kubernetes-dashboard-b7ffbc8cb-zl8zg         1/1     Running   0          39s
     {{< /text >}}
 
-1.  Create a `ServiceAccount` and `ClusterRoleBinding` to provide admin access to the newly created cluster.
+1.  Crea un `ServiceAccount` y un `ClusterRoleBinding` para proporcionar acceso de administrador al clúster recién creado.
 
     {{< text bash >}}
     $ kubectl create serviceaccount -n kubernetes-dashboard admin-user
     $ kubectl create clusterrolebinding -n kubernetes-dashboard admin-user --clusterrole cluster-admin --serviceaccount=kubernetes-dashboard:admin-user
     {{< /text >}}
 
-1.  To log in to your Dashboard, you need a Bearer Token. Use the following command to store the token in a variable.
+1.  Para iniciar sesión en tu Dashboard, necesitas un Bearer Token. Usa el siguiente comando para guardar el token en una variable.
 
     {{< text bash >}}
     $ token=$(kubectl -n kubernetes-dashboard create token admin-user)
     {{< /text >}}
 
-    Display the token using the `echo` command and copy it to use for logging in to your Dashboard.
+    Muestra el token con el comando `echo` y cópialo para usarlo al iniciar sesión en tu Dashboard.
 
     {{< text bash >}}
     $ echo $token
     {{< /text >}}
 
-1.  You can access your Dashboard using the kubectl command-line tool by running the following command:
+1.  Puedes acceder a tu Dashboard con la herramienta de línea de comandos kubectl ejecutando el siguiente comando:
 
     {{< text bash >}}
     $ kubectl proxy
     Starting to serve on 127.0.0.1:8001
     {{< /text >}}
 
-    Click [Kubernetes Dashboard](http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/) to
-    view your deployments and services.
+    Haz clic en [Kubernetes Dashboard](http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/) para
+    ver tus despliegues y servicios.
 
     {{< warning >}}
-    You have to save your token somewhere, otherwise you have to run step number 4 everytime you need a token to log in to your Dashboard.
+    Debes guardar tu token en algún lugar; de lo contrario, tendrás que ejecutar el paso número 4 cada vez que necesites un token para iniciar sesión en tu Dashboard.
     {{< /warning >}}
