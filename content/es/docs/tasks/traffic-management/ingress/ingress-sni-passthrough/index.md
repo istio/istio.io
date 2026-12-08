@@ -9,7 +9,7 @@ owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-The [Securing Gateways with HTTPS](/es/docs/tasks/traffic-management/ingress/secure-ingress/) task describes how to configure HTTPS
+The [Securing Gateways with HTTPS](/docs/tasks/traffic-management/ingress/secure-ingress/) task describes how to configure HTTPS
 ingress access to an HTTP service. This example describes how to configure HTTPS ingress access to an HTTPS service,
 i.e., configure an ingress gateway to perform SNI passthrough, instead of TLS termination on incoming requests.
 
@@ -21,7 +21,7 @@ Then you configure a gateway to provide ingress access to the service via host `
 
 ## Before you begin
 
-Setup Istio by following the instructions in the [Installation guide](/es/docs/setup/).
+Setup Istio by following the instructions in the [Installation guide](/docs/setup/).
 
 ## Generate client and server certificates and keys
 
@@ -31,7 +31,7 @@ For this task you can use your favorite tool to generate certificates and keys. 
 1.  Create a root certificate and private key to sign the certificate for your services:
 
     {{< text bash >}}
-    $ mkdir example_certs
+    $ mkdir -p example_certs
     $ openssl req -x509 -sha256 -nodes -days 365 -newkey rsa:2048 -subj '/O=example Inc./CN=example.com' -keyout example_certs/example.com.key -out example_certs/example.com.crt
     {{< /text >}}
 
@@ -69,6 +69,7 @@ For this task you can use your favorite tool to generate certificates and keys. 
 
       server {
         listen 443 ssl;
+        listen [::]:443 ssl;
 
         root /usr/share/nginx/html;
         index index.html;
@@ -295,7 +296,7 @@ EOF
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
 Follow the instructions in
-[Determining the ingress IP and ports](/es/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports)
+[Determining the ingress IP and ports](/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports)
 to set the `SECURE_INGRESS_PORT` and `INGRESS_HOST` environment variables.
 
 {{< /tab >}}

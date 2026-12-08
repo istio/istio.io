@@ -9,9 +9,9 @@ aliases:
   - /docs/examples/advanced-gateways/egress-tls-origination/
 ---
 
-The [Accessing External Services](/es/docs/tasks/traffic-management/egress/egress-control) task demonstrates how external,
+The [Accessing External Services](/docs/tasks/traffic-management/egress/egress-control) task demonstrates how external,
 i.e., outside of the service mesh, HTTP and HTTPS services can be accessed from applications inside the mesh. As described
-in that task, a [`ServiceEntry`](/es/docs/reference/config/networking/service-entry/) is used to configure Istio
+in that task, a [`ServiceEntry`](/docs/reference/config/networking/service-entry/) is used to configure Istio
 to access external services in a controlled way.
 This example shows how to configure Istio to perform {{< gloss >}}TLS origination{{< /gloss >}}
 for traffic to an external service. Istio will open HTTPS connections to the external service while the original
@@ -29,11 +29,11 @@ is that Istio can produce better telemetry and provide more routing control for 
 
 ## Before you begin
 
-* Setup Istio by following the instructions in the [Installation guide](/es/docs/setup/).
+* Setup Istio by following the instructions in the [Installation guide](/docs/setup/).
 
 *   Start the [curl]({{< github_tree >}}/samples/curl) sample which will be used as a test source for external calls.
 
-    If you have enabled [automatic sidecar injection](/es/docs/setup/additional-setup/sidecar-injection/#automatic-sidecar-injection), deploy the `curl` application:
+    If you have enabled [automatic sidecar injection](/docs/setup/additional-setup/sidecar-injection/#automatic-sidecar-injection), deploy the `curl` application:
 
     {{< text bash >}}
     $ kubectl apply -f @samples/curl/curl.yaml@
@@ -57,7 +57,7 @@ is that Istio can produce better telemetry and provide more routing control for 
 ## Configuring access to an external service
 
 First start by configuring access to an external service, `edition.cnn.com`,
-using the same technique shown in the [Accessing External Services](/es/docs/tasks/traffic-management/egress/egress-control) task.
+using the same technique shown in the [Accessing External Services](/docs/tasks/traffic-management/egress/egress-control) task.
 This time, however, use a single `ServiceEntry` to enable both HTTP and HTTPS access to the service.
 
 1.  Create a `ServiceEntry` to enable access to `edition.cnn.com`:
@@ -114,10 +114,9 @@ Both of these issues can be resolved by configuring Istio to perform TLS origina
 
 ## TLS origination for egress traffic
 
-1.  Redefine your `ServiceEntry` from the previous section to redirect HTTP requests to port 443
-    and add a `DestinationRule` to perform TLS origination:
+1.  Redefine your `ServiceEntry` from the previous section to redirect HTTP requests to port 443:
 
-    {{< text syntax=bash snip_id=apply_origination >}}
+    {{< text syntax=bash snip_id=apply_origination_serviceentry >}}
     $ kubectl apply -f - <<EOF
     apiVersion: networking.istio.io/v1
     kind: ServiceEntry
@@ -135,7 +134,17 @@ Both of these issues can be resolved by configuring Istio to perform TLS origina
         name: https-port
         protocol: HTTPS
       resolution: DNS
-    ---
+    EOF
+    {{< /text >}}
+
+1.  Add a policy to perform TLS origination:
+
+    {{< tabset category-name="tls-origination" >}}
+
+    {{< tab name="Istio API" category-value="istio-api" >}}
+
+    {{< text syntax=bash snip_id=apply_origination_destinationrule >}}
+    $ kubectl apply -f - <<EOF
     apiVersion: networking.istio.io/v1
     kind: DestinationRule
     metadata:
@@ -153,6 +162,35 @@ Both of these issues can be resolved by configuring Istio to perform TLS origina
 
     The above `DestinationRule` will perform TLS origination for HTTP requests on port 80 and the `ServiceEntry`
     will then redirect the requests on port 80 to target port 443.
+
+    {{< /tab >}}
+
+    {{< tab name="Gateway API" category-value="gateway-api" >}}
+
+    {{< text syntax=bash snip_id=apply_origination_backendtlspolicy >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: BackendTLSPolicy
+    metadata:
+      name: edition-cnn-com
+    spec:
+      targetRefs:
+      - group: networking.istio.io
+        kind: ServiceEntry
+        name: edition-cnn-com
+        sectionName: http-port
+      validation:
+        hostname: edition.cnn.com
+        wellKnownCACertificates: System
+    EOF
+    {{< /text >}}
+
+    The above `BackendTLSPolicy` will perform TLS origination for HTTP requests on the `http` port and the `ServiceEntry`
+    will then redirect the requests on port 80 to target port 443.
+
+    {{< /tab >}}
+
+    {{< /tabset >}}
 
 1. Send an HTTP request to `http://edition.cnn.com/politics`, as in the previous section:
 
@@ -198,10 +236,27 @@ topics and articles but does not prevent attackers from learning that `edition.c
 
 Remove the Istio configuration items you created:
 
+{{< tabset category-name="cleanup-tls-origination" >}}
+
+{{< tab name="Istio API" category-value="istio-api" >}}
+
 {{< text bash >}}
 $ kubectl delete serviceentry edition-cnn-com
 $ kubectl delete destinationrule edition-cnn-com
 {{< /text >}}
+
+{{< /tab >}}
+
+{{< tab name="Gateway API" category-value="gateway-api" >}}
+
+{{< text bash >}}
+$ kubectl delete serviceentry edition-cnn-com
+$ kubectl delete backendtlspolicy edition-cnn-com
+{{< /text >}}
+
+{{< /tab >}}
+
+{{< /tabset >}}
 
 ## Mutual TLS origination for egress traffic
 
@@ -272,7 +327,7 @@ the Istio service mesh, i.e., in a namespace without Istio sidecar proxy injecti
 
 1.  Create a namespace to represent services outside the Istio mesh, namely `mesh-external`. Note that the sidecar proxy will
     not be automatically injected into the pods in this namespace since the automatic sidecar injection was not
-    [enabled](/es/docs/setup/additional-setup/sidecar-injection/#deploying-an-app) on it.
+    [enabled](/docs/setup/additional-setup/sidecar-injection/#deploying-an-app) on it.
 
     {{< text bash >}}
     $ kubectl create namespace mesh-external

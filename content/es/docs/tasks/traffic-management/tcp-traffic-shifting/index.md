@@ -23,9 +23,9 @@ weighted routing feature.
 
 ## Before you begin
 
-* Setup Istio by following the instructions in the [Installation guide](/es/docs/setup/).
+* Setup Istio by following the instructions in the [Installation guide](/docs/setup/).
 
-* Review the [Traffic Management](/es/docs/concepts/traffic-management) concepts doc.
+* Review the [Traffic Management](/docs/concepts/traffic-management) concepts doc.
 
 ## Set up the test environment
 
@@ -78,7 +78,7 @@ $ kubectl apply -f @samples/tcp-echo/gateway-api/tcp-echo-all-v1.yaml@ -n istio-
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
 Follow the instructions in
-[Determining the ingress IP and ports](/es/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports)
+[Determining the ingress IP and ports](/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports)
 to set the `TCP_INGRESS_PORT` and `INGRESS_HOST` environment variables.
 
 {{< /tab >}}
