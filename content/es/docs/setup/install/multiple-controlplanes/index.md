@@ -1,6 +1,6 @@
 ---
-title: Install Multiple Istio Control Planes in a Single Cluster
-description: Install multiple Istio control planes in a single cluster using revisions and discoverySelectors.
+title: Instalar varios control planes de Istio en un solo clúster
+description: Instala varios control planes de Istio en un solo clúster usando revisiones y discoverySelectors.
 weight: 55
 keywords: [multiple,control,istiod,local]
 owner: istio/wg-environments-maintainers
@@ -9,30 +9,30 @@ test: yes
 
 {{< boilerplate experimental-feature-warning >}}
 
-This guide walks you through the process of installing multiple Istio control planes within a single cluster and then a way to scope workloads to specific control planes. This deployment model has a single Kubernetes control plane with multiple Istio control planes and meshes. The separation between the meshes is provided by Kubernetes namespaces and RBAC.
+Esta guía te lleva paso a paso por el proceso de instalar varios control planes de Istio en un solo clúster y, luego, te muestra una forma de limitar el alcance de los workloads a control planes específicos. Este modelo de despliegue tiene un único control plane de Kubernetes con varios control planes y meshes de Istio. La separación entre los meshes la proporcionan los namespaces y el RBAC de Kubernetes.
 
 {{< image width="90%"
     link="single-cluster-multiple-istiods.svg"
-    caption="Multiple meshes in a single cluster"
+    caption="Varios meshes en un solo clúster"
     >}}
 
-Using `discoverySelectors`, you can scope Kubernetes resources in a cluster to specific namespaces managed by an Istio control plane. This includes the Istio custom resources (e.g., Gateway, VirtualService, DestinationRule, etc.) used to configure the mesh. Furthermore, `discoverySelectors` can be used to configure which namespaces should include the `istio-ca-root-cert` config map for a particular Istio control plane. Together, these functions allow mesh operators to specify the namespaces for a given control plane, enabling soft multi-tenancy for multiple meshes based on the boundary of one or more namespaces. This guide uses `discoverySelectors`, along with the revisions capability of Istio, to demonstrate how two meshes can be deployed on a single cluster, each working with a properly scoped subset of the cluster's resources.
+Con `discoverySelectors`, puedes limitar el alcance de los recursos de Kubernetes de un clúster a namespaces específicos gestionados por un control plane de Istio. Esto incluye los recursos personalizados de Istio (por ejemplo, Gateway, VirtualService, DestinationRule, etc.) que se usan para configurar el mesh. Además, `discoverySelectors` se puede usar para configurar qué namespaces deben incluir el config map `istio-ca-root-cert` de un control plane de Istio concreto. En conjunto, estas funciones permiten a los operadores del mesh especificar los namespaces de un control plane determinado, lo que habilita una soft multi-tenancy para varios meshes, basada en los límites de uno o más namespaces. Esta guía usa `discoverySelectors`, junto con la capacidad de revisiones de Istio, para demostrar cómo se pueden desplegar dos meshes en un solo clúster, cada uno trabajando con un subconjunto de los recursos del clúster con el alcance adecuado.
 
-## Before you begin
+## Antes de empezar {#before-you-begin}
 
-This guide requires that you have a Kubernetes cluster with any of the
-[supported Kubernetes versions:](/docs/releases/supported-releases#support-status-of-istio-releases) {{< supported_kubernetes_versions >}}.
+Esta guía requiere que tengas un clúster de Kubernetes con cualquiera de las
+[versiones de Kubernetes soportadas:](/es/docs/releases/supported-releases#support-status-of-istio-releases) {{< supported_kubernetes_versions >}}.
 
-This cluster will host two control planes installed in two different system namespaces. The mesh application workloads will run in multiple application-specific namespaces, each namespace associated with one or the other control plane based on revision and discovery selector configurations.
+Este clúster alojará dos control planes instalados en dos namespaces del sistema distintos. Los workloads de las aplicaciones del mesh se ejecutarán en varios namespaces específicos de cada aplicación, y cada namespace estará asociado a uno u otro control plane según la configuración de la revisión y de los discovery selectors.
 
-## Cluster configuration
+## Configuración del clúster {#cluster-configuration}
 
-### Deploying multiple control planes
+### Desplegar varios control planes {#deploying-multiple-control-planes}
 
-Deploying multiple Istio control planes on a single cluster can be achieved by using different system namespaces for each control plane.
-Istio revisions and `discoverySelectors` are then used to scope the resources and workloads that are managed by each control plane.
+Para desplegar varios control planes de Istio en un solo clúster, puedes usar un namespace del sistema distinto para cada control plane.
+Luego, las revisiones de Istio y `discoverySelectors` se usan para limitar el alcance de los recursos y workloads que gestiona cada control plane.
 
-1. Create the first system namespace, `usergroup-1`, and deploy istiod in it:
+1. Crea el primer namespace del sistema, `usergroup-1`, y despliega istiod en él:
 
     {{< text bash >}}
     $ kubectl create ns usergroup-1
@@ -55,7 +55,7 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     EOF
     {{< /text >}}
 
-1. Create the second system namespace, `usergroup-2`, and deploy istiod in it:
+1. Crea el segundo namespace del sistema, `usergroup-2`, y despliega istiod en él:
 
     {{< text bash >}}
     $ kubectl create ns usergroup-2
@@ -78,7 +78,7 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     EOF
     {{< /text >}}
 
-1. Deploy a policy for workloads in the `usergroup-1` namespace to only accept mutual TLS traffic:
+1. Despliega una política para que los workloads del namespace `usergroup-1` solo acepten tráfico con TLS mutuo:
 
     {{< text bash >}}
     $ kubectl apply -f - <<EOF
@@ -93,7 +93,7 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     EOF
     {{< /text >}}
 
-1. Deploy a policy for workloads in the `usergroup-2` namespace to only accept mutual TLS traffic:
+1. Despliega una política para que los workloads del namespace `usergroup-2` solo acepten tráfico con TLS mutuo:
 
     {{< text bash >}}
     $ kubectl apply -f - <<EOF
@@ -108,9 +108,9 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     EOF
     {{< /text >}}
 
-### Verify the multiple control plane creation
+### Verificar la creación de varios control planes {#verify-the-multiple-control-plane-creation}
 
-1. Check the labels on the system namespaces for each control plane:
+1. Revisa las etiquetas de los namespaces del sistema de cada control plane:
 
     {{< text bash >}}
     $ kubectl get ns usergroup-1 usergroup-2 --show-labels
@@ -119,7 +119,7 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     usergroup-2       Active   12m     kubernetes.io/metadata.name=usergroup-2,usergroup=usergroup-2
     {{< /text >}}
 
-1. Verify the control planes are deployed and running:
+1. Verifica que los control planes estén desplegados y en ejecución:
 
     {{< text bash >}}
     $ kubectl get pods -n usergroup-1
@@ -133,9 +133,9 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     usergroup-2   istiod-usergroup-2-658d6458f7-slpd9      1/1     Running   0                12m
     {{< /text >}}
 
-    You will notice that one istiod deployment per usergroup is created in the specified namespaces.
+    Verás que se crea un deployment de istiod por cada grupo de usuarios en los namespaces especificados.
 
-1. Run the following commands to list the installed webhooks:
+1. Ejecuta los siguientes comandos para listar los webhooks instalados:
 
     {{< text bash >}}
     $ kubectl get validatingwebhookconfiguration
@@ -153,11 +153,11 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     istio-sidecar-injector-usergroup-2-usergroup-2   2          18m
     {{< /text >}}
 
-    Note that the output includes `istiod-default-validator` and `istio-revision-tag-default-usergroup-1`, which are the default webhook configurations used for handling requests coming from resources which are not associated with any revision. In a fully scoped environment where every control plane is associated with its resources through proper namespace labeling, there is no need for these default webhook configurations. They should never be invoked.
+    Ten en cuenta que la salida incluye `istiod-default-validator` e `istio-revision-tag-default-usergroup-1`, que son las configuraciones de webhook por defecto que se usan para gestionar las solicitudes provenientes de recursos que no están asociados a ninguna revisión. En un entorno con el alcance totalmente delimitado, donde cada control plane está asociado a sus recursos mediante el etiquetado adecuado de los namespaces, estas configuraciones de webhook por defecto no son necesarias. Nunca deberían invocarse.
 
-### Deploy application workloads per usergroup
+### Desplegar los workloads de las aplicaciones por grupo de usuarios {#deploy-application-workloads-per-usergroup}
 
-1.  Create three application namespaces:
+1.  Crea tres namespaces de aplicación:
 
     {{< text bash >}}
     $ kubectl create ns app-ns-1
@@ -165,7 +165,7 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     $ kubectl create ns app-ns-3
     {{< /text >}}
 
-1.  Label each namespace to associate them with their respective control planes:
+1.  Etiqueta cada namespace para asociarlo con su control plane correspondiente:
 
     {{< text bash >}}
     $ kubectl label ns app-ns-1 usergroup=usergroup-1 istio.io/rev=usergroup-1
@@ -173,7 +173,7 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     $ kubectl label ns app-ns-3 usergroup=usergroup-2 istio.io/rev=usergroup-2
     {{< /text >}}
 
-1.  Deploy one `curl` and `httpbin` application per namespace:
+1.  Despliega una aplicación `curl` y una `httpbin` por namespace:
 
     {{< text bash >}}
     $ kubectl -n app-ns-1 apply -f samples/curl/curl.yaml
@@ -184,7 +184,7 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     $ kubectl -n app-ns-3 apply -f samples/httpbin/httpbin.yaml
     {{< /text >}}
 
-1.  Wait a few seconds for the `httpbin` and `curl` pods to be running with sidecars injected:
+1.  Espera unos segundos a que los pods de `httpbin` y `curl` estén en ejecución con los sidecars inyectados:
 
     {{< text bash >}}
     $ kubectl get pods -n app-ns-1
@@ -207,9 +207,9 @@ Istio revisions and `discoverySelectors` are then used to scope the resources an
     curl-78ff5975c6-sg4tq     2/2     Running   0          115m
     {{< /text >}}
 
-### Verify the application to control plane mapping
+### Verificar la asignación de las aplicaciones a los control planes {#verify-the-application-to-control-plane-mapping}
 
-Now that the applications are deployed, you can use the `istioctl ps` command to confirm that the application workloads are managed by their respective control plane, i.e., `app-ns-1` is managed by `usergroup-1`, `app-ns-2` and `app-ns-3` are managed by `usergroup-2`:
+Ahora que las aplicaciones están desplegadas, puedes usar el comando `istioctl ps` para confirmar que los workloads de las aplicaciones están gestionados por su control plane correspondiente, es decir, `app-ns-1` está gestionado por `usergroup-1`, y `app-ns-2` y `app-ns-3` están gestionados por `usergroup-2`:
 
 {{< text bash >}}
 $ istioctl ps -i usergroup-1
@@ -227,9 +227,9 @@ curl-78ff5975c6-fthmt.app-ns-2       Kubernetes     SYNCED     SYNCED     SYNCED
 curl-78ff5975c6-nxtth.app-ns-3       Kubernetes     SYNCED     SYNCED     SYNCED     SYNCED       NOT SENT     istiod-usergroup-2-658d6458f7-slpd9     1.17-alpha.f5212a6f7df61fd8156f3585154bed2f003c4117
 {{< /text >}}
 
-### Verify the application connectivity is ONLY within the respective usergroup
+### Verificar que la conectividad de las aplicaciones existe SOLO dentro de su grupo de usuarios {#verify-the-application-connectivity-is-only-within-the-respective-usergroup}
 
-1.  Send a request from the `curl` pod in `app-ns-1` in `usergroup-1` to the `httpbin` service in `app-ns-2` in `usergroup-2`. The communication should fail:
+1.  Envía una solicitud desde el pod `curl` de `app-ns-1` en `usergroup-1` al servicio `httpbin` de `app-ns-2` en `usergroup-2`. La comunicación debería fallar:
 
     {{< text bash >}}
     $ kubectl -n app-ns-1 exec "$(kubectl -n app-ns-1 get pod -l app=curl -o jsonpath={.items..metadata.name})" -c curl -- curl -sIL http://httpbin.app-ns-2.svc.cluster.local:8000
@@ -240,7 +240,7 @@ curl-78ff5975c6-nxtth.app-ns-3       Kubernetes     SYNCED     SYNCED     SYNCED
     server: envoy
     {{< /text >}}
 
-1.  Send a request from the `curl` pod in `app-ns-2` in `usergroup-2` to the `httpbin` service in `app-ns-3` in `usergroup-2`. The communication should work:
+1.  Envía una solicitud desde el pod `curl` de `app-ns-2` en `usergroup-2` al servicio `httpbin` de `app-ns-3` en `usergroup-2`. La comunicación debería funcionar:
 
     {{< text bash >}}
     $ kubectl -n app-ns-2 exec "$(kubectl -n app-ns-2 get pod -l app=curl -o jsonpath={.items..metadata.name})" -c curl -- curl -sIL http://httpbin.app-ns-3.svc.cluster.local:8000
@@ -254,16 +254,16 @@ curl-78ff5975c6-nxtth.app-ns-3       Kubernetes     SYNCED     SYNCED     SYNCED
     x-envoy-upstream-service-time: 3
     {{< /text >}}
 
-## Cleanup
+## Limpieza {#cleanup}
 
-1.  Clean up the first usergroup:
+1.  Limpia el primer grupo de usuarios:
 
     {{< text bash >}}
     $ istioctl uninstall --revision usergroup-1 --set values.global.istioNamespace=usergroup-1
     $ kubectl delete ns app-ns-1 usergroup-1
     {{< /text >}}
 
-1.  Clean up the second usergroup:
+1.  Limpia el segundo grupo de usuarios:
 
     {{< text bash >}}
     $ istioctl uninstall --revision usergroup-2 --set values.global.istioNamespace=usergroup-2
@@ -271,6 +271,6 @@ curl-78ff5975c6-nxtth.app-ns-3       Kubernetes     SYNCED     SYNCED     SYNCED
     {{< /text >}}
 
 {{< warning >}}
-A Cluster Administrator must make sure that Mesh Administrators DO NOT have permission to invoke the global `istioctl uninstall --purge` command,
-because that would uninstall all control planes in the cluster.
+Un administrador del clúster debe asegurarse de que los administradores del mesh NO tengan permiso para invocar el comando global `istioctl uninstall --purge`,
+porque eso desinstalaría todos los control planes del clúster.
 {{< /warning >}}

@@ -1,6 +1,6 @@
 ---
-title: Install Istio with an External Control Plane
-description: Install Istio with an external control plane and a remote cluster data plane.
+title: Instalar Istio con un control plane externo
+description: Instala Istio con un control plane externo y un data plane en un clúster remoto.
 weight: 50
 aliases:
     - /docs/setup/additional-setup/external-controlplane/
@@ -10,66 +10,66 @@ owner: istio/wg-environments-maintainers
 test: yes
 ---
 
-This guide walks you through the process of installing an {{< gloss >}}external control plane{{< /gloss >}}
-and then connecting one or more {{< gloss "remote cluster" >}}remote clusters{{< /gloss >}} to it.
-The external control plane [deployment model](/docs/ops/deployment/deployment-models/#control-plane-models)
-allows a mesh operator  to install and manage a control plane on an external cluster, separate from the data
-plane cluster (or multiple clusters) comprising the mesh. This deployment model allows a clear separation
-between mesh operators and mesh administrators. Mesh operators install and manage Istio control planes while mesh
-admins only need to configure the mesh.
+Esta guía te lleva paso a paso por el proceso de instalar un {{< gloss "external control plane" >}}control plane externo{{< /gloss >}}
+y luego conectar a él uno o más {{< gloss "remote cluster" >}}clústeres remotos{{< /gloss >}}.
+El [modelo de despliegue](/es/docs/ops/deployment/deployment-models/#control-plane-models) de control plane externo
+permite que un operador del mesh instale y gestione un control plane en un clúster externo, separado del clúster
+del data plane (o de los varios clústeres) que conforman el mesh. Este modelo de despliegue permite una separación clara
+entre los operadores del mesh y los administradores del mesh. Los operadores del mesh instalan y gestionan los control planes de Istio, mientras que los
+administradores del mesh solo necesitan configurar el mesh.
 
 {{< image width="75%"
     link="external-controlplane.svg"
-    caption="External control plane cluster and remote cluster"
+    caption="Clúster del control plane externo y clúster remoto"
     >}}
 
-Envoy proxies (sidecars and gateways) running in the remote cluster access the external istiod via an ingress gateway
-which exposes the endpoints needed for discovery, CA, injection, and validation.
+Los proxies de Envoy (sidecars y gateways) que se ejecutan en el clúster remoto acceden al istiod externo a través de un ingress gateway
+que expone los endpoints necesarios para el descubrimiento, la CA, la inyección y la validación.
 
-While configuration and management of the external control plane is done by the mesh operator in the external cluster,
-the first remote cluster connected to an external control plane serves as the config cluster for the mesh itself.
-The mesh administrator will use the config cluster to configure the mesh resources (gateways, virtual services, etc.)
-in addition to the mesh services themselves. The external control plane will remotely access this configuration from
-the Kubernetes API server, as shown in the above diagram.
+Aunque la configuración y la gestión del control plane externo las realiza el operador del mesh en el clúster externo,
+el primer clúster remoto conectado a un control plane externo actúa como clúster de configuración del propio mesh.
+El administrador del mesh usará el clúster de configuración para configurar los recursos del mesh (gateways, virtual services, etc.),
+además de los propios servicios del mesh. El control plane externo accederá de forma remota a esta configuración desde
+el servidor de API de Kubernetes, como se muestra en el diagrama anterior.
 
-## Before you begin
+## Antes de empezar {#before-you-begin}
 
-### Clusters
+### Clústeres {#clusters}
 
-This guide requires that you have two Kubernetes clusters with any of the
-[supported Kubernetes versions:](/docs/releases/supported-releases#support-status-of-istio-releases) {{< supported_kubernetes_versions >}}.
+Esta guía requiere que tengas dos clústeres de Kubernetes con cualquiera de las
+[versiones de Kubernetes soportadas:](/es/docs/releases/supported-releases#support-status-of-istio-releases) {{< supported_kubernetes_versions >}}.
 
-The first cluster will host the {{< gloss >}}external control plane{{< /gloss >}} installed in the
-`external-istiod` namespace. An ingress gateway is also installed in the `istio-system` namespace to provide
-cross-cluster access to the external control plane.
+El primer clúster alojará el {{< gloss "external control plane" >}}control plane externo{{< /gloss >}} instalado en el
+namespace `external-istiod`. También se instala un ingress gateway en el namespace `istio-system` para proporcionar
+acceso entre clústeres al control plane externo.
 
-The second cluster is a {{< gloss >}}remote cluster{{< /gloss >}} that will run the mesh application workloads.
-Its Kubernetes API server also provides the mesh configuration used by the external control plane (istiod)
-to configure the workload proxies.
+El segundo clúster es un {{< gloss "remote cluster" >}}clúster remoto{{< /gloss >}} que ejecutará los workloads de las aplicaciones del mesh.
+Su servidor de API de Kubernetes también proporciona la configuración del mesh que usa el control plane externo (istiod)
+para configurar los proxies de los workloads.
 
-### API server access
+### Acceso al servidor de API {#api-server-access}
 
-The Kubernetes API server in the remote cluster must be accessible to the external
-control plane cluster. Many cloud providers make API servers publicly accessible
-via network load balancers (NLBs). If the API server is not directly accessible, you will
-need to modify the installation procedure to enable access. For example, the
-[east-west](https://en.wikipedia.org/wiki/East-west_traffic) gateway used in a
-[multicluster configuration](#adding-clusters) could also be used to enable access
-to the API server.
+El servidor de API de Kubernetes del clúster remoto debe ser accesible desde el clúster del control plane
+externo. Muchos proveedores de nube hacen que los servidores de API sean accesibles públicamente
+mediante balanceadores de carga de red (NLB). Si el servidor de API no es accesible directamente,
+tendrás que modificar el procedimiento de instalación para habilitar el acceso. Por ejemplo, el gateway
+[east-west](https://en.wikipedia.org/wiki/East-west_traffic) que se usa en una
+[configuración multiclúster](#adding-clusters) también podría usarse para habilitar el acceso
+al servidor de API.
 
-### Environment Variables
+### Variables de entorno {#environment-variables}
 
-The following environment variables will be used throughout to simplify the instructions:
+Las siguientes variables de entorno se usarán a lo largo de la guía para simplificar las instrucciones:
 
-Variable | Description
+Variable | Descripción
 -------- | -----------
-`CTX_EXTERNAL_CLUSTER` | The context name in the default [Kubernetes configuration file](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) used for accessing the external control plane cluster.
-`CTX_REMOTE_CLUSTER` | The context name in the default [Kubernetes configuration file](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) used for accessing the remote cluster.
-`REMOTE_CLUSTER_NAME` | The name of the remote cluster.
-`EXTERNAL_ISTIOD_ADDR` | The hostname for the ingress gateway on the external control plane cluster. This is used by the remote cluster to access the external control plane.
-`SSL_SECRET_NAME` | The name of the secret that holds the TLS certs for the ingress gateway on the external control plane cluster.
+`CTX_EXTERNAL_CLUSTER` | El nombre del contexto en el [archivo de configuración de Kubernetes](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) por defecto que se usa para acceder al clúster del control plane externo.
+`CTX_REMOTE_CLUSTER` | El nombre del contexto en el [archivo de configuración de Kubernetes](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) por defecto que se usa para acceder al clúster remoto.
+`REMOTE_CLUSTER_NAME` | El nombre del clúster remoto.
+`EXTERNAL_ISTIOD_ADDR` | El nombre de host del ingress gateway en el clúster del control plane externo. El clúster remoto lo usa para acceder al control plane externo.
+`SSL_SECRET_NAME` | El nombre del secreto que contiene los certificados TLS del ingress gateway en el clúster del control plane externo.
 
-Set the `CTX_EXTERNAL_CLUSTER`, `CTX_REMOTE_CLUSTER`, and `REMOTE_CLUSTER_NAME` now. You will set the others later.
+Define ahora `CTX_EXTERNAL_CLUSTER`, `CTX_REMOTE_CLUSTER` y `REMOTE_CLUSTER_NAME`. Las demás las definirás más adelante.
 
 {{< text syntax=bash snip_id=none >}}
 $ export CTX_EXTERNAL_CLUSTER=<your external cluster context>
@@ -77,17 +77,17 @@ $ export CTX_REMOTE_CLUSTER=<your remote cluster context>
 $ export REMOTE_CLUSTER_NAME=<your remote cluster name>
 {{< /text >}}
 
-## Cluster configuration
+## Configuración de los clústeres {#cluster-configuration}
 
-### Mesh operator steps
+### Pasos del operador del mesh {#mesh-operator-steps}
 
-A mesh operator is responsible for installing and managing the external Istio control plane on the external cluster.
-This includes configuring an ingress gateway on the external cluster, which allows the remote cluster to access the control plane,
-and installing the sidecar injector webhook configuration on the remote cluster so that it will use the external control plane.
+Un operador del mesh es responsable de instalar y gestionar el control plane externo de Istio en el clúster externo.
+Esto incluye configurar un ingress gateway en el clúster externo, que permite al clúster remoto acceder al control plane,
+e instalar la configuración del webhook del inyector de sidecars en el clúster remoto para que use el control plane externo.
 
-#### Set up a gateway in the external cluster
+#### Configurar un gateway en el clúster externo {#set-up-a-gateway-in-the-external-cluster}
 
-1. Create the Istio install configuration for the ingress gateway that will expose the external control plane ports to other clusters:
+1. Crea la configuración de instalación de Istio para el ingress gateway que expondrá los puertos del control plane externo a otros clústeres:
 
     {{< text bash >}}
     $ cat <<EOF > controlplane-gateway.yaml
@@ -115,13 +115,13 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     EOF
     {{< /text >}}
 
-    Then, install the gateway in the `istio-system` namespace of the external cluster:
+    Luego, instala el gateway en el namespace `istio-system` del clúster externo:
 
     {{< text bash >}}
     $ istioctl install -f controlplane-gateway.yaml --context="${CTX_EXTERNAL_CLUSTER}"
     {{< /text >}}
 
-1. Run the following command to confirm that the ingress gateway is up and running:
+1. Ejecuta el siguiente comando para confirmar que el ingress gateway está en funcionamiento:
 
     {{< text bash >}}
     $ kubectl get po -n istio-system --context="${CTX_EXTERNAL_CLUSTER}"
@@ -130,29 +130,29 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     istiod-68488cd797-mq8dn                1/1     Running   0          38s
     {{< /text >}}
 
-    You will notice an istiod deployment is also created in the `istio-system` namespace. This is used to configure the ingress gateway
-    and is NOT the control plane used by remote clusters.
+    Verás que también se crea un deployment de istiod en el namespace `istio-system`. Se usa para configurar el ingress gateway
+    y NO es el control plane que usan los clústeres remotos.
 
     {{< tip >}}
-    This ingress gateway could be configured to host multiple external control planes, in different namespaces on the external cluster,
-    although in this example you will only deploy a single external istiod in the `external-istiod` namespace.
+    Este ingress gateway podría configurarse para alojar varios control planes externos, en distintos namespaces del clúster externo,
+    aunque en este ejemplo solo desplegarás un único istiod externo en el namespace `external-istiod`.
     {{< /tip >}}
 
-1. Configure your environment to expose the Istio ingress gateway service using a public hostname with TLS.
+1. Configura tu entorno para exponer el servicio del ingress gateway de Istio mediante un nombre de host público con TLS.
 
-     Set the `EXTERNAL_ISTIOD_ADDR` environment variable to the hostname and `SSL_SECRET_NAME` environment variable to the secret that holds the TLS certs:
+     Define la variable de entorno `EXTERNAL_ISTIOD_ADDR` con el nombre de host y la variable de entorno `SSL_SECRET_NAME` con el secreto que contiene los certificados TLS:
 
     {{< text syntax=bash snip_id=none >}}
     $ export EXTERNAL_ISTIOD_ADDR=<your external istiod host>
     $ export SSL_SECRET_NAME=<your external istiod secret>
     {{< /text >}}
 
-    These instructions assume that you are exposing the external cluster's gateway using a hostname with properly signed DNS certs
-    as this is the recommended approach in a production environment.
-    Refer to the [secure ingress task](/docs/tasks/traffic-management/ingress/secure-ingress/#configure-a-tls-ingress-gateway-for-a-single-host)
-    for more information on exposing a secure gateway.
+    Estas instrucciones asumen que expones el gateway del clúster externo mediante un nombre de host con certificados DNS correctamente firmados,
+    ya que este es el enfoque recomendado en un entorno de producción.
+    Consulta la [tarea de ingress seguro](/es/docs/tasks/traffic-management/ingress/secure-ingress/#configure-a-tls-ingress-gateway-for-a-single-host)
+    para obtener más información sobre cómo exponer un gateway seguro.
 
-    Your environment variables should look something like this:
+    Tus variables de entorno deberían verse más o menos así:
 
     {{< text bash >}}
     $ echo "$EXTERNAL_ISTIOD_ADDR" "$SSL_SECRET_NAME"
@@ -160,24 +160,24 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     {{< /text >}}
 
     {{< tip >}}
-    If you don't have a DNS hostname but want to experiment with an external control plane in a test environment,
-    you can access the gateway using its external load balancer IP address:
+    Si no tienes un nombre de host DNS pero quieres experimentar con un control plane externo en un entorno de prueba,
+    puedes acceder al gateway usando la dirección IP externa de su balanceador de carga:
 
     {{< text bash >}}
     $ export EXTERNAL_ISTIOD_ADDR=$(kubectl -n istio-system --context="${CTX_EXTERNAL_CLUSTER}" get svc istio-ingressgateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
     $ export SSL_SECRET_NAME=NONE
     {{< /text >}}
 
-    Doing this will also require a few other changes in the configuration. Make sure to follow all of the related steps
-    in the instructions below.
+    Hacer esto también requerirá algunos otros cambios en la configuración. Asegúrate de seguir todos los pasos relacionados
+    en las instrucciones siguientes.
     {{< /tip >}}
 
-#### Set up the remote config cluster
+#### Configurar el clúster remoto de configuración {#set-up-the-remote-config-cluster}
 
-1. Use the `remote` profile to configure the remote cluster's Istio installation. This installs an injection
-    webhook that uses the external control plane's injector, instead of a locally deployed one. Because this cluster
-    will also serve as the config cluster, the Istio CRDs and other resources that will be needed on the remote cluster
-    are also installed by setting `global.configCluster` and `pilot.configMap` to `true`:
+1. Usa el perfil `remote` para configurar la instalación de Istio del clúster remoto. Esto instala un webhook de
+    inyección que usa el inyector del control plane externo, en lugar de uno desplegado localmente. Como este clúster
+    también actuará como clúster de configuración, los CRDs de Istio y los demás recursos que se necesitarán en el clúster remoto
+    también se instalan al establecer `global.configCluster` y `pilot.configMap` en `true`:
 
     {{< text syntax=bash snip_id=get_remote_config_cluster_iop >}}
     $ cat <<EOF > remote-config-cluster.yaml
@@ -201,15 +201,15 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     {{< /text >}}
 
     {{< tip >}}
-    If your cluster name contains `/` (slash) characters, replace them with `--slash--` in the `injectionURL`,
-    e.g., `injectionURL: https://1.2.3.4:15017/inject/cluster/`<mark>`cluster--slash--1`</mark>`/net/network1`.
+    Si el nombre de tu clúster contiene caracteres `/` (barra), reemplázalos por `--slash--` en `injectionURL`,
+    por ejemplo, `injectionURL: https://1.2.3.4:15017/inject/cluster/`<mark>`cluster--slash--1`</mark>`/net/network1`.
     {{< /tip >}}
 
-1.  If you are using an IP address for the `EXTERNAL_ISTIOD_ADDR`, instead of a proper DNS hostname,
-    modify the configuration to specify the discovery address and paths, instead of URLs:
+1.  Si usas una dirección IP para `EXTERNAL_ISTIOD_ADDR`, en lugar de un nombre de host DNS real,
+    modifica la configuración para especificar la dirección de descubrimiento y las rutas, en lugar de URLs:
 
     {{< warning >}}
-    This is not recommended in a production environment.
+    Esto no se recomienda en un entorno de producción.
     {{< /warning >}}
 
     {{< text bash >}}
@@ -221,14 +221,14 @@ and installing the sidecar injector webhook configuration on the remote cluster 
       remote-config-cluster.yaml; rm remote-config-cluster.yaml.bk
     {{< /text >}}
 
-1.  Install the configuration on the remote cluster:
+1.  Instala la configuración en el clúster remoto:
 
     {{< text bash >}}
     $ kubectl create namespace external-istiod --context="${CTX_REMOTE_CLUSTER}"
     $ istioctl install -f remote-config-cluster.yaml --set values.defaultRevision=default --context="${CTX_REMOTE_CLUSTER}"
     {{< /text >}}
 
-1. Confirm that the remote cluster's injection webhook configuration has been installed:
+1. Confirma que se haya instalado la configuración del webhook de inyección del clúster remoto:
 
     {{< text bash >}}
     $ kubectl get mutatingwebhookconfiguration --context="${CTX_REMOTE_CLUSTER}"
@@ -237,7 +237,7 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     istio-sidecar-injector-external-istiod       4          2m5s
     {{< /text >}}
 
-1. Confirm that the remote cluster's validation webhook configurations have been installed:
+1. Confirma que se hayan instalado las configuraciones de los webhooks de validación del clúster remoto:
 
     {{< text bash >}}
     $ kubectl get validatingwebhookconfiguration --context="${CTX_REMOTE_CLUSTER}"
@@ -246,17 +246,17 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     istiod-default-validator          1          6m53s
     {{< /text >}}
 
-#### Set up the control plane in the external cluster
+#### Configurar el control plane en el clúster externo {#set-up-the-control-plane-in-the-external-cluster}
 
-1. Create the `external-istiod` namespace, which will be used to host the external control plane:
+1. Crea el namespace `external-istiod`, que se usará para alojar el control plane externo:
 
     {{< text bash >}}
     $ kubectl create namespace external-istiod --context="${CTX_EXTERNAL_CLUSTER}"
     {{< /text >}}
 
-1. The control plane in the external cluster needs access to the remote cluster to discover services, endpoints,
-    and pod attributes. Create a secret with credentials to access the remote cluster’s `kube-apiserver` and install
-    it in the external cluster:
+1. El control plane del clúster externo necesita acceso al clúster remoto para descubrir servicios, endpoints
+    y atributos de los pods. Crea un secreto con credenciales para acceder al `kube-apiserver` del clúster remoto e instálalo
+    en el clúster externo:
 
     {{< text bash >}}
     $ istioctl create-remote-secret \
@@ -269,15 +269,15 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     {{< /text >}}
 
     {{< tip >}}
-    If you are running in `kind`, then you will need to pass `--server https://<api-server-node-ip>:6443` to the `istioctl create-remote-secret` command,
-    where `<api-server-node-ip>` is the IP address of the node running the API server.
+    Si ejecutas en `kind`, tendrás que pasar `--server https://<api-server-node-ip>:6443` al comando `istioctl create-remote-secret`,
+    donde `<api-server-node-ip>` es la dirección IP del nodo que ejecuta el servidor de API.
     {{< /tip >}}
 
-1. Create the Istio configuration to install the control plane in the `external-istiod` namespace of the external cluster.
-   Notice that istiod is configured to use the locally mounted `istio` configmap and the `SHARED_MESH_CONFIG` environment
-   variable is set to `istio`. This instructs istiod to merge the values set by the mesh admin in the config cluster's
-   configmap with the values in the local configmap set by the mesh operator, here, which will take precedence
-   if there are any conflicts:
+1. Crea la configuración de Istio para instalar el control plane en el namespace `external-istiod` del clúster externo.
+   Observa que istiod está configurado para usar el configmap `istio` montado localmente y que la variable de entorno `SHARED_MESH_CONFIG`
+   está establecida en `istio`. Esto le indica a istiod que combine los valores definidos por el administrador del mesh en el configmap
+   del clúster de configuración con los valores del configmap local definidos aquí por el operador del mesh, que tendrán prioridad
+   si hay algún conflicto:
 
     {{< text syntax=bash snip_id=get_external_istiod_iop >}}
     $ cat <<EOF > external-istiod.yaml
@@ -347,11 +347,11 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     EOF
     {{< /text >}}
 
-1.  If you are using an IP address for the `EXTERNAL_ISTIOD_ADDR`, instead of a proper DNS hostname,
-    delete the proxy metadata and update the webhook config environment variables in the configuration:
+1.  Si usas una dirección IP para `EXTERNAL_ISTIOD_ADDR`, en lugar de un nombre de host DNS real,
+    elimina en la configuración los metadatos del proxy y actualiza las variables de entorno de configuración de los webhooks:
 
     {{< warning >}}
-    This is not recommended in a production environment.
+    Esto no se recomienda en un entorno de producción.
     {{< /warning >}}
 
     {{< text bash >}}
@@ -362,13 +362,13 @@ and installing the sidecar injector webhook configuration on the remote cluster 
       external-istiod.yaml ; rm external-istiod.yaml.bk
     {{< /text >}}
 
-1.  Apply the Istio configuration on the external cluster:
+1.  Aplica la configuración de Istio en el clúster externo:
 
     {{< text bash >}}
     $ istioctl install -f external-istiod.yaml --context="${CTX_EXTERNAL_CLUSTER}"
     {{< /text >}}
 
-1. Confirm that the external istiod has been successfully deployed:
+1. Confirma que el istiod externo se haya desplegado correctamente:
 
     {{< text bash >}}
     $ kubectl get po -n external-istiod --context="${CTX_EXTERNAL_CLUSTER}"
@@ -376,8 +376,8 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     istiod-779bd6fdcf-bd6rg   1/1     Running   0          70s
     {{< /text >}}
 
-1. Create the Istio `Gateway`, `VirtualService`, and `DestinationRule` configuration to route traffic from the ingress
-    gateway to the external control plane:
+1. Crea la configuración de `Gateway`, `VirtualService` y `DestinationRule` de Istio para enrutar el tráfico desde el ingress
+    gateway hacia el control plane externo:
 
     {{< text syntax=bash snip_id=get_external_istiod_gateway_config >}}
     $ cat <<EOF > external-istiod-gw.yaml
@@ -458,12 +458,12 @@ and installing the sidecar injector webhook configuration on the remote cluster 
     EOF
     {{< /text >}}
 
-1.  If you are using an IP address for the `EXTERNAL_ISTIOD_ADDR`, instead of a proper DNS hostname,
-    modify the configuration.
-    Delete the `DestinationRule`, don't terminate TLS in the `Gateway`, and use TLS routing in the `VirtualService`:
+1.  Si usas una dirección IP para `EXTERNAL_ISTIOD_ADDR`, en lugar de un nombre de host DNS real,
+    modifica la configuración.
+    Elimina el `DestinationRule`, no termines TLS en el `Gateway` y usa enrutamiento TLS en el `VirtualService`:
 
     {{< warning >}}
-    This is not recommended in a production environment.
+    Esto no se recomienda en un entorno de producción.
     {{< /warning >}}
 
     {{< text bash >}}
@@ -476,33 +476,33 @@ and installing the sidecar injector webhook configuration on the remote cluster 
       external-istiod-gw.yaml; rm external-istiod-gw.yaml.bk
     {{< /text >}}
 
-1.  Apply the configuration on the external cluster:
+1.  Aplica la configuración en el clúster externo:
 
     {{< text bash >}}
     $ kubectl apply -f external-istiod-gw.yaml --context="${CTX_EXTERNAL_CLUSTER}"
     {{< /text >}}
 
-### Mesh admin steps
+### Pasos del administrador del mesh {#mesh-admin-steps}
 
-Now that Istio is up and running, a mesh administrator only needs to deploy and configure services in the mesh,
-including gateways, if needed.
+Ahora que Istio está en funcionamiento, un administrador del mesh solo necesita desplegar y configurar servicios en el mesh,
+incluidos los gateways, si es necesario.
 
 {{< tip >}}
-Some of the `istioctl` CLI commands won't work by default on a remote cluster,
-although you can easily configure `istioctl` to make it fully functional.
-See the [Istioctl-proxy Ecosystem project](https://github.com/istio-ecosystem/istioctl-proxy-sample) for details.
+Algunos comandos de la CLI `istioctl` no funcionarán por defecto en un clúster remoto,
+aunque puedes configurar `istioctl` fácilmente para que sea totalmente funcional.
+Consulta el [proyecto Istioctl-proxy del ecosistema de Istio](https://github.com/istio-ecosystem/istioctl-proxy-sample) para más detalles.
 {{< /tip >}}
 
-#### Deploy a sample application
+#### Desplegar una aplicación de ejemplo {#deploy-a-sample-application}
 
-1. Create, and label for injection, the `sample` namespace on the remote cluster:
+1. Crea el namespace `sample` en el clúster remoto y etiquétalo para la inyección:
 
     {{< text bash >}}
     $ kubectl create --context="${CTX_REMOTE_CLUSTER}" namespace sample
     $ kubectl label --context="${CTX_REMOTE_CLUSTER}" namespace sample istio-injection=enabled
     {{< /text >}}
 
-1. Deploy the `helloworld` (`v1`) and `curl` samples:
+1. Despliega los ejemplos `helloworld` (`v1`) y `curl`:
 
     {{< text bash >}}
     $ kubectl apply -f @samples/helloworld/helloworld.yaml@ -l service=helloworld -n sample --context="${CTX_REMOTE_CLUSTER}"
@@ -510,7 +510,7 @@ See the [Istioctl-proxy Ecosystem project](https://github.com/istio-ecosystem/is
     $ kubectl apply -f @samples/curl/curl.yaml@ -n sample --context="${CTX_REMOTE_CLUSTER}"
     {{< /text >}}
 
-1. Wait a few seconds for the `helloworld` and `curl` pods to be running with sidecars injected:
+1. Espera unos segundos a que los pods de `helloworld` y `curl` estén en ejecución con los sidecars inyectados:
 
     {{< text bash >}}
     $ kubectl get pod -n sample --context="${CTX_REMOTE_CLUSTER}"
@@ -519,7 +519,7 @@ See the [Istioctl-proxy Ecosystem project](https://github.com/istio-ecosystem/is
     helloworld-v1-776f57d5f6-s7zfc   2/2     Running   0          10s
     {{< /text >}}
 
-1. Send a request from the `curl` pod to the `helloworld` service:
+1. Envía una solicitud desde el pod `curl` al servicio `helloworld`:
 
     {{< text bash >}}
     $ kubectl exec --context="${CTX_REMOTE_CLUSTER}" -n sample -c curl \
@@ -528,15 +528,15 @@ See the [Istioctl-proxy Ecosystem project](https://github.com/istio-ecosystem/is
     Hello version: v1, instance: helloworld-v1-776f57d5f6-s7zfc
     {{< /text >}}
 
-#### Enable gateways
+#### Habilitar gateways {#enable-gateways}
 
 {{< tip >}}
 {{< boilerplate gateway-api-future >}}
-If you use the Gateway API, you will not need to install any gateway components. You can
-skip the following instructions and proceed directly to [configure and test an ingress gateway](#configure-and-test-an-ingress-gateway).
+Si usas la Gateway API, no necesitarás instalar ningún componente de gateway. Puedes
+omitir las siguientes instrucciones y pasar directamente a [configurar y probar un ingress gateway](#configure-and-test-an-ingress-gateway).
 {{< /tip >}}
 
-Enable an ingress gateway on the remote cluster:
+Habilita un ingress gateway en el clúster remoto:
 
 {{< tabset category-name="ingress-gateway-install-type" >}}
 
@@ -571,12 +571,12 @@ $ istioctl install -f istio-ingressgateway.yaml --set values.global.istioNamespa
 $ helm install istio-ingressgateway istio/gateway -n external-istiod --kube-context="${CTX_REMOTE_CLUSTER}"
 {{< /text >}}
 
-See [Installing Gateways](/docs/setup/additional-setup/gateway/) for in-depth documentation on gateway installation.
+Consulta [Instalar gateways](/es/docs/setup/additional-setup/gateway/) para ver documentación detallada sobre la instalación de gateways.
 
 {{< /tab >}}
 {{< /tabset >}}
 
-You can optionally enable other gateways as well. For example, an egress gateway:
+Opcionalmente, también puedes habilitar otros gateways. Por ejemplo, un egress gateway:
 
 {{< tabset category-name="egress-gateway-install-type" >}}
 
@@ -611,24 +611,24 @@ $ istioctl install -f istio-egressgateway.yaml --set values.global.istioNamespac
 $ helm install istio-egressgateway istio/gateway -n external-istiod --kube-context="${CTX_REMOTE_CLUSTER}" --set service.type=ClusterIP
 {{< /text >}}
 
-See [Installing Gateways](/docs/setup/additional-setup/gateway/) for in-depth documentation on gateway installation.
+Consulta [Instalar gateways](/es/docs/setup/additional-setup/gateway/) para ver documentación detallada sobre la instalación de gateways.
 
 {{< /tab >}}
 {{< /tabset >}}
 
-#### Configure and test an ingress gateway
+#### Configurar y probar un ingress gateway {#configure-and-test-an-ingress-gateway}
 
 {{< tip >}}
 {{< boilerplate gateway-api-choose >}}
 {{< /tip >}}
 
-1. Make sure that the cluster is ready to configure the gateway:
+1. Asegúrate de que el clúster esté listo para configurar el gateway:
 
 {{< tabset category-name="config-api" >}}
 
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
-Confirm that the Istio ingress gateway is running:
+Confirma que el ingress gateway de Istio esté en ejecución:
 
 {{< text bash >}}
 $ kubectl get pod -l app=istio-ingressgateway -n external-istiod --context="${CTX_REMOTE_CLUSTER}"
@@ -640,8 +640,8 @@ istio-ingressgateway-7bcd5c6bbd-kmtl4   1/1     Running   0          8m4s
 
 {{< tab name="Gateway API" category-value="gateway-api" >}}
 
-The Kubernetes Gateway API CRDs do not come installed by default on most Kubernetes clusters, so make sure they are
-installed before using the Gateway API:
+Los CRDs de la Gateway API de Kubernetes no vienen instalados por defecto en la mayoría de los clústeres de Kubernetes, así que asegúrate de que estén
+instalados antes de usar la Gateway API:
 
 {{< text syntax=bash snip_id=install_crds >}}
 $ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_REMOTE_CLUSTER}" &> /dev/null || \
@@ -652,7 +652,7 @@ $ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_REMOTE_CLU
 
 {{< /tabset >}}
 
-2) Expose the `helloworld` application on an ingress gateway:
+2) Expón la aplicación `helloworld` en un ingress gateway:
 
 {{< tabset category-name="config-api" >}}
 
@@ -674,8 +674,8 @@ $ kubectl apply -f @samples/helloworld/gateway-api/helloworld-gateway.yaml@ -n s
 
 {{< /tabset >}}
 
-3) Set the `GATEWAY_URL` environment variable
-    (see [determining the ingress IP and ports](/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports) for details):
+3) Define la variable de entorno `GATEWAY_URL`
+    (consulta [determinar la IP y los puertos de entrada](/es/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports) para más detalles):
 
 {{< tabset category-name="config-api" >}}
 
@@ -701,39 +701,39 @@ $ export GATEWAY_URL=$INGRESS_HOST:80
 
 {{< /tabset >}}
 
-4) Confirm you can access the `helloworld` application through the ingress gateway:
+4) Confirma que puedes acceder a la aplicación `helloworld` a través del ingress gateway:
 
     {{< text bash >}}
     $ curl -s "http://${GATEWAY_URL}/hello"
     Hello version: v1, instance: helloworld-v1-776f57d5f6-s7zfc
     {{< /text >}}
 
-## Adding clusters to the mesh (optional) {#adding-clusters}
+## Agregar clústeres al mesh (opcional) {#adding-clusters}
 
-This section shows you how to expand an existing external control plane mesh to multicluster by adding another remote cluster.
-This allows you to easily distribute services and use [location-aware routing and fail over](/docs/tasks/traffic-management/locality-load-balancing/) to support high availability of your application.
+Esta sección te muestra cómo ampliar a multiclúster un mesh existente con control plane externo, agregando otro clúster remoto.
+Esto te permite distribuir servicios fácilmente y usar [enrutamiento según la ubicación y failover](/es/docs/tasks/traffic-management/locality-load-balancing/) para ofrecer alta disponibilidad a tu aplicación.
 
 {{< image width="75%"
     link="external-multicluster.svg"
-    caption="External control plane with multiple remote clusters"
+    caption="Control plane externo con varios clústeres remotos"
     >}}
 
-Unlike the first remote cluster, the second and subsequent clusters added to the same external control plane do not
-provide mesh config, but instead are only sources of endpoint configuration, just like remote clusters in a
-[primary-remote](/docs/setup/install/multicluster/primary-remote_multi-network/) Istio multicluster configuration.
+A diferencia del primer clúster remoto, el segundo clúster y los siguientes que se agregan al mismo control plane externo no
+proporcionan configuración del mesh, sino que solo son fuentes de configuración de endpoints, igual que los clústeres remotos en una
+configuración multiclúster de Istio [primary-remote](/es/docs/setup/install/multicluster/primary-remote_multi-network/).
 
-To proceed, you'll need another Kubernetes cluster for the second remote cluster of the mesh. Set the following
-environment variables to the context name and cluster name of the cluster:
+Para continuar, necesitarás otro clúster de Kubernetes que será el segundo clúster remoto del mesh. Define las siguientes
+variables de entorno con el nombre de contexto y el nombre de ese clúster:
 
 {{< text syntax=bash snip_id=none >}}
 $ export CTX_SECOND_CLUSTER=<your second remote cluster context>
 $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
 {{< /text >}}
 
-### Register the new cluster
+### Registrar el nuevo clúster {#register-the-new-cluster}
 
-1. Create the remote Istio install configuration, which installs the injection webhook that uses the
-    external control plane's injector, instead of a locally deployed one:
+1. Crea la configuración de instalación remota de Istio, que instala el webhook de inyección que usa el
+    inyector del control plane externo, en lugar de uno desplegado localmente:
 
     {{< text syntax=bash snip_id=get_second_remote_cluster_iop >}}
     $ cat <<EOF > second-remote-cluster.yaml
@@ -751,11 +751,11 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
     EOF
     {{< /text >}}
 
-1.  If you are using an IP address for the `EXTERNAL_ISTIOD_ADDR`, instead of a proper DNS hostname,
-    modify the configuration to specify the discovery address and path, instead of an injection URL:
+1.  Si usas una dirección IP para `EXTERNAL_ISTIOD_ADDR`, en lugar de un nombre de host DNS real,
+    modifica la configuración para especificar la dirección de descubrimiento y la ruta, en lugar de una URL de inyección:
 
     {{< warning >}}
-    This is not recommended in a production environment.
+    Esto no se recomienda en un entorno de producción.
     {{< /warning >}}
 
     {{< text bash >}}
@@ -766,24 +766,24 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
       second-remote-cluster.yaml; rm second-remote-cluster.yaml.bk
     {{< /text >}}
 
-1. Create and annotate the system namespace on the remote cluster:
+1. Crea y anota el namespace del sistema en el clúster remoto:
 
     {{< text bash >}}
     $ kubectl create namespace external-istiod --context="${CTX_SECOND_CLUSTER}"
     $ kubectl annotate namespace external-istiod "topology.istio.io/controlPlaneClusters=${REMOTE_CLUSTER_NAME}" --context="${CTX_SECOND_CLUSTER}"
     {{< /text >}}
 
-    The `topology.istio.io/controlPlaneClusters` annotation specifies the cluster ID of the external control plane that
-    should manage this remote cluster. Notice that this is the name of the first remote (config) cluster, which was used
-    to set the cluster ID of the external control plane when it was installed in the external cluster earlier.
+    La anotación `topology.istio.io/controlPlaneClusters` especifica el ID de clúster del control plane externo que
+    debe gestionar este clúster remoto. Observa que es el nombre del primer clúster remoto (de configuración), que se usó
+    para establecer el ID de clúster del control plane externo cuando se instaló antes en el clúster externo.
 
-1. Install the configuration on the remote cluster:
+1. Instala la configuración en el clúster remoto:
 
     {{< text bash >}}
     $ istioctl install -f second-remote-cluster.yaml --context="${CTX_SECOND_CLUSTER}"
     {{< /text >}}
 
-1. Confirm that the remote cluster's injection webhook configuration has been installed:
+1. Confirma que se haya instalado la configuración del webhook de inyección del clúster remoto:
 
     {{< text bash >}}
     $ kubectl get mutatingwebhookconfiguration --context="${CTX_SECOND_CLUSTER}"
@@ -791,8 +791,8 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
     istio-sidecar-injector-external-istiod   4          4m13s
     {{< /text >}}
 
-1. Create a secret with credentials to allow the control plane to access the endpoints on the second remote cluster
-    and install it:
+1. Crea un secreto con credenciales que permita al control plane acceder a los endpoints del segundo clúster remoto
+    e instálalo:
 
     {{< text bash >}}
     $ istioctl create-remote-secret \
@@ -804,12 +804,12 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
       kubectl apply -f - --context="${CTX_EXTERNAL_CLUSTER}"
     {{< /text >}}
 
-    Note that unlike the first remote cluster of the mesh, which also serves as the config cluster, the `--type` argument
-    is set to `remote` this time, instead of `config`.
+    Ten en cuenta que, a diferencia del primer clúster remoto del mesh, que también actúa como clúster de configuración, esta vez el argumento `--type`
+    se establece en `remote`, en lugar de `config`.
 
-### Setup east-west gateways
+### Configurar los east-west gateways {#setup-east-west-gateways}
 
-1. Deploy east-west gateways on both remote clusters:
+1. Despliega los east-west gateways en ambos clústeres remotos:
 
     {{< text bash >}}
     $ @samples/multicluster/gen-eastwest-gateway.sh@ \
@@ -827,7 +827,7 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
         kubectl apply --context="${CTX_SECOND_CLUSTER}" -f -
     {{< /text >}}
 
-1. Wait for the east-west gateways to be assigned external IP addresses:
+1. Espera a que se asignen direcciones IP externas a los east-west gateways:
 
     {{< text bash >}}
     $ kubectl --context="${CTX_REMOTE_CLUSTER}" get svc istio-eastwestgateway -n external-istiod
@@ -841,23 +841,23 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
     istio-eastwestgateway   LoadBalancer   10.0.12.121   34.122.91.99   ...       51s
     {{< /text >}}
 
-1. Expose services via the east-west gateways:
+1. Expón los servicios a través de los east-west gateways:
 
     {{< text bash >}}
     $ kubectl --context="${CTX_REMOTE_CLUSTER}" apply -n external-istiod -f \
         @samples/multicluster/expose-services.yaml@
     {{< /text >}}
 
-### Validate the installation
+### Validar la instalación {#validate-the-installation}
 
-1. Create, and label for injection, the `sample` namespace on the remote cluster:
+1. Crea el namespace `sample` en el clúster remoto y etiquétalo para la inyección:
 
     {{< text bash >}}
     $ kubectl create --context="${CTX_SECOND_CLUSTER}" namespace sample
     $ kubectl label --context="${CTX_SECOND_CLUSTER}" namespace sample istio-injection=enabled
     {{< /text >}}
 
-1. Deploy the `helloworld` (`v2`) and `curl` samples:
+1. Despliega los ejemplos `helloworld` (`v2`) y `curl`:
 
     {{< text bash >}}
     $ kubectl apply -f @samples/helloworld/helloworld.yaml@ -l service=helloworld -n sample --context="${CTX_SECOND_CLUSTER}"
@@ -865,7 +865,7 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
     $ kubectl apply -f @samples/curl/curl.yaml@ -n sample --context="${CTX_SECOND_CLUSTER}"
     {{< /text >}}
 
-1. Wait a few seconds for the `helloworld` and `curl` pods to be running with sidecars injected:
+1. Espera unos segundos a que los pods de `helloworld` y `curl` estén en ejecución con los sidecars inyectados:
 
     {{< text bash >}}
     $ kubectl get pod -n sample --context="${CTX_SECOND_CLUSTER}"
@@ -874,7 +874,7 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
     helloworld-v2-54df5f84b-9hxgw   2/2     Running   0          10s
     {{< /text >}}
 
-1. Send a request from the `curl` pod to the `helloworld` service:
+1. Envía una solicitud desde el pod `curl` al servicio `helloworld`:
 
     {{< text bash >}}
     $ kubectl exec --context="${CTX_SECOND_CLUSTER}" -n sample -c curl \
@@ -883,8 +883,8 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
     Hello version: v2, instance: helloworld-v2-54df5f84b-9hxgw
     {{< /text >}}
 
-1. Confirm that when accessing the `helloworld` application several times through the ingress gateway, both version `v1`
-   and `v2` are now being called:
+1. Confirma que, al acceder varias veces a la aplicación `helloworld` a través del ingress gateway, ahora se llama tanto a la versión `v1`
+   como a la `v2`:
 
     {{< text bash >}}
     $ for i in {1..10}; do curl -s "http://${GATEWAY_URL}/hello"; done
@@ -895,9 +895,9 @@ $ export SECOND_CLUSTER_NAME=<your second remote cluster name>
     ...
     {{< /text >}}
 
-## Cleanup
+## Limpieza {#cleanup}
 
-Clean up the external control plane cluster:
+Limpia el clúster del control plane externo:
 
 {{< text bash >}}
 $ kubectl delete -f external-istiod-gw.yaml --context="${CTX_EXTERNAL_CLUSTER}"
@@ -906,7 +906,7 @@ $ kubectl delete ns istio-system external-istiod --context="${CTX_EXTERNAL_CLUST
 $ rm controlplane-gateway.yaml external-istiod.yaml external-istiod-gw.yaml
 {{< /text >}}
 
-Clean up the remote config cluster:
+Limpia el clúster remoto de configuración:
 
 {{< text bash >}}
 $ kubectl delete ns sample --context="${CTX_REMOTE_CLUSTER}"
@@ -916,7 +916,7 @@ $ rm remote-config-cluster.yaml istio-ingressgateway.yaml
 $ rm istio-egressgateway.yaml eastwest-gateway-1.yaml || true
 {{< /text >}}
 
-Clean up the optional second remote cluster if you installed it:
+Limpia el segundo clúster remoto opcional, si lo instalaste:
 
 {{< text bash >}}
 $ kubectl delete ns sample --context="${CTX_SECOND_CLUSTER}"
