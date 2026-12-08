@@ -367,7 +367,10 @@ spec:
 您还需要通过向网关 Pod 添加以下标签来引用 `Gateway` 的名称：
 `gateway.networking.k8s.io/gateway-name: <gateway name>`。
 
-要将 `Gateway` 链接到 `Service`，需要将 `addresses` 字段配置为指向**单个** `Hostname`。
+使用 `gatewayClassName: istio` 让 Istio 协调 `Gateway`。
+将 `addresses` 设置为一个 `Hostname`，其内容是现有网关 `Service` 的 DNS 名称。
+`Service` 类型决定客户端如何访问它：集群内访问使用 `ClusterIP`，
+如果环境可以分配外部负载均衡器，则使用 `LoadBalancer`。
 
 {{< tip >}}
 如果 `Service` 与 `Gateway` 位于不同的命名空间中，Istio 的控制器将不会配置 `Service`。
@@ -378,11 +381,24 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: gateway
+  namespace: istio-gateways
 spec:
+  gatewayClassName: istio
   addresses:
   - value: ingress.istio-gateways.svc.cluster.local
     type: Hostname
-...
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+{{< /text >}}
+
+在网关 Deployment 就绪且 `ingress` Service 暴露了端口 80 后，
+检查 Gateway 的状态条件和 Service 地址：
+
+{{< text bash >}}
+$ kubectl wait -n istio-gateways --for=condition=Programmed gateway.gateway.networking.k8s.io/gateway --timeout=90s
+$ kubectl get service ingress -n istio-gateways
 {{< /text >}}
 
 ## 网格流量 {#mesh-traffic}
