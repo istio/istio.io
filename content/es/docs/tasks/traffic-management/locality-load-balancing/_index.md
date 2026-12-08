@@ -1,6 +1,6 @@
 ---
-title: Locality Load Balancing
-description: This series of tasks demonstrate how to configure locality load balancing in Istio.
+title: Balanceo de carga por localidad
+description: Esta serie de tareas muestra cómo configurar el balanceo de carga por localidad en Istio.
 weight: 65
 keywords: [locality,load balancing,priority,prioritized,kubernetes,multicluster]
 list_below: true
@@ -15,57 +15,57 @@ aliases:
 owner: istio/wg-networking-maintainers
 test: n/a
 ---
-A *locality* defines the geographic location of a
-{{< gloss >}}workload instance{{</ gloss >}} within your mesh. The following
-triplet defines a locality:
+Una *localidad* define la ubicación geográfica de una
+{{< gloss "workload instance" >}}instancia de workload{{</ gloss >}} dentro de tu mesh. La siguiente
+tripleta define una localidad:
 
-- **Region**: Represents a large geographic area, such as *us-east*. A region
-  typically contains a number of availability *zones*. In Kubernetes, the label
+- **Región**: representa un área geográfica amplia, como *us-east*. Una región
+  normalmente contiene varias *zonas* de disponibilidad. En Kubernetes, la etiqueta
   [`topology.kubernetes.io/region`](https://kubernetes.io/docs/reference/kubernetes-api/labels-annotations-taints/#topologykubernetesioregion)
-  determines a node's region.
+  determina la región de un nodo.
 
-- **Zone**: A set of compute resources within a region. By running services in
-  multiple zones within a region, failover can occur between zones within the
-  region while maintaining data locality with the end-user. In Kubernetes, the
-  label [`topology.kubernetes.io/zone`](https://kubernetes.io/docs/reference/kubernetes-api/labels-annotations-taints/#topologykubernetesiozone)
-  determines a node's zone.
+- **Zona**: un conjunto de recursos de cómputo dentro de una región. Al ejecutar servicios en
+  varias zonas dentro de una región, el failover puede ocurrir entre zonas de la
+  región mientras se mantiene la localidad de los datos respecto al usuario final. En Kubernetes, la
+  etiqueta [`topology.kubernetes.io/zone`](https://kubernetes.io/docs/reference/kubernetes-api/labels-annotations-taints/#topologykubernetesiozone)
+  determina la zona de un nodo.
 
-- **Sub-zone**: Allows administrators to further subdivide zones for more
-  fine-grained control, such as "same rack". The sub-zone concept doesn't exist
-  in Kubernetes. As a result, Istio introduced the custom node label
-  [`topology.istio.io/subzone`](/docs/reference/config/labels/#:~:text=topology.istio.io/subzone)
-  to define a sub-zone.
+- **Subzona**: permite a los administradores subdividir aún más las zonas para lograr un
+  control más detallado, como "mismo rack". El concepto de subzona no existe
+  en Kubernetes. Por eso, Istio introdujo la etiqueta de nodo personalizada
+  [`topology.istio.io/subzone`](/es/docs/reference/config/labels/#:~:text=topology.istio.io/subzone)
+  para definir una subzona.
 
 {{< tip >}}
-If you are using a hosted Kubernetes service your cloud provider should
-configure the region and zone labels for you. If you are running your own
-Kubernetes cluster you will need to add these labels to your nodes.
+Si usas un servicio de Kubernetes gestionado, tu proveedor de nube debería
+configurar las etiquetas de región y zona por ti. Si ejecutas tu propio
+clúster de Kubernetes, tendrás que agregar estas etiquetas a tus nodos.
 {{< /tip >}}
 
-Localities are hierarchical, in the matching order:
+Las localidades son jerárquicas, en el siguiente orden de coincidencia:
 
-1. Region
+1. Región
 
-1. Zone
+1. Zona
 
-1. Sub-zone
+1. Subzona
 
-That means that a pod running in zone `bar` of region `foo`
-is **not** considered to be local to a pod running in zone `bar` of region
+Esto significa que un pod que se ejecuta en la zona `bar` de la región `foo`
+**no** se considera local respecto a un pod que se ejecuta en la zona `bar` de la región
 `baz`.
 
-Istio uses this locality information to control load balancing behavior.
-Follow one of the tasks in this series to configure locality load balancing for
-your mesh.
+Istio usa esta información de localidad para controlar el comportamiento del balanceo de carga.
+Sigue una de las tareas de esta serie para configurar el balanceo de carga por localidad en
+tu mesh.
 
 {{< tip >}}
-Istio's default mesh configuration enables locality load balancing
-(`localityLbSetting.enabled: true`). This means that configuring
-[`OutlierDetection`](/docs/reference/config/networking/destination-rule/#OutlierDetection)
-in a `DestinationRule` will **automatically activate locality-aware failover**,
-even if you have not explicitly set a `localityLbSetting` in the rule. Envoy
-relies on outlier detection to identify unhealthy endpoints and trigger failover
-to the next locality. To opt out of this implicit behavior, set
-`localityLbSetting.enabled: false` in the `DestinationRule`'s load balancer
-settings.
+La configuración por defecto del mesh de Istio habilita el balanceo de carga por localidad
+(`localityLbSetting.enabled: true`). Esto significa que configurar
+[`OutlierDetection`](/es/docs/reference/config/networking/destination-rule/#OutlierDetection)
+en una `DestinationRule` **activará automáticamente el failover por localidad**,
+aunque no hayas definido explícitamente un `localityLbSetting` en la regla. Envoy
+se basa en la detección de anomalías para identificar los endpoints no saludables y activar el failover
+hacia la siguiente localidad. Para desactivar este comportamiento implícito, define
+`localityLbSetting.enabled: false` en la configuración del balanceador de carga
+de la `DestinationRule`.
 {{< /tip >}}

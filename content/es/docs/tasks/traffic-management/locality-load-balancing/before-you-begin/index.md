@@ -1,36 +1,36 @@
 ---
-title: Before you begin
-description: Initial steps before configuring locality load balancing.
+title: Antes de empezar
+description: Pasos iniciales antes de configurar el balanceo de carga por localidad.
 weight: 1
 keywords: [locality,load balancing,priority,prioritized,kubernetes,multicluster]
 test: yes
 owner: istio/wg-networking-maintainers
 ---
-Before you begin the locality load balancing tasks, you must first
-[install Istio on multiple clusters](/docs/setup/install/multicluster). The
-clusters must span three regions, containing four availability zones. The
-number of clusters required may vary based on the capabilities offered by
-your cloud provider.
+Antes de empezar las tareas de balanceo de carga por localidad, primero debes
+[instalar Istio en varios clústeres](/es/docs/setup/install/multicluster). Los
+clústeres deben abarcar tres regiones, con cuatro zonas de disponibilidad. El
+número de clústeres necesarios puede variar según las capacidades que ofrezca
+tu proveedor de nube.
 
 {{< tip >}}
-For simplicity, we will assume that there is only a single
-{{< gloss >}}primary cluster{{< /gloss >}} in the mesh. This simplifies
-the process of configuring the control plane, since changes only need to be
-applied to one cluster.
+Por simplicidad, asumiremos que hay un único
+{{< gloss "primary cluster" >}}clúster primario{{< /gloss >}} en el mesh. Esto simplifica
+el proceso de configurar el control plane, ya que los cambios solo deben
+aplicarse a un único clúster.
 {{< /tip >}}
 
-We will deploy several instances of the `HelloWorld` application as follows:
+Desplegaremos varias instancias de la aplicación `HelloWorld` de la siguiente manera:
 
 {{< image width="75%"
     link="setup.svg"
-    caption="Setup for locality load balancing tasks"
+    caption="Configuración para las tareas de balanceo de carga por localidad"
     >}}
 
 {{< tip >}}
-In a single multi-zone cluster environment, locality load balancing can also be configured for failover to a different zone within the same cluster.
-To test it, you will need to create a cluster with multiple worker zones and deploy an istiod instance and the app to each zone.
+En un entorno de un solo clúster con varias zonas, el balanceo de carga por localidad también se puede configurar para hacer failover a otra zona dentro del mismo clúster.
+Para probarlo, tendrás que crear un clúster con workers en varias zonas y desplegar una instancia de istiod y la aplicación en cada zona.
 
-1: If you don’t have a multi-zone Kubernetes cluster, you can deploy one locally using `kind` with the following command:
+1: Si no tienes un clúster de Kubernetes con varias zonas, puedes desplegar uno localmente usando `kind` con el siguiente comando:
 
 {{< text syntax=bash snip_id=none >}}
 $ kind create cluster --config=- <<EOF
@@ -44,7 +44,7 @@ nodes:
 EOF
 {{< /text >}}
 
-2: Use `topology.kubernetes.io/zone` to label each worker with a zone name:
+2: Usa `topology.kubernetes.io/zone` para etiquetar cada worker con un nombre de zona:
 
 {{< text syntax=bash snip_id=none >}}
 $ kubectl label node kind-worker topology.kubernetes.io/zone=us-south10
@@ -52,28 +52,28 @@ $ kubectl label node kind-worker2 topology.kubernetes.io/zone=us-south12
 $ kubectl label node kind-worker3 topology.kubernetes.io/zone=us-south13
 {{< /text >}}
 
-3: Deploy istiod to the control-plane node and the helloworld app to each of the worker nodes.
+3: Despliega istiod en el nodo control-plane y la aplicación helloworld en cada uno de los nodos worker.
 
 {{< /tip >}}
 
-## Environment Variables
+## Variables de entorno {#environment-variables}
 
-This guide assumes that all clusters will be accessed through contexts in the
-default [Kubernetes configuration file](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/).
-The following environment variables will be used for the various contexts:
+Esta guía asume que se accederá a todos los clústeres a través de contextos del
+[archivo de configuración de Kubernetes](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) por defecto.
+Se usarán las siguientes variables de entorno para los distintos contextos:
 
-Variable | Description
+Variable | Descripción
 -------- | -----------
-`CTX_PRIMARY` | The context used for applying configuration to the primary cluster.
-`CTX_R1_Z1` | The context used to interact with pods in `region1.zone1`.
-`CTX_R1_Z2` | The context used to interact with pods in `region1.zone2`.
-`CTX_R2_Z3` | The context used to interact with pods in `region2.zone3`.
-`CTX_R3_Z4` | The context used to interact with pods in `region3.zone4`.
+`CTX_PRIMARY` | El contexto usado para aplicar la configuración al clúster primario.
+`CTX_R1_Z1` | El contexto usado para interactuar con los pods de `region1.zone1`.
+`CTX_R1_Z2` | El contexto usado para interactuar con los pods de `region1.zone2`.
+`CTX_R2_Z3` | El contexto usado para interactuar con los pods de `region2.zone3`.
+`CTX_R3_Z4` | El contexto usado para interactuar con los pods de `region3.zone4`.
 
-## Create the `sample` namespace
+## Crear el namespace `sample` {#create-the-sample-namespace}
 
-To begin, generate yaml for the `sample` namespace with automatic sidecar
-injection enabled:
+Para comenzar, genera el YAML del namespace `sample` con la inyección automática
+de sidecar habilitada:
 
 {{< text bash >}}
 $ cat <<EOF > sample.yaml
@@ -86,7 +86,7 @@ metadata:
 EOF
 {{< /text >}}
 
-Add the `sample` namespace to each cluster:
+Agrega el namespace `sample` a cada clúster:
 
 {{< text bash >}}
 $ for CTX in "$CTX_PRIMARY" "$CTX_R1_Z1" "$CTX_R1_Z2" "$CTX_R2_Z3" "$CTX_R3_Z4"; \
@@ -95,10 +95,10 @@ $ for CTX in "$CTX_PRIMARY" "$CTX_R1_Z1" "$CTX_R1_Z2" "$CTX_R2_Z3" "$CTX_R3_Z4";
   done
 {{< /text >}}
 
-## Deploy `HelloWorld`
+## Desplegar `HelloWorld` {#deploy-helloworld}
 
-Generate the `HelloWorld` YAML for each locality, using the
-locality as the version string:
+Genera el YAML de `HelloWorld` para cada localidad, usando la
+localidad como cadena de versión:
 
 {{< text bash >}}
 $ for LOC in "region1.zone1" "region1.zone2" "region2.zone3" "region3.zone4"; \
@@ -108,7 +108,7 @@ $ for LOC in "region1.zone1" "region1.zone2" "region2.zone3" "region3.zone4"; \
   done
 {{< /text >}}
 
-Apply the `HelloWorld` YAML to the appropriate cluster for each locality:
+Aplica el YAML de `HelloWorld` al clúster correspondiente a cada localidad:
 
 {{< text bash >}}
 $ kubectl apply --context="${CTX_R1_Z1}" -n sample \
@@ -130,18 +130,18 @@ $ kubectl apply --context="${CTX_R3_Z4}" -n sample \
   -f helloworld-region3.zone4.yaml
 {{< /text >}}
 
-## Deploy `curl`
+## Desplegar `curl` {#deploy-curl}
 
-Deploy the `curl` application to `region1` `zone1`:
+Despliega la aplicación `curl` en `region1` `zone1`:
 
 {{< text bash >}}
 $ kubectl apply --context="${CTX_R1_Z1}" \
   -f @samples/curl/curl.yaml@ -n sample
 {{< /text >}}
 
-## Wait for `HelloWorld` pods
+## Esperar a los pods de `HelloWorld` {#wait-for-helloworld-pods}
 
-Wait until the `HelloWorld` pods in each zone are `Running`:
+Espera hasta que los pods de `HelloWorld` de cada zona estén en estado `Running`:
 
 {{< text bash >}}
 $ kubectl get pod --context="${CTX_R1_Z1}" -n sample -l app="helloworld" \
@@ -171,19 +171,19 @@ NAME                                       READY   STATUS    RESTARTS   AGE
 helloworld-region3.zone4-86f77cd7b-cpxhv   2/2     Running   0          30s
 {{< /text >}}
 
-**Congratulations!** You successfully configured the system and are now ready
-to begin the locality load balancing tasks!
+**¡Felicitaciones!** ¡Configuraste correctamente el sistema y ya estás listo
+para empezar las tareas de balanceo de carga por localidad!
 
-## Next steps
+## Próximos pasos {#next-steps}
 
-You can now configure one of the following load balancing options:
+Ahora puedes configurar una de las siguientes opciones de balanceo de carga:
 
-- [Locality failover](/docs/tasks/traffic-management/locality-load-balancing/failover)
+- [Failover por localidad](/es/docs/tasks/traffic-management/locality-load-balancing/failover)
 
-- [Locality weighted distribution](/docs/tasks/traffic-management/locality-load-balancing/distribute)
+- [Distribución ponderada por localidad](/es/docs/tasks/traffic-management/locality-load-balancing/distribute)
 
 {{< warning >}}
-Only one of the load balancing options should be configured, as they are
-mutually exclusive. Attempting to configure both may lead to unexpected
-behavior.
+Solo debes configurar una de las opciones de balanceo de carga, ya que son
+mutuamente excluyentes. Intentar configurar ambas puede provocar un comportamiento
+inesperado.
 {{< /warning >}}

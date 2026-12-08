@@ -1,6 +1,6 @@
 ---
-title: Egress TLS Origination
-description: Describes how to configure Istio to perform TLS origination for traffic to external services.
+title: TLS origination para el tráfico de salida
+description: Describe cómo configurar Istio para realizar la TLS origination del tráfico hacia servicios externos.
 keywords: [traffic-management,egress]
 weight: 20
 owner: istio/wg-networking-maintainers
@@ -9,58 +9,58 @@ aliases:
   - /docs/examples/advanced-gateways/egress-tls-origination/
 ---
 
-The [Accessing External Services](/docs/tasks/traffic-management/egress/egress-control) task demonstrates how external,
-i.e., outside of the service mesh, HTTP and HTTPS services can be accessed from applications inside the mesh. As described
-in that task, a [`ServiceEntry`](/docs/reference/config/networking/service-entry/) is used to configure Istio
-to access external services in a controlled way.
-This example shows how to configure Istio to perform {{< gloss >}}TLS origination{{< /gloss >}}
-for traffic to an external service. Istio will open HTTPS connections to the external service while the original
-traffic is HTTP.
+La tarea [Acceso a servicios externos](/es/docs/tasks/traffic-management/egress/egress-control) muestra cómo las aplicaciones dentro del mesh
+pueden acceder a servicios HTTP y HTTPS externos, es decir, fuera del service mesh. Como se describe
+en esa tarea, se usa un [`ServiceEntry`](/es/docs/reference/config/networking/service-entry/) para configurar Istio
+de modo que acceda a servicios externos de forma controlada.
+Este ejemplo muestra cómo configurar Istio para realizar la {{< gloss >}}TLS origination{{< /gloss >}}
+del tráfico hacia un servicio externo. Istio abrirá conexiones HTTPS hacia el servicio externo mientras que el tráfico
+original es HTTP.
 
-## Use case
+## Caso de uso {#use-case}
 
-Consider a legacy application that performs HTTP calls to external sites. Suppose the organization that operates the
-application receives a new requirement which states that all the external traffic must be encrypted. With Istio,
-this requirement can be achieved just by configuration, without changing any code in the application.
-The application can send unencrypted HTTP requests and Istio will then encrypt them for the application.
+Considera una aplicación heredada que realiza llamadas HTTP a sitios externos. Supón que la organización que opera la
+aplicación recibe un nuevo requisito que establece que todo el tráfico externo debe estar cifrado. Con Istio,
+este requisito se puede cumplir solo con configuración, sin cambiar nada del código de la aplicación.
+La aplicación puede enviar solicitudes HTTP sin cifrar e Istio se encargará de cifrarlas por ella.
 
-Another benefit of sending unencrypted HTTP requests from the source, and letting Istio perform the TLS upgrade,
-is that Istio can produce better telemetry and provide more routing control for requests that are not encrypted.
+Otro beneficio de enviar solicitudes HTTP sin cifrar desde el origen y dejar que Istio realice la actualización a TLS
+es que Istio puede producir mejor telemetría y ofrecer más control de enrutamiento para las solicitudes que no están cifradas.
 
-## Before you begin
+## Antes de empezar {#before-you-begin}
 
-* Setup Istio by following the instructions in the [Installation guide](/docs/setup/).
+* Configura Istio siguiendo las instrucciones de la [guía de instalación](/es/docs/setup/).
 
-*   Start the [curl]({{< github_tree >}}/samples/curl) sample which will be used as a test source for external calls.
+*   Inicia el ejemplo [curl]({{< github_tree >}}/samples/curl), que se usará como origen de prueba para las llamadas externas.
 
-    If you have enabled [automatic sidecar injection](/docs/setup/additional-setup/sidecar-injection/#automatic-sidecar-injection), deploy the `curl` application:
+    Si habilitaste la [inyección automática de sidecar](/es/docs/setup/additional-setup/sidecar-injection/#automatic-sidecar-injection), despliega la aplicación `curl`:
 
     {{< text bash >}}
     $ kubectl apply -f @samples/curl/curl.yaml@
     {{< /text >}}
 
-    Otherwise, you have to manually inject the sidecar before deploying the `curl` application:
+    De lo contrario, tienes que inyectar manualmente el sidecar antes de desplegar la aplicación `curl`:
 
     {{< text bash >}}
     $ kubectl apply -f <(istioctl kube-inject -f @samples/curl/curl.yaml@)
     {{< /text >}}
 
-    Note that any pod that you can `exec` and `curl` from will do for the procedures below.
+    Ten en cuenta que cualquier pod desde el que puedas ejecutar `exec` y `curl` servirá para los procedimientos siguientes.
 
-*   Create a shell variable to hold the name of the source pod for sending requests to external services.
-    If you used the [curl]({{< github_tree >}}/samples/curl) sample, run:
+*   Crea una variable de shell para guardar el nombre del pod de origen desde el que se enviarán solicitudes a servicios externos.
+    Si usaste el ejemplo [curl]({{< github_tree >}}/samples/curl), ejecuta:
 
     {{< text bash >}}
     $ export SOURCE_POD=$(kubectl get pod -l app=curl -o jsonpath={.items..metadata.name})
     {{< /text >}}
 
-## Configuring access to an external service
+## Configurar el acceso a un servicio externo {#configuring-access-to-an-external-service}
 
-First start by configuring access to an external service, `edition.cnn.com`,
-using the same technique shown in the [Accessing External Services](/docs/tasks/traffic-management/egress/egress-control) task.
-This time, however, use a single `ServiceEntry` to enable both HTTP and HTTPS access to the service.
+Empieza configurando el acceso a un servicio externo, `edition.cnn.com`,
+con la misma técnica que se muestra en la tarea [Acceso a servicios externos](/es/docs/tasks/traffic-management/egress/egress-control).
+Esta vez, sin embargo, usa un solo `ServiceEntry` para habilitar el acceso HTTP y HTTPS al servicio.
 
-1.  Create a `ServiceEntry` to enable access to `edition.cnn.com`:
+1.  Crea un `ServiceEntry` para habilitar el acceso a `edition.cnn.com`:
 
     {{< text syntax=bash snip_id=apply_simple >}}
     $ kubectl apply -f - <<EOF
@@ -82,7 +82,7 @@ This time, however, use a single `ServiceEntry` to enable both HTTP and HTTPS ac
     EOF
     {{< /text >}}
 
-1.  Make a request to the external HTTP service:
+1.  Haz una solicitud al servicio HTTP externo:
 
     {{< text syntax=bash snip_id=curl_simple >}}
     $ kubectl exec "${SOURCE_POD}" -c curl -- curl -sSL -o /dev/null -D - http://edition.cnn.com/politics
@@ -95,26 +95,26 @@ This time, however, use a single `ServiceEntry` to enable both HTTP and HTTPS ac
     ...
     {{< /text >}}
 
-    The output should be similar to the above (some details replaced by ellipsis).
+    La salida debería ser similar a la anterior (algunos detalles se reemplazaron por puntos suspensivos).
 
-Notice the `-L` flag of _curl_ which instructs _curl_ to follow redirects.
-In this case, the server returned a redirect response ([301 Moved Permanently](https://tools.ietf.org/html/rfc2616#section-10.3.2))
-for the HTTP request to `http://edition.cnn.com/politics`.
-The redirect response instructs the client to send an additional request, this time using HTTPS, to `https://edition.cnn.com/politics`.
-For the second request, the server returned the requested content and a _200 OK_ status code.
+Observa el flag `-L` de _curl_, que le indica a _curl_ que siga las redirecciones.
+En este caso, el servidor devolvió una respuesta de redirección ([301 Moved Permanently](https://tools.ietf.org/html/rfc2616#section-10.3.2))
+a la solicitud HTTP a `http://edition.cnn.com/politics`.
+La respuesta de redirección le indica al cliente que envíe una solicitud adicional, esta vez usando HTTPS, a `https://edition.cnn.com/politics`.
+En la segunda solicitud, el servidor devolvió el contenido solicitado y un código de estado _200 OK_.
 
-Although the _curl_ command handled the redirection transparently, there are two issues here.
-The first issue is the redundant request, which doubles the latency of fetching the content of `http://edition.cnn.com/politics`.
-The second issue is that the path of the URL, _politics_ in this case, is sent in clear text.
-If there is an attacker who sniffs the communication between your application and `edition.cnn.com`,
-the attacker would know which specific topics of `edition.cnn.com` the application fetched.
-For privacy reasons, you might want to prevent such disclosure.
+Aunque el comando _curl_ manejó la redirección de forma transparente, aquí hay dos problemas.
+El primero es la solicitud redundante, que duplica la latencia para obtener el contenido de `http://edition.cnn.com/politics`.
+El segundo es que la ruta de la URL, _politics_ en este caso, se envía en texto plano.
+Si un atacante intercepta la comunicación entre tu aplicación y `edition.cnn.com`,
+sabría qué temas específicos de `edition.cnn.com` obtuvo la aplicación.
+Por razones de privacidad, quizás quieras evitar que se revele esa información.
 
-Both of these issues can be resolved by configuring Istio to perform TLS origination.
+Ambos problemas se pueden resolver configurando Istio para que realice la TLS origination.
 
-## TLS origination for egress traffic
+## TLS origination para el tráfico de salida {#tls-origination-for-egress-traffic}
 
-1.  Redefine your `ServiceEntry` from the previous section to redirect HTTP requests to port 443:
+1.  Redefine el `ServiceEntry` de la sección anterior para redirigir las solicitudes HTTP al puerto 443:
 
     {{< text syntax=bash snip_id=apply_origination_serviceentry >}}
     $ kubectl apply -f - <<EOF
@@ -137,7 +137,7 @@ Both of these issues can be resolved by configuring Istio to perform TLS origina
     EOF
     {{< /text >}}
 
-1.  Add a policy to perform TLS origination:
+1.  Agrega una política para realizar la TLS origination:
 
     {{< tabset category-name="tls-origination" >}}
 
@@ -160,8 +160,8 @@ Both of these issues can be resolved by configuring Istio to perform TLS origina
     EOF
     {{< /text >}}
 
-    The above `DestinationRule` will perform TLS origination for HTTP requests on port 80 and the `ServiceEntry`
-    will then redirect the requests on port 80 to target port 443.
+    La `DestinationRule` anterior realizará la TLS origination de las solicitudes HTTP en el puerto 80 y el `ServiceEntry`
+    luego redirigirá las solicitudes del puerto 80 al puerto de destino 443.
 
     {{< /tab >}}
 
@@ -185,14 +185,14 @@ Both of these issues can be resolved by configuring Istio to perform TLS origina
     EOF
     {{< /text >}}
 
-    The above `BackendTLSPolicy` will perform TLS origination for HTTP requests on the `http` port and the `ServiceEntry`
-    will then redirect the requests on port 80 to target port 443.
+    La `BackendTLSPolicy` anterior realizará la TLS origination de las solicitudes HTTP en el puerto `http` y el `ServiceEntry`
+    luego redirigirá las solicitudes del puerto 80 al puerto de destino 443.
 
     {{< /tab >}}
 
     {{< /tabset >}}
 
-1. Send an HTTP request to `http://edition.cnn.com/politics`, as in the previous section:
+1. Envía una solicitud HTTP a `http://edition.cnn.com/politics`, como en la sección anterior:
 
     {{< text syntax=bash snip_id=curl_origination_http >}}
     $ kubectl exec "${SOURCE_POD}" -c curl -- curl -sSL -o /dev/null -D - http://edition.cnn.com/politics
@@ -200,17 +200,17 @@ Both of these issues can be resolved by configuring Istio to perform TLS origina
     ...
     {{< /text >}}
 
-    This time you receive _200 OK_ as the first and the only response. Istio performed TLS origination for _curl_ so
-    the original HTTP request was forwarded to `edition.cnn.com` as HTTPS. The server returned the content directly,
-    without the need for redirection. You eliminated the double round trip between the client and the server, and the
-    request left the mesh encrypted, without disclosing the fact that your application fetched the _politics_ section
-    of `edition.cnn.com`.
+    Esta vez recibes _200 OK_ como primera y única respuesta. Istio realizó la TLS origination para _curl_, así que
+    la solicitud HTTP original se reenvió a `edition.cnn.com` como HTTPS. El servidor devolvió el contenido directamente,
+    sin necesidad de redirección. Eliminaste el doble viaje de ida y vuelta entre el cliente y el servidor, y la
+    solicitud salió del mesh cifrada, sin revelar que tu aplicación obtuvo la sección _politics_
+    de `edition.cnn.com`.
 
-    Note that you used the same command as in the previous section. For applications that access external services
-    programmatically, the code does not need to be changed. You get the benefits of TLS origination by configuring Istio,
-    without changing a line of code.
+    Ten en cuenta que usaste el mismo comando que en la sección anterior. En las aplicaciones que acceden a servicios externos
+    de forma programática, no hace falta cambiar el código. Obtienes los beneficios de la TLS origination configurando Istio,
+    sin cambiar una sola línea de código.
 
-1.  Note that the applications that used HTTPS to access the external service continue to work as before:
+1.  Ten en cuenta que las aplicaciones que usaban HTTPS para acceder al servicio externo siguen funcionando como antes:
 
     {{< text syntax=bash snip_id=curl_origination_https >}}
     $ kubectl exec "${SOURCE_POD}" -c curl -- curl -sSL -o /dev/null -D - https://edition.cnn.com/politics
@@ -218,23 +218,23 @@ Both of these issues can be resolved by configuring Istio to perform TLS origina
     ...
     {{< /text >}}
 
-## Additional security considerations
+## Consideraciones de seguridad adicionales {#additional-security-considerations}
 
-Because the traffic between the application pod and the sidecar proxy on the local host is still unencrypted,
-an attacker that is able to penetrate the node of your application would still be able to see the unencrypted
-communication on the local network of the node. In some environments a strict security requirement
-might state that all the traffic must be encrypted, even on the local network of the nodes.
-With such a strict requirement, applications should use HTTPS (TLS) only. The TLS origination described in this
-example would not be sufficient.
+Como el tráfico entre el pod de la aplicación y el proxy sidecar en el host local sigue sin cifrar,
+un atacante capaz de penetrar en el nodo de tu aplicación aún podría ver la comunicación sin cifrar
+en la red local del nodo. En algunos entornos, un requisito de seguridad estricto
+podría establecer que todo el tráfico debe estar cifrado, incluso en la red local de los nodos.
+Con un requisito tan estricto, las aplicaciones deberían usar solo HTTPS (TLS). La TLS origination descrita en este
+ejemplo no sería suficiente.
 
-Also note that even with HTTPS originated by the application, an attacker could know that requests to `edition.cnn.com`
-are being sent by inspecting [Server Name Indication (SNI)](https://en.wikipedia.org/wiki/Server_Name_Indication).
-The _SNI_ field is sent unencrypted during the TLS handshake. Using HTTPS prevents the attackers from knowing specific
-topics and articles but does not prevent attackers from learning that `edition.cnn.com` is accessed.
+Ten en cuenta también que, incluso con HTTPS originado por la aplicación, un atacante podría saber que se están enviando solicitudes a `edition.cnn.com`
+inspeccionando el [Server Name Indication (SNI)](https://en.wikipedia.org/wiki/Server_Name_Indication).
+El campo _SNI_ se envía sin cifrar durante el handshake TLS. Usar HTTPS evita que los atacantes conozcan los temas
+y artículos específicos, pero no evita que sepan que se está accediendo a `edition.cnn.com`.
 
-### Cleanup the TLS origination configuration
+### Limpiar la configuración de TLS origination {#cleanup-the-tls-origination-configuration}
 
-Remove the Istio configuration items you created:
+Elimina los elementos de configuración de Istio que creaste:
 
 {{< tabset category-name="cleanup-tls-origination" >}}
 
@@ -258,37 +258,37 @@ $ kubectl delete backendtlspolicy edition-cnn-com
 
 {{< /tabset >}}
 
-## Mutual TLS origination for egress traffic
+## TLS origination con TLS mutuo para el tráfico de salida {#mutual-tls-origination-for-egress-traffic}
 
-This section describes how to configure a sidecar to perform TLS origination for an external service, this time using a
-service that requires mutual TLS. This example is considerably more involved because it requires the following setup:
+Esta sección describe cómo configurar un sidecar para realizar la TLS origination hacia un servicio externo, esta vez usando un
+servicio que requiere TLS mutuo. Este ejemplo es bastante más complejo porque requiere la siguiente configuración:
 
-1. Generate client and server certificates
-1. Deploy an external service that supports the mutual TLS protocol
-1. Configure the client (curl pod) to use the credentials created in Step 1
+1. Generar certificados de cliente y servidor
+1. Desplegar un servicio externo que admita el protocolo TLS mutuo
+1. Configurar el cliente (pod curl) para que use las credenciales creadas en el paso 1
 
-Once this setup is complete, you can then configure the external traffic to go through the sidecar which will perform
-TLS origination.
+Una vez completada esta configuración, puedes configurar el tráfico externo para que pase por el sidecar, que realizará
+la TLS origination.
 
-### Generate client and server certificates and keys
+### Generar certificados y claves de cliente y servidor {#generate-client-and-server-certificates-and-keys}
 
-For this task you can use your favorite tool to generate certificates and keys. The commands below use
+Para esta tarea puedes usar tu herramienta favorita para generar certificados y claves. Los comandos siguientes usan
 [openssl](https://man.openbsd.org/openssl.1)
 
-1.  Create a root certificate and private key to sign the certificate for your services:
+1.  Crea un certificado raíz y una clave privada para firmar el certificado de tus servicios:
 
     {{< text bash >}}
     $ openssl req -x509 -sha256 -nodes -days 365 -newkey rsa:2048 -subj '/O=example Inc./CN=example.com' -keyout example.com.key -out example.com.crt
     {{< /text >}}
 
-1.  Create a certificate and a private key for `my-nginx.mesh-external.svc.cluster.local`:
+1.  Crea un certificado y una clave privada para `my-nginx.mesh-external.svc.cluster.local`:
 
     {{< text bash >}}
     $ openssl req -out my-nginx.mesh-external.svc.cluster.local.csr -newkey rsa:2048 -nodes -keyout my-nginx.mesh-external.svc.cluster.local.key -subj "/CN=my-nginx.mesh-external.svc.cluster.local/O=some organization"
     $ openssl x509 -req -sha256 -days 365 -CA example.com.crt -CAkey example.com.key -set_serial 0 -in my-nginx.mesh-external.svc.cluster.local.csr -out my-nginx.mesh-external.svc.cluster.local.crt
     {{< /text >}}
 
-    Optionally, you can add `SubjectAltNames` to the certificate if you want to enable SAN validation for the destination. For example:
+    Opcionalmente, puedes agregar `SubjectAltNames` al certificado si quieres habilitar la validación de SAN para el destino. Por ejemplo:
 
     {{< text syntax=bash snip_id=none >}}
     $ cat > san.conf <<EOF
@@ -312,36 +312,36 @@ For this task you can use your favorite tool to generate certificates and keys. 
     $ openssl x509 -req -sha256 -days 365 -CA example.com.crt -CAkey example.com.key -set_serial 0 -in my-nginx.mesh-external.svc.cluster.local.csr -out my-nginx.mesh-external.svc.cluster.local.crt -extfile san.conf -extensions v3_req
     {{< /text >}}
 
-1.  Generate client certificate and private key:
+1.  Genera el certificado y la clave privada del cliente:
 
     {{< text bash >}}
     $ openssl req -out client.example.com.csr -newkey rsa:2048 -nodes -keyout client.example.com.key -subj "/CN=client.example.com/O=client organization"
     $ openssl x509 -req -sha256 -days 365 -CA example.com.crt -CAkey example.com.key -set_serial 1 -in client.example.com.csr -out client.example.com.crt
     {{< /text >}}
 
-### Deploy a mutual TLS server
+### Desplegar un servidor con TLS mutuo {#deploy-a-mutual-tls-server}
 
-To simulate an actual external service that supports the mutual TLS protocol,
-deploy an [NGINX](https://www.nginx.com) server in your Kubernetes cluster, but running outside of
-the Istio service mesh, i.e., in a namespace without Istio sidecar proxy injection enabled.
+Para simular un servicio externo real que admita el protocolo TLS mutuo,
+despliega un servidor [NGINX](https://www.nginx.com) en tu clúster de Kubernetes, pero ejecutándose fuera
+del service mesh de Istio, es decir, en un namespace sin la inyección del proxy sidecar de Istio habilitada.
 
-1.  Create a namespace to represent services outside the Istio mesh, namely `mesh-external`. Note that the sidecar proxy will
-    not be automatically injected into the pods in this namespace since the automatic sidecar injection was not
-    [enabled](/docs/setup/additional-setup/sidecar-injection/#deploying-an-app) on it.
+1.  Crea un namespace para representar los servicios fuera del mesh de Istio, llamado `mesh-external`. Ten en cuenta que el proxy sidecar
+    no se inyectará automáticamente en los pods de este namespace, ya que la inyección automática de sidecar no se
+    [habilitó](/es/docs/setup/additional-setup/sidecar-injection/#deploying-an-app) en él.
 
     {{< text bash >}}
     $ kubectl create namespace mesh-external
     {{< /text >}}
 
-1. Create Kubernetes [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) to hold the server's and CA
-   certificates.
+1. Crea [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) de Kubernetes para guardar los certificados del servidor y
+   de la CA.
 
     {{< text bash >}}
     $ kubectl create -n mesh-external secret tls nginx-server-certs --key my-nginx.mesh-external.svc.cluster.local.key --cert my-nginx.mesh-external.svc.cluster.local.crt
     $ kubectl create -n mesh-external secret generic nginx-ca-certs --from-file=example.com.crt
     {{< /text >}}
 
-1.  Create a configuration file for the NGINX server:
+1.  Crea un archivo de configuración para el servidor NGINX:
 
     {{< text bash >}}
     $ cat <<\EOF > ./nginx.conf
@@ -371,14 +371,14 @@ the Istio service mesh, i.e., in a namespace without Istio sidecar proxy injecti
     EOF
     {{< /text >}}
 
-1.  Create a Kubernetes [ConfigMap](https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/)
-to hold the configuration of the NGINX server:
+1.  Crea un [ConfigMap](https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/) de Kubernetes
+para guardar la configuración del servidor NGINX:
 
     {{< text bash >}}
     $ kubectl create configmap nginx-configmap -n mesh-external --from-file=nginx.conf=./nginx.conf
     {{< /text >}}
 
-1.  Deploy the NGINX server:
+1.  Despliega el servidor NGINX:
 
     {{< text bash >}}
     $ kubectl apply -f - <<EOF
@@ -441,31 +441,31 @@ to hold the configuration of the NGINX server:
     EOF
     {{< /text >}}
 
-### Configure the client (curl pod)
+### Configurar el cliente (pod curl) {#configure-the-client-curl-pod}
 
-1.  Create Kubernetes [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) to hold the client's certificates:
+1.  Crea [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) de Kubernetes para guardar los certificados del cliente:
 
     {{< text bash >}}
     $ kubectl create secret generic client-credential --from-file=tls.key=client.example.com.key \
       --from-file=tls.crt=client.example.com.crt --from-file=ca.crt=example.com.crt
     {{< /text >}}
 
-    The secret **must** be created in the same namespace as the client pod is deployed in, `default` in this case.
+    El secreto **debe** crearse en el mismo namespace en el que está desplegado el pod cliente, `default` en este caso.
 
     {{< tip >}}
     {{< boilerplate crl-tip >}}
     {{< /tip >}}
 
-1. Create required `RBAC` to make sure the secret created in the above step is accessible to the client pod, which is `curl` in this case.
+1. Crea el `RBAC` necesario para asegurarte de que el secreto creado en el paso anterior sea accesible para el pod cliente, que en este caso es `curl`.
 
     {{< text bash >}}
     $ kubectl create role client-credential-role --resource=secret --verb=list
     $ kubectl create rolebinding client-credential-role-binding --role=client-credential-role --serviceaccount=default:curl
     {{< /text >}}
 
-### Configure mutual TLS origination for egress traffic at sidecar
+### Configurar la TLS origination con TLS mutuo para el tráfico de salida en el sidecar {#configure-mutual-tls-origination-for-egress-traffic-at-sidecar}
 
-1.  Add a `ServiceEntry` to redirect HTTP requests to port 443 and add a `DestinationRule` to perform mutual TLS origination:
+1.  Agrega un `ServiceEntry` para redirigir las solicitudes HTTP al puerto 443 y una `DestinationRule` para realizar la TLS origination con TLS mutuo:
 
     {{< text bash >}}
     $ kubectl apply -f - <<EOF
@@ -510,12 +510,12 @@ to hold the configuration of the NGINX server:
     EOF
     {{< /text >}}
 
-    The above `DestinationRule` will perform mTLS origination for HTTP requests on port 80 and the `ServiceEntry`
-    will then redirect the requests on port 80 to target port 443.
+    La `DestinationRule` anterior realizará la TLS origination con mTLS de las solicitudes HTTP en el puerto 80 y el `ServiceEntry`
+    luego redirigirá las solicitudes del puerto 80 al puerto de destino 443.
 
     {{< boilerplate auto-san-validation >}}
 
-1.  Verify that the credential is supplied to the sidecar and active.
+1.  Verifica que la credencial se haya proporcionado al sidecar y esté activa.
 
     {{< text bash >}}
     $ istioctl proxy-config secret deploy/curl | grep client-credential
@@ -523,7 +523,7 @@ to hold the configuration of the NGINX server:
     kubernetes://client-credential-cacert     Cert Chain     ACTIVE     true           10792363984292733914                       2024-06-04T12:15:19Z     2023-06-05T12:15:19Z
     {{< /text >}}
 
-1.  Send an HTTP request to `http://my-nginx.mesh-external.svc.cluster.local`:
+1.  Envía una solicitud HTTP a `http://my-nginx.mesh-external.svc.cluster.local`:
 
     {{< text bash >}}
     $ kubectl exec "$(kubectl get pod -l app=curl -o jsonpath={.items..metadata.name})" -c curl -- curl -sS http://my-nginx.mesh-external.svc.cluster.local
@@ -534,21 +534,21 @@ to hold the configuration of the NGINX server:
     ...
     {{< /text >}}
 
-1.  Check the log of the `curl` pod for a line corresponding to our request.
+1.  Revisa el registro del pod `curl` en busca de una línea que corresponda a nuestra solicitud.
 
     {{< text bash >}}
     $ kubectl logs -l app=curl -c istio-proxy | grep 'my-nginx.mesh-external.svc.cluster.local'
     {{< /text >}}
 
-    You should see a line similar to the following:
+    Deberías ver una línea similar a la siguiente:
 
     {{< text plain>}}
     [2022-05-19T10:01:06.795Z] "GET / HTTP/1.1" 200 - via_upstream - "-" 0 615 1 0 "-" "curl/7.83.1-DEV" "96e8d8a7-92ce-9939-aa47-9f5f530a69fb" "my-nginx.mesh-external.svc.cluster.local:443" "10.107.176.65:443"
     {{< /text >}}
 
-### Cleanup the mutual TLS origination configuration
+### Limpiar la configuración de TLS origination con TLS mutuo {#cleanup-the-mutual-tls-origination-configuration}
 
-1.  Remove created Kubernetes resources:
+1.  Elimina los recursos de Kubernetes creados:
 
     {{< text bash >}}
     $ kubectl delete secret nginx-server-certs nginx-ca-certs -n mesh-external
@@ -563,21 +563,21 @@ to hold the configuration of the NGINX server:
     $ kubectl delete destinationrule originate-mtls-for-nginx
     {{< /text >}}
 
-1.  Delete the certificates and private keys:
+1.  Elimina los certificados y las claves privadas:
 
     {{< text bash >}}
     $ rm example.com.crt example.com.key my-nginx.mesh-external.svc.cluster.local.crt my-nginx.mesh-external.svc.cluster.local.key my-nginx.mesh-external.svc.cluster.local.csr client.example.com.crt client.example.com.csr client.example.com.key
     {{< /text >}}
 
-1.  Delete the generated configuration files used in this example:
+1.  Elimina los archivos de configuración generados que se usaron en este ejemplo:
 
     {{< text bash >}}
     $ rm ./nginx.conf
     {{< /text >}}
 
-## Cleanup common configuration
+## Limpiar la configuración común {#cleanup-common-configuration}
 
-Delete the `curl` service and deployment:
+Elimina el servicio y el deployment de `curl`:
 
 {{< text bash >}}
 $ kubectl delete service curl

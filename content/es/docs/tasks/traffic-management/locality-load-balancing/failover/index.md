@@ -1,57 +1,57 @@
 ---
-title: Locality failover
-description: This task demonstrates how to configure your mesh for locality failover.
+title: Failover por localidad
+description: Esta tarea muestra cómo configurar tu mesh para el failover por localidad.
 weight: 10
 keywords: [locality,load balancing,priority,prioritized,kubernetes,multicluster]
 test: yes
 owner: istio/wg-networking-maintainers
 ---
-Follow this guide to configure your mesh for locality failover.
+Sigue esta guía para configurar tu mesh para el failover por localidad.
 
-Before proceeding, be sure to complete the steps under
-[before you begin](/docs/tasks/traffic-management/locality-load-balancing/before-you-begin).
+Antes de continuar, asegúrate de completar los pasos indicados en
+[Antes de empezar](/es/docs/tasks/traffic-management/locality-load-balancing/before-you-begin).
 
-In this task, you will use the `curl` pod in `region1.zone1` as the source of
-requests to the `HelloWorld` service. You will then trigger failures that will
-cause failover between localities in the following sequence:
+En esta tarea, usarás el pod `curl` en `region1.zone1` como origen de las
+solicitudes al servicio `HelloWorld`. Luego provocarás fallos que
+causarán un failover entre localidades en la siguiente secuencia:
 
 {{< image width="75%"
     link="sequence.svg"
-    caption="Locality failover sequence"
+    caption="Secuencia de failover por localidad"
     >}}
 
-Internally, [Envoy priorities](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/priority.html)
-are used to control failover. These priorities will be assigned as follows for
-traffic originating from the `curl` pod (in `region1` `zone1`):
+Internamente, se usan las [prioridades de Envoy](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/priority.html)
+para controlar el failover. Estas prioridades se asignarán de la siguiente manera para
+el tráfico que se origina en el pod `curl` (en `region1` `zone1`):
 
-Priority | Locality | Details
+Prioridad | Localidad | Detalles
 -------- | -------- | -------
-0 | `region1.zone1` | Region, zone, and sub-zone all match.
-1 | None | Since this task doesn't use sub-zones, there are no matches for a different sub-zone.
-2 | `region1.zone2` | Different zone within the same region.
-3 | `region2.zone3` | No match, however failover is defined for `region1`->`region2`.
-4 | `region3.zone4` | No match and no failover defined for `region1`->`region3`.
+0 | `region1.zone1` | Coinciden la región, la zona y la subzona.
+1 | Ninguna | Como esta tarea no usa subzonas, no hay coincidencias para una subzona diferente.
+2 | `region1.zone2` | Zona diferente dentro de la misma región.
+3 | `region2.zone3` | No hay coincidencia; sin embargo, hay un failover definido para `region1`->`region2`.
+4 | `region3.zone4` | No hay coincidencia ni failover definido para `region1`->`region3`.
 
-## Configure locality failover
+## Configurar el failover por localidad {#configure-locality-failover}
 
-Apply a `DestinationRule` that configures the following:
+Aplica una `DestinationRule` que configure lo siguiente:
 
-- [Outlier detection](/docs/reference/config/networking/destination-rule/#OutlierDetection)
-  for the `HelloWorld` service. This is required in order for failover to
-  function properly. In particular, it configures the sidecar proxies to know
-  when endpoints for a service are unhealthy, eventually triggering a failover
-  to the next locality.
+- [Detección de anomalías](/es/docs/reference/config/networking/destination-rule/#OutlierDetection)
+  para el servicio `HelloWorld`. Esto es necesario para que el failover
+  funcione correctamente. En particular, configura los proxies sidecar para que sepan
+  cuándo los endpoints de un servicio no están saludables, lo que termina provocando un failover
+  a la siguiente localidad.
 
-- [Failover](/docs/reference/config/networking/destination-rule/#LocalityLoadBalancerSetting-Failover)
-  policy between regions. This ensures that failover beyond a region boundary
-  will behave predictably.
+- Política de [failover](/es/docs/reference/config/networking/destination-rule/#LocalityLoadBalancerSetting-Failover)
+  entre regiones. Esto garantiza que el failover más allá del límite de una región
+  se comporte de forma predecible.
 
-- [Connection Pool](/docs/reference/config/networking/destination-rule/#ConnectionPoolSettings-http)
-  policy that forces each HTTP request to use a new connection. This task utilizes
-  Envoy's [drain](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/operations/draining)
-  function to force a failover to the next locality. Once drained, Envoy will reject
-  new connection requests. Since each request uses a new connection, this results in failover
-  immediately following a drain. **This configuration is used for demonstration purposes only.**
+- Política de [pool de conexiones](/es/docs/reference/config/networking/destination-rule/#ConnectionPoolSettings-http)
+  que obliga a cada solicitud HTTP a usar una conexión nueva. Esta tarea utiliza
+  la función de [drenado](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/operations/draining) de Envoy
+  para forzar un failover a la siguiente localidad. Una vez drenado, Envoy rechazará
+  las nuevas solicitudes de conexión. Como cada solicitud usa una conexión nueva, esto provoca un failover
+  inmediatamente después del drenado. **Esta configuración se usa solo con fines de demostración.**
 
 {{< text bash >}}
 $ kubectl --context="${CTX_PRIMARY}" apply -n sample -f - <<EOF
@@ -79,9 +79,9 @@ spec:
 EOF
 {{< /text >}}
 
-## Verify traffic stays in `region1.zone1`
+## Verificar que el tráfico permanece en `region1.zone1` {#verify-traffic-stays-in-region1zone1}
 
-Call the `HelloWorld` service from the `curl` pod:
+Llama al servicio `HelloWorld` desde el pod `curl`:
 
 {{< text bash >}}
 $ kubectl exec --context="${CTX_R1_Z1}" -n sample -c curl \
@@ -91,15 +91,15 @@ $ kubectl exec --context="${CTX_R1_Z1}" -n sample -c curl \
 Hello version: region1.zone1, instance: helloworld-region1.zone1-86f77cd7b-cpxhv
 {{< /text >}}
 
-Verify that the `version` in the response is `region1.zone`.
+Verifica que la `version` en la respuesta sea `region1.zone`.
 
-Repeat this several times and verify that the response is always the same.
+Repite esto varias veces y verifica que la respuesta sea siempre la misma.
 
-## Failover to `region1.zone2`
+## Failover a `region1.zone2` {#failover-to-region1zone2}
 
-Next, trigger a failover to `region1.zone2`. To do this, you
-[drain the Envoy sidecar proxy](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/operations/draining#draining)
-for `HelloWorld` in `region1.zone1`:
+A continuación, provoca un failover a `region1.zone2`. Para ello,
+[drena el proxy sidecar de Envoy](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/operations/draining#draining)
+de `HelloWorld` en `region1.zone1`:
 
 {{< text bash >}}
 $ kubectl --context="${CTX_R1_Z1}" exec \
@@ -108,7 +108,7 @@ $ kubectl --context="${CTX_R1_Z1}" exec \
   -n sample -c istio-proxy -- curl -sSL -X POST localhost:15000/drain_listeners
 {{< /text >}}
 
-Call the `HelloWorld` service from the `curl` pod:
+Llama al servicio `HelloWorld` desde el pod `curl`:
 
 {{< text bash >}}
 $ kubectl exec --context="${CTX_R1_Z1}" -n sample -c curl \
@@ -118,14 +118,14 @@ $ kubectl exec --context="${CTX_R1_Z1}" -n sample -c curl \
 Hello version: region1.zone2, instance: helloworld-region1.zone2-86f77cd7b-cpxhv
 {{< /text >}}
 
-The first call will fail, which triggers the failover. Repeat the command
-several more times and verify that the `version` in the response is always
+La primera llamada fallará, lo que provoca el failover. Repite el comando
+varias veces más y verifica que la `version` en la respuesta sea siempre
 `region1.zone2`.
 
-## Failover to `region2.zone3`
+## Failover a `region2.zone3` {#failover-to-region2zone3}
 
-Now trigger a failover to `region2.zone3`. As you did previously, configure
-the `HelloWorld` in `region1.zone2` to fail when called:
+Ahora provoca un failover a `region2.zone3`. Como hiciste antes, configura
+el `HelloWorld` de `region1.zone2` para que falle al recibir llamadas:
 
 {{< text bash >}}
 $ kubectl --context="${CTX_R1_Z2}" exec \
@@ -134,7 +134,7 @@ $ kubectl --context="${CTX_R1_Z2}" exec \
   -n sample -c istio-proxy -- curl -sSL -X POST localhost:15000/drain_listeners
 {{< /text >}}
 
-Call the `HelloWorld` service from the `curl` pod:
+Llama al servicio `HelloWorld` desde el pod `curl`:
 
 {{< text bash >}}
 $ kubectl exec --context="${CTX_R1_Z1}" -n sample -c curl \
@@ -144,14 +144,14 @@ $ kubectl exec --context="${CTX_R1_Z1}" -n sample -c curl \
 Hello version: region2.zone3, instance: helloworld-region2.zone3-86f77cd7b-cpxhv
 {{< /text >}}
 
-The first call will fail, which triggers the failover. Repeat the command
-several more times and verify that the `version` in the response is always
+La primera llamada fallará, lo que provoca el failover. Repite el comando
+varias veces más y verifica que la `version` en la respuesta sea siempre
 `region2.zone3`.
 
-## Failover to `region3.zone4`
+## Failover a `region3.zone4` {#failover-to-region3zone4}
 
-Now trigger a failover to `region3.zone4`. As you did previously, configure
-the `HelloWorld` in `region2.zone3` to fail when called:
+Ahora provoca un failover a `region3.zone4`. Como hiciste antes, configura
+el `HelloWorld` de `region2.zone3` para que falle al recibir llamadas:
 
 {{< text bash >}}
 $ kubectl --context="${CTX_R2_Z3}" exec \
@@ -160,7 +160,7 @@ $ kubectl --context="${CTX_R2_Z3}" exec \
   -n sample -c istio-proxy -- curl -sSL -X POST localhost:15000/drain_listeners
 {{< /text >}}
 
-Call the `HelloWorld` service from the `curl` pod:
+Llama al servicio `HelloWorld` desde el pod `curl`:
 
 {{< text bash >}}
 $ kubectl exec --context="${CTX_R1_Z1}" -n sample -c curl \
@@ -170,13 +170,13 @@ $ kubectl exec --context="${CTX_R1_Z1}" -n sample -c curl \
 Hello version: region3.zone4, instance: helloworld-region3.zone4-86f77cd7b-cpxhv
 {{< /text >}}
 
-The first call will fail, which triggers the failover. Repeat the command
-several more times and verify that the `version` in the response is always
+La primera llamada fallará, lo que provoca el failover. Repite el comando
+varias veces más y verifica que la `version` en la respuesta sea siempre
 `region3.zone4`.
 
-**Congratulations!** You successfully configured locality failover!
+**¡Felicitaciones!** ¡Configuraste correctamente el failover por localidad!
 
-## Next steps
+## Próximos pasos {#next-steps}
 
-[Cleanup](/docs/tasks/traffic-management/locality-load-balancing/cleanup)
-resources and files from this task.
+[Limpia](/es/docs/tasks/traffic-management/locality-load-balancing/cleanup)
+los recursos y archivos de esta tarea.
