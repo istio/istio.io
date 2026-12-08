@@ -49,7 +49,7 @@ aliases:
 
 ### Istio CVE {istio-cves}
 
-- [GHSA-qm8v-g4f9-qhjx](https://github.com/istio/istio/security/advisories/GHSA-qm8v-g4f9-qhjx) (CVSS score 6.8, Moderate)：
+- [CVE-2026-144418](https://nvd.nist.gov/vuln/detail/CVE-2026-144418) / [GHSA-qm8v-g4f9-qhjx](https://github.com/istio/istio/security/advisories/GHSA-qm8v-g4f9-qhjx) (CVSS score 6.8, Moderate)：
   当 CA 引用未解析时，`BackendTLSPolicy` 无法在 Sidecar 代理上打开明文。
 
 ### 其他 Istio 安全修复 {#other-istio-security-fixes}
