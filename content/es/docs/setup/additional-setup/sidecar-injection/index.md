@@ -25,7 +25,7 @@ La inyección manual modifica directamente la configuración, como deployments, 
 
 Si no estás seguro de cuál usar, se recomienda la inyección automática.
 
-### Inyección automática de sidecar
+### Inyección automática de sidecar {#automatic-sidecar-injection}
 
 Los sidecars pueden agregarse automáticamente a Pods de Kubernetes aplicables usando un
 [mutating webhook admission controller](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/) proporcionado por Istio.
@@ -38,7 +38,7 @@ Cuando estableces la etiqueta `istio-injection=enabled` en un Namespace y el web
 
 Ten en cuenta que a diferencia de la inyección manual, la inyección automática ocurre a nivel de Pod. No verás ningún cambio en el deployment en sí. En su lugar, querrás verificar los Pods individuales (a través de `kubectl describe`) para ver el proxy inyectado.
 
-#### Implementando una app
+#### Implementando una app {#deploying-an-app}
 
 Implementa la app curl. Verifica tanto el deployment como el Pod tienen un solo contenedor.
 
