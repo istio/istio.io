@@ -1,6 +1,6 @@
 ---
-title: TCP Traffic Shifting
-description: Shows you how to migrate TCP traffic from an old to new version of a TCP service.
+title: Desplazamiento de tráfico TCP
+description: Te muestra cómo migrar tráfico TCP de una versión antigua a una nueva versión de un servicio TCP.
 weight: 31
 keywords: [traffic-management,tcp-traffic-shifting]
 aliases:
@@ -9,47 +9,47 @@ owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-This task shows you how to shift TCP traffic from one version of a microservice to another.
+Esta tarea te muestra cómo desplazar tráfico TCP de una versión de un microservicio a otra.
 
-A common use case is to migrate TCP traffic gradually from an older version of a microservice to a new one.
-In Istio, you accomplish this goal by configuring a sequence of routing rules that redirect a percentage of TCP traffic
-from one destination to another.
+Un caso de uso común es migrar tráfico TCP gradualmente de una versión antigua de un microservicio a una nueva.
+En Istio, logras este objetivo configurando una secuencia de reglas de enrutamiento que redirigen un porcentaje del tráfico TCP
+de un destino a otro.
 
-In this task, you will send 100% of the TCP traffic to `tcp-echo:v1`.
-Then, you will route 20% of the TCP traffic to `tcp-echo:v2` using Istio's
-weighted routing feature.
+En esta tarea, enviarás el 100% del tráfico TCP a `tcp-echo:v1`.
+Luego, enrutarás el 20% del tráfico TCP a `tcp-echo:v2` usando la característica
+de enrutamiento ponderado de Istio.
 
 {{< boilerplate gateway-api-gamma-experimental >}}
 
-## Before you begin
+## Antes de empezar {#before-you-begin}
 
-* Setup Istio by following the instructions in the [Installation guide](/docs/setup/).
+* Configura Istio siguiendo las instrucciones de la [guía de instalación](/es/docs/setup/).
 
-* Review the [Traffic Management](/docs/concepts/traffic-management) concepts doc.
+* Revisa el documento de conceptos de [gestión de tráfico](/es/docs/concepts/traffic-management).
 
-## Set up the test environment
+## Configurar el entorno de prueba {#set-up-the-test-environment}
 
-1.  To get started, create a namespace for testing TCP traffic shifting.
+1.  Para comenzar, crea un namespace para probar el desplazamiento de tráfico TCP.
 
     {{< text bash >}}
     $ kubectl create namespace istio-io-tcp-traffic-shifting
     {{< /text >}}
 
-1.  Deploy the [curl]({{< github_tree >}}/samples/curl) sample app to use as a test source for sending requests.
+1.  Despliega la aplicación de ejemplo [curl]({{< github_tree >}}/samples/curl) para usarla como origen de prueba al enviar solicitudes.
 
     {{< text bash >}}
     $ kubectl apply -f @samples/curl/curl.yaml@ -n istio-io-tcp-traffic-shifting
     {{< /text >}}
 
-1.  Deploy the `v1` and `v2` versions of the `tcp-echo` microservice.
+1.  Despliega las versiones `v1` y `v2` del microservicio `tcp-echo`.
 
     {{< text bash >}}
     $ kubectl apply -f @samples/tcp-echo/tcp-echo-services.yaml@ -n istio-io-tcp-traffic-shifting
     {{< /text >}}
 
-## Apply weight-based TCP routing
+## Aplicar enrutamiento TCP basado en peso {#apply-weight-based-tcp-routing}
 
-1.  Route all TCP traffic to the `v1` version of the `tcp-echo` microservice.
+1.  Enruta todo el tráfico TCP a la versión `v1` del microservicio `tcp-echo`.
 
 {{< tabset category-name="config-api" >}}
 
@@ -71,21 +71,21 @@ $ kubectl apply -f @samples/tcp-echo/gateway-api/tcp-echo-all-v1.yaml@ -n istio-
 
 {{< /tabset >}}
 
-2)  Determine the ingress IP and port:
+2)  Determina la IP y el puerto de entrada:
 
 {{< tabset category-name="config-api" >}}
 
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
-Follow the instructions in
-[Determining the ingress IP and ports](/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports)
-to set the `TCP_INGRESS_PORT` and `INGRESS_HOST` environment variables.
+Sigue las instrucciones de
+[Determinación de la IP y los puertos de entrada](/es/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports)
+para establecer las variables de entorno `TCP_INGRESS_PORT` e `INGRESS_HOST`.
 
 {{< /tab >}}
 
 {{< tab name="Gateway API" category-value="gateway-api" >}}
 
-Use the following commands to set the `SECURE_INGRESS_PORT` and `INGRESS_HOST` environment variables:
+Usa los siguientes comandos para establecer las variables de entorno `SECURE_INGRESS_PORT` e `INGRESS_HOST`:
 
 {{< text bash >}}
 $ kubectl wait --for=condition=programmed gtw tcp-echo-gateway -n istio-io-tcp-traffic-shifting
@@ -97,7 +97,7 @@ $ export TCP_INGRESS_PORT=$(kubectl get gtw tcp-echo-gateway -n istio-io-tcp-tra
 
 {{< /tabset >}}
 
-3)  Confirm that the `tcp-echo` service is up and running by sending some TCP traffic.
+3)  Confirma que el servicio `tcp-echo` está en funcionamiento enviando algo de tráfico TCP.
 
     {{< text bash >}}
     $ export CURL=$(kubectl get pod -l app=curl -n istio-io-tcp-traffic-shifting -o jsonpath={.items..metadata.name})
@@ -117,10 +117,10 @@ $ export TCP_INGRESS_PORT=$(kubectl get gtw tcp-echo-gateway -n istio-io-tcp-tra
     ...
     {{< /text >}}
 
-    You should notice that all the timestamps have a prefix of _one_, which means that all traffic
-    was routed to the `v1` version of the `tcp-echo` service.
+    Deberías notar que todas las marcas de tiempo tienen el prefijo _one_, lo que significa que todo el tráfico
+    se enrutó a la versión `v1` del servicio `tcp-echo`.
 
-4)  Transfer 20% of the traffic from `tcp-echo:v1` to `tcp-echo:v2` with the following command:
+4)  Transfiere el 20% del tráfico de `tcp-echo:v1` a `tcp-echo:v2` con el siguiente comando:
 
 {{< tabset category-name="config-api" >}}
 
@@ -142,7 +142,7 @@ $ kubectl apply -f @samples/tcp-echo/gateway-api/tcp-echo-20-v2.yaml@ -n istio-i
 
 {{< /tabset >}}
 
-5) Wait a few seconds for the new rules to propagate and then confirm that the rule was replaced:
+5) Espera unos segundos a que las nuevas reglas se propaguen y luego confirma que la regla se reemplazó:
 
 {{< tabset category-name="config-api" >}}
 
@@ -207,7 +207,7 @@ spec:
 
 {{< /tabset >}}
 
-6)  Send some more TCP traffic to the `tcp-echo` microservice.
+6)  Envía algo más de tráfico TCP al microservicio `tcp-echo`.
 
     {{< text bash >}}
     $ export CURL=$(kubectl get pod -l app=curl -n istio-io-tcp-traffic-shifting -o jsonpath={.items..metadata.name})
@@ -227,27 +227,27 @@ spec:
     ...
     {{< /text >}}
 
-    You should now notice that about 20% of the timestamps have a prefix of _two_, which means that
-    80% of the TCP traffic was routed to the `v1` version of the `tcp-echo` service, while 20% was
-    routed to `v2`.
+    Ahora deberías notar que aproximadamente el 20% de las marcas de tiempo tienen el prefijo _two_, lo que significa que
+    el 80% del tráfico TCP se enrutó a la versión `v1` del servicio `tcp-echo`, mientras que el 20% se
+    enrutó a `v2`.
 
-## Understanding what happened
+## Comprender lo que sucedió {#understanding-what-happened}
 
-In this task you partially migrated TCP traffic from an old to new version of
-the `tcp-echo` service using Istio's weighted routing feature. Note that this is
-very different than doing version migration using the deployment features of
-container orchestration platforms, which use instance scaling to manage the
-traffic.
+En esta tarea migraste parcialmente tráfico TCP de una versión antigua a una nueva versión del
+servicio `tcp-echo` usando la característica de enrutamiento ponderado de Istio. Ten en cuenta que esto es
+muy diferente de hacer la migración de versiones con las características de despliegue de
+las plataformas de orquestación de contenedores, que usan el escalado de instancias para gestionar el
+tráfico.
 
-With Istio, you can allow the two versions of the `tcp-echo` service to scale up
-and down independently, without affecting the traffic distribution between them.
+Con Istio, puedes permitir que las dos versiones del servicio `tcp-echo` escalen hacia arriba
+y hacia abajo de forma independiente, sin afectar la distribución del tráfico entre ellas.
 
-For more information about version routing with autoscaling, check out the blog
-article [Canary Deployments using Istio](/blog/2017/0.1-canary/).
+Para más información sobre el enrutamiento de versiones con autoescalado, consulta el artículo
+del blog [Despliegues canary con Istio](/blog/2017/0.1-canary/).
 
-## Cleanup
+## Limpieza {#cleanup}
 
-1. Remove the routing rules:
+1. Elimina las reglas de enrutamiento:
 
 {{< tabset category-name="config-api" >}}
 
@@ -269,7 +269,7 @@ $ kubectl delete -f @samples/tcp-echo/gateway-api/tcp-echo-all-v1.yaml@ -n istio
 
 {{< /tabset >}}
 
-2) Remove the `curl` sample, `tcp-echo` application and test namespace:
+2) Elimina el ejemplo `curl`, la aplicación `tcp-echo` y el namespace de prueba:
 
     {{< text bash >}}
     $ kubectl delete -f @samples/curl/curl.yaml@ -n istio-io-tcp-traffic-shifting
