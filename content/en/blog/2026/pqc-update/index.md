@@ -10,8 +10,8 @@ The Istio Product Security Working Group (PSWG), Steering Committee and Technica
 
 ## Summary
 
-Istio 1.32+ supports the NSA’s recommended hybrid curve by default on all TLS connections. Users of earlier versions (1.26+), as well as those who wish to remove support for weakened classical curves, 
-may do so by explicitly setting edchCurves in MeshConfig. To remove all standalone classical curves from Istio TLS (which may break non-istio clients), use the [PQC compliance policy](https://istio.io/latest/docs/reference/commands/pilot-discovery/#compliance-policy).
+Istio 1.32+ supports the NSA’s recommended hybrid curve by default on all TLS connections. Users of earlier versions (1.26+), as well as those who wish to remove support for weakened classical curves,
+may do so by explicitly setting ecdhCurves in MeshConfig. To remove all standalone classical curves from Istio TLS (which may break non-istio clients), use the [PQC compliance policy](https://istio.io/latest/docs/reference/commands/pilot-discovery/#compliance-policy).
 
 ## How does this impact Istio?
 
@@ -30,23 +30,28 @@ To harden Istio’s cryptographic workflows, users must protect traffic and iden
 We recommend a three step process for securing your mesh, starting with adding PQC to your TLS capabilities, followed by removing some classical curves from support, and finally, migrating Signatures and Certificates to PQC.
 
 ### 1. Add support for approved TLS Key Exchange (immediate)
-Adding support for the approved X25519MLKEM hybrid TLS key exchange across all Istio components can be accomplished by upgrading to Istio 1.32+. Earlier versions can add support for X25519MLKEM to their egress and ingress gateways by adding it to the [tlsDefaults.ecdhCurves](https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves) list.
+
+Adding support for the approved X25519MLKEM hybrid TLS key exchange across all Istio components can be accomplished by upgrading to Istio 1.32+. Earlier versions can add support for X25519MLKEM to their egress and ingress gateways by adding it to the `tlsDefaults.ecdhCurves` [(documentation here)](https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves) list.
 
 ### 2. Remove support for weakened TLS key exchange (by Jan 2027)
-In order to remove support for P-256 and X25519 TLS key exchange, we recommend setting [tlsDefaults.ecdhCurves](https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves) to `[X25519MLKEM, P-384]`. 
-Note that removing support for P-256 and X25519 may break older systems’ connections to Istio ingress and egress gateways. While the Istio control plane will still allow weakened key exchanges, no istio component will use them, as 
+
+In order to remove support for P-256 and X25519 TLS key exchange, we recommend setting `tlsDefaults.ecdhCurves` [(documentation here)](https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves) to `[X25519MLKEM, P-384]`.
+Note that removing support for P-256 and X25519 may break older systems’ connections to Istio ingress and egress gateways. While the Istio control plane will still allow weakened key exchanges, no istio component will use them, as
 they are not preferred. Expect the ability to remove classical key exchanges from the Istio control plane and mesh mTLS in an upcoming release.
 
 ### 3. Migrate Signatures and Certificates to Approved Curves (by March 2027)
-Secure Istio installations should always use a user-supplied CA or plugin, as opposed to the self-signed CA which Istio installs by default for demo purposes. If you have not already done so, rotate your root of trust to a 
-P-384 certificate. Next, use meshConfig to update Envoy’s certificate generation curves:
-```
+
+Secure Istio installations should always use a user-supplied CA or plugin, as opposed to the self-signed CA which Istio installs by default for demo purposes. If you have not already done so, rotate your root of trust to a
+P-384 certificate. Next, use `meshConfig` to update Envoy’s certificate generation curves:
+
+{{< text yaml >}}
 meshConfig:
   defaultConfig:
     proxyMetadata:
       ECC_SIGNATURE_ALGORITHM: "ECDSA"
       ECC_CURVE: "P384"
-```
+{{< /text >}}
+
 Look for P-384 certificate support in an upcoming release of istio/ztunnel.
 
 ## Which Istio components and dependencies use the affected curves?
