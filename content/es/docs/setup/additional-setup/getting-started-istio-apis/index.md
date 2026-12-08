@@ -1,48 +1,48 @@
 ---
-title: Getting Started without the Gateway API
-description: Try Istio’s features with the legacy Istio APIs.
+title: Primeros pasos sin la Gateway API
+description: Prueba las funciones de Istio con las APIs heredadas de Istio.
 weight: 80
 keywords: [getting-started, install, bookinfo, quick-start, kubernetes]
 owner: istio/wg-environments-maintainers
 test: yes
 ---
 
-This guide lets you quickly evaluate Istio, using only its legacy APIs. If you want to use the Kubernetes Gateway API, [please see that example](/docs/setup/getting-started/).
-If you are already familiar with
-Istio or interested in installing other configuration profiles or
-advanced [deployment models](/docs/ops/deployment/deployment-models/), refer to our
-[which Istio installation method should I use?](/about/faq/#install-method-selection)
-FAQ page.
+Esta guía te permite evaluar Istio rápidamente usando solo sus APIs heredadas. Si quieres usar la Gateway API de Kubernetes, [consulta ese ejemplo](/es/docs/setup/getting-started/).
+Si ya conoces
+Istio o te interesa instalar otros perfiles de configuración o
+[modelos de despliegue](/es/docs/ops/deployment/deployment-models/) avanzados, consulta la entrada
+[¿Qué método de instalación de Istio debería usar?](/es/about/faq/#install-method-selection)
+de nuestras preguntas frecuentes.
 
-These steps require you to have a {{< gloss >}}cluster{{< /gloss >}} running a
-[supported version](/docs/releases/supported-releases#support-status-of-istio-releases) of Kubernetes ({{< supported_kubernetes_versions >}}). You can use any supported platform, for
-example [Minikube](https://kubernetes.io/docs/tasks/tools/install-minikube/) or
-others specified by the
-[platform-specific setup instructions](/docs/setup/platform-setup/).
+Para seguir estos pasos necesitas un {{< gloss "cluster" >}}clúster{{< /gloss >}} que ejecute una
+[versión compatible](/es/docs/releases/supported-releases#support-status-of-istio-releases) de Kubernetes ({{< supported_kubernetes_versions >}}). Puedes usar cualquier plataforma compatible, por
+ejemplo [Minikube](https://kubernetes.io/docs/tasks/tools/install-minikube/) u
+otras que se indican en las
+[instrucciones de configuración específicas de cada plataforma](/es/docs/setup/platform-setup/).
 
-Follow these steps to get started with Istio:
+Sigue estos pasos para empezar con Istio:
 
-1. [Download and install Istio](#download)
-1. [Deploy the sample application](#bookinfo)
-1. [Open the application to outside traffic](#ip)
-1. [View the dashboard](#dashboard)
+1. [Descargar e instalar Istio](#download)
+1. [Desplegar la aplicación de ejemplo](#bookinfo)
+1. [Abrir la aplicación al tráfico externo](#ip)
+1. [Ver el dashboard](#dashboard)
 
-## Download Istio {#download}
+## Descargar Istio {#download}
 
-1.  Go to the [Istio release]({{< istio_release_url >}}) page to
-    download the installation file for your OS, or download and
-    extract the latest release automatically (Linux or macOS):
+1.  Ve a la página de [versiones de Istio]({{< istio_release_url >}}) para
+    descargar el archivo de instalación para tu sistema operativo, o descarga y
+    extrae automáticamente la versión más reciente (Linux o macOS):
 
     {{< text bash >}}
     $ curl -L https://istio.io/downloadIstio | sh -
     {{< /text >}}
 
     {{< tip >}}
-    The command above downloads the latest release (numerically) of Istio.
-    You can pass variables on the command line to download a specific version
-    or to override the processor architecture.
-    For example, to download Istio {{< istio_full_version >}} for the x86_64 architecture,
-    run:
+    El comando anterior descarga la versión más reciente (en orden numérico) de Istio.
+    Puedes pasar variables en la línea de comandos para descargar una versión específica
+    o para sobrescribir la arquitectura del procesador.
+    Por ejemplo, para descargar Istio {{< istio_full_version >}} para la arquitectura x86_64,
+    ejecuta:
 
     {{< text bash >}}
     $ curl -L https://istio.io/downloadIstio | ISTIO_VERSION={{< istio_full_version >}} TARGET_ARCH=x86_64 sh -
@@ -50,36 +50,36 @@ Follow these steps to get started with Istio:
 
     {{< /tip >}}
 
-1.  Move to the Istio package directory. For example, if the package is
+1.  Muévete al directorio del paquete de Istio. Por ejemplo, si el paquete es
     `istio-{{< istio_full_version >}}`:
 
     {{< text syntax=bash snip_id=none >}}
     $ cd istio-{{< istio_full_version >}}
     {{< /text >}}
 
-    The installation directory contains:
+    El directorio de instalación contiene:
 
-    - Sample applications in `samples/`
-    - The [`istioctl`](/docs/reference/commands/istioctl) client binary in the
-      `bin/` directory.
+    - Aplicaciones de ejemplo en `samples/`
+    - El binario cliente [`istioctl`](/es/docs/reference/commands/istioctl) en el
+      directorio `bin/`.
 
-1.  Add the `istioctl` client to your path (Linux or macOS):
+1.  Agrega el cliente `istioctl` a tu path (Linux o macOS):
 
     {{< text bash >}}
     $ export PATH=$PWD/bin:$PATH
     {{< /text >}}
 
-## Install Istio {#install}
+## Instalar Istio {#install}
 
-1.  For this installation, we use the `demo`
-    [configuration profile](/docs/setup/additional-setup/config-profiles/). It's
-    selected to have a good set of defaults for testing, but there are other
-    profiles for production or performance testing.
+1.  Para esta instalación usamos el
+    [perfil de configuración](/es/docs/setup/additional-setup/config-profiles/) `demo`. Se
+    eligió porque tiene un buen conjunto de valores por defecto para pruebas, pero hay otros
+    perfiles para producción o para pruebas de rendimiento.
 
     {{< warning >}}
-    If your platform has a vendor-specific configuration profile, e.g., Openshift, use
-    it in the following command, instead of the `demo` profile. Refer to your
-    [platform instructions](/docs/setup/platform-setup/) for details.
+    Si tu plataforma tiene un perfil de configuración específico del proveedor, p. ej., Openshift, úsalo
+    en el siguiente comando en lugar del perfil `demo`. Consulta las
+    [instrucciones de tu plataforma](/es/docs/setup/platform-setup/) para más detalles.
     {{< /warning >}}
 
     {{< text bash >}}
@@ -91,17 +91,17 @@ Follow these steps to get started with Istio:
     ✔ Installation complete
     {{< /text >}}
 
-1.  Add a namespace label to instruct Istio to automatically inject Envoy
-    sidecar proxies when you deploy your application later:
+1.  Agrega una etiqueta al namespace para indicarle a Istio que inyecte automáticamente proxies
+    sidecar de Envoy cuando despliegues tu aplicación más adelante:
 
     {{< text bash >}}
     $ kubectl label namespace default istio-injection=enabled
     namespace/default labeled
     {{< /text >}}
 
-## Deploy the sample application {#bookinfo}
+## Desplegar la aplicación de ejemplo {#bookinfo}
 
-1.  Deploy the [`Bookinfo` sample application](/docs/examples/bookinfo/):
+1.  Despliega la [aplicación de ejemplo `Bookinfo`](/es/docs/examples/bookinfo/):
 
     {{< text bash >}}
     $ kubectl apply -f @samples/bookinfo/platform/kube/bookinfo.yaml@
@@ -121,8 +121,8 @@ Follow these steps to get started with Istio:
     deployment.apps/productpage-v1 created
     {{< /text >}}
 
-1.  The application will start. As each pod becomes ready, the Istio sidecar will be
-    deployed along with it.
+1.  La aplicación se iniciará. A medida que cada pod esté listo, el sidecar de Istio se
+    desplegará junto con él.
 
     {{< text bash >}}
     $ kubectl get services
@@ -134,7 +134,7 @@ Follow these steps to get started with Istio:
     reviews       ClusterIP   10.0.0.28       <none>        9080/TCP   29s
     {{< /text >}}
 
-    and
+    y
 
     {{< text bash >}}
     $ kubectl get pods
@@ -148,28 +148,28 @@ Follow these steps to get started with Istio:
     {{< /text >}}
 
     {{< tip >}}
-    Re-run the previous command and wait until all pods report READY `2/2` and
-    STATUS `Running` before you go to the next step. This might take a few minutes
-    depending on your platform.
+    Vuelve a ejecutar el comando anterior y espera hasta que todos los pods indiquen READY `2/2` y
+    STATUS `Running` antes de pasar al siguiente paso. Esto puede tardar unos minutos
+    según tu plataforma.
     {{< /tip >}}
 
-1.  Verify everything is working correctly up to this point. Run this command to
-    see if the app is running inside the cluster and serving HTML pages by
-    checking for the page title in the response:
+1.  Verifica que todo funcione correctamente hasta este punto. Ejecuta este comando para
+    ver si la aplicación se está ejecutando dentro del clúster y sirve páginas HTML,
+    comprobando el título de la página en la respuesta:
 
     {{< text bash >}}
     $ kubectl exec "$(kubectl get pod -l app=ratings -o jsonpath='{.items[0].metadata.name}')" -c ratings -- curl -sS productpage:9080/productpage | grep -o "<title>.*</title>"
     <title>Simple Bookstore App</title>
     {{< /text >}}
 
-## Open the application to outside traffic {#ip}
+## Abrir la aplicación al tráfico externo {#ip}
 
-The Bookinfo application is deployed but not accessible from the outside. To make it accessible,
-you need to create an
-[Istio Ingress Gateway](/docs/concepts/traffic-management/#gateways), which maps a path to a
-route at the edge of your mesh.
+La aplicación Bookinfo está desplegada, pero no es accesible desde el exterior. Para que lo sea,
+necesitas crear un
+[ingress gateway de Istio](/es/docs/concepts/traffic-management/#gateways), que asigna un path a una
+ruta en el borde de tu mesh.
 
-1.  Associate this application with the Istio gateway:
+1.  Asocia esta aplicación con el gateway de Istio:
 
     {{< text bash >}}
     $ kubectl apply -f @samples/bookinfo/networking/bookinfo-gateway.yaml@
@@ -177,32 +177,32 @@ route at the edge of your mesh.
     virtualservice.networking.istio.io/bookinfo created
     {{< /text >}}
 
-1.  Ensure that there are no issues with the configuration:
+1.  Asegúrate de que no haya problemas con la configuración:
 
     {{< text bash >}}
     $ istioctl analyze
     ✔ No validation issues found when analyzing namespace: default.
     {{< /text >}}
 
-### Determining the ingress IP and ports
+### Determinar la IP y los puertos de entrada {#determining-the-ingress-ip-and-ports}
 
-Follow these instructions to set the `INGRESS_HOST` and `INGRESS_PORT` variables
-for accessing the gateway. Use the tabs to choose the instructions for your
-chosen platform:
+Sigue estas instrucciones para establecer las variables `INGRESS_HOST` e `INGRESS_PORT`
+para acceder al gateway. Usa las pestañas para elegir las instrucciones de la
+plataforma que hayas elegido:
 
 {{< tabset category-name="gateway-ip" >}}
 
 {{< tab name="Minikube" category-value="external-lb" >}}
 
-Run this command in a new terminal window to start a Minikube tunnel that
-sends traffic to your Istio Ingress Gateway. This will provide an external
-load balancer, `EXTERNAL-IP`, for `service/istio-ingressgateway`.
+Ejecuta este comando en una nueva ventana de terminal para iniciar un túnel de Minikube que
+envíe tráfico a tu ingress gateway de Istio. Esto proporcionará un balanceador de carga
+externo, `EXTERNAL-IP`, para `service/istio-ingressgateway`.
 
 {{< text bash >}}
 $ minikube tunnel
 {{< /text >}}
 
-Set the ingress host and ports:
+Establece el host y los puertos de entrada:
 
 {{< text bash >}}
 $ export INGRESS_HOST=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
@@ -210,7 +210,7 @@ $ export INGRESS_PORT=$(kubectl -n istio-system get service istio-ingressgateway
 $ export SECURE_INGRESS_PORT=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.spec.ports[?(@.name=="https")].port}')
 {{< /text >}}
 
-Ensure an IP address and ports were successfully assigned to each environment variable:
+Asegúrate de que se hayan asignado correctamente una dirección IP y los puertos a cada variable de entorno:
 
 {{< text bash >}}
 $ echo "$INGRESS_HOST"
@@ -231,7 +231,7 @@ $ echo "$SECURE_INGRESS_PORT"
 
 {{< tab name="Other platforms" category-value="node-port" >}}
 
-Execute the following command to determine if your Kubernetes cluster is running in an environment that supports external load balancers:
+Ejecuta el siguiente comando para determinar si tu clúster de Kubernetes se ejecuta en un entorno que admite balanceadores de carga externos:
 
 {{< text bash >}}
 $ kubectl get svc istio-ingressgateway -n istio-system
@@ -239,15 +239,15 @@ NAME                   TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)  
 istio-ingressgateway   LoadBalancer   172.21.109.129   130.211.10.121  80:31380/TCP,443:31390/TCP,31400:31400/TCP   17h
 {{< /text >}}
 
-If the `EXTERNAL-IP` value is set, your environment has an external load balancer that you can use for the ingress gateway.
-If the `EXTERNAL-IP` value is `<none>` (or perpetually `<pending>`), your environment does not provide an external load balancer for the ingress gateway.
-In this case, you can access the gateway using the service's [node port](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport).
+Si el valor de `EXTERNAL-IP` está establecido, tu entorno tiene un balanceador de carga externo que puedes usar para el ingress gateway.
+Si el valor de `EXTERNAL-IP` es `<none>` (o permanece indefinidamente en `<pending>`), tu entorno no proporciona un balanceador de carga externo para el ingress gateway.
+En ese caso, puedes acceder al gateway mediante el [node port](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport) del servicio.
 
-Choose the instructions corresponding to your environment:
+Elige las instrucciones que correspondan a tu entorno:
 
-**Follow these instructions if you have determined that your environment has an external load balancer.**
+**Sigue estas instrucciones si determinaste que tu entorno tiene un balanceador de carga externo.**
 
-Set the ingress IP and ports:
+Establece la IP y los puertos de entrada:
 
 {{< text bash >}}
 $ export INGRESS_HOST=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
@@ -256,10 +256,10 @@ $ export SECURE_INGRESS_PORT=$(kubectl -n istio-system get service istio-ingress
 {{< /text >}}
 
 {{< warning >}}
-In certain environments, the load balancer may be exposed using a host name, instead of an IP address.
-In this case, the ingress gateway's `EXTERNAL-IP` value will not be an IP address,
-but rather a host name, and the above command will have failed to set the `INGRESS_HOST` environment variable.
-Use the following command to correct the `INGRESS_HOST` value:
+En ciertos entornos, el balanceador de carga puede exponerse mediante un nombre de host en lugar de una dirección IP.
+En ese caso, el valor de `EXTERNAL-IP` del ingress gateway no será una dirección IP,
+sino un nombre de host, y el comando anterior no habrá podido establecer la variable de entorno `INGRESS_HOST`.
+Usa el siguiente comando para corregir el valor de `INGRESS_HOST`:
 
 {{< text bash >}}
 $ export INGRESS_HOST=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
@@ -267,9 +267,9 @@ $ export INGRESS_HOST=$(kubectl -n istio-system get service istio-ingressgateway
 
 {{< /warning >}}
 
-**Follow these instructions if your environment does not have an external load balancer and choose a node port instead.**
+**Sigue estas instrucciones si tu entorno no tiene un balanceador de carga externo y usa un node port en su lugar.**
 
-Set the ingress ports:
+Establece los puertos de entrada:
 
 {{< text bash >}}
 $ export INGRESS_PORT=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.spec.ports[?(@.name=="http2")].nodePort}')
@@ -282,8 +282,8 @@ _GKE:_
 $ export INGRESS_HOST=worker-node-address
 {{< /text >}}
 
-You need to create firewall rules to allow the TCP traffic to the `ingressgateway` service's ports.
-Run the following commands to allow the traffic for the HTTP port, the secure port (HTTPS) or both:
+Necesitas crear reglas de firewall para permitir el tráfico TCP hacia los puertos del servicio `ingressgateway`.
+Ejecuta los siguientes comandos para permitir el tráfico en el puerto HTTP, en el puerto seguro (HTTPS) o en ambos:
 
 {{< text bash >}}
 $ gcloud compute firewall-rules create allow-gateway-http --allow "tcp:$INGRESS_PORT"
@@ -303,7 +303,7 @@ _Docker For Desktop:_
 $ export INGRESS_HOST=127.0.0.1
 {{< /text >}}
 
-_Other environments:_
+_Otros entornos:_
 
 {{< text bash >}}
 $ export INGRESS_HOST=$(kubectl get po -l istio=ingressgateway -n istio-system -o jsonpath='{.items[0].status.hostIP}')
@@ -313,40 +313,40 @@ $ export INGRESS_HOST=$(kubectl get po -l istio=ingressgateway -n istio-system -
 
 {{< /tabset >}}
 
-1.  Set `GATEWAY_URL`:
+1.  Establece `GATEWAY_URL`:
 
     {{< text bash >}}
     $ export GATEWAY_URL=$INGRESS_HOST:$INGRESS_PORT
     {{< /text >}}
 
-1.  Ensure an IP address and port were successfully assigned to the environment variable:
+1.  Asegúrate de que se hayan asignado correctamente una dirección IP y un puerto a la variable de entorno:
 
     {{< text bash >}}
     $ echo "$GATEWAY_URL"
     127.0.0.1:80
     {{< /text >}}
 
-### Verify external access {#confirm}
+### Verificar el acceso externo {#confirm}
 
-Confirm that the Bookinfo application is accessible from outside
-by viewing the Bookinfo product page using a browser.
+Confirma que la aplicación Bookinfo es accesible desde el exterior
+abriendo la página de producto de Bookinfo en un navegador.
 
-1.  Run the following command to retrieve the external address of the Bookinfo application.
+1.  Ejecuta el siguiente comando para obtener la dirección externa de la aplicación Bookinfo.
 
     {{< text bash >}}
     $ echo "http://$GATEWAY_URL/productpage"
     {{< /text >}}
 
-1.  Paste the output from the previous command into your web browser and confirm that the Bookinfo product page is displayed.
+1.  Pega la salida del comando anterior en tu navegador web y confirma que se muestra la página de producto de Bookinfo.
 
-## View the dashboard {#dashboard}
+## Ver el dashboard {#dashboard}
 
-Istio integrates with [several](/docs/ops/integrations) different telemetry applications. These can help you gain
-an understanding of the structure of your service mesh, display the topology of the mesh, and analyze the health of your mesh.
+Istio se integra con [varias](/es/docs/ops/integrations) aplicaciones de telemetría. Estas pueden ayudarte a
+entender la estructura de tu service mesh, mostrar la topología del mesh y analizar el estado de tu mesh.
 
-Use the following instructions to deploy the [Kiali](/docs/ops/integrations/kiali/) dashboard, along with [Prometheus](/docs/ops/integrations/prometheus/), [Grafana](/docs/ops/integrations/grafana), and [Jaeger](/docs/ops/integrations/jaeger/).
+Usa las siguientes instrucciones para desplegar el dashboard de [Kiali](/es/docs/ops/integrations/kiali/), junto con [Prometheus](/es/docs/ops/integrations/prometheus/), [Grafana](/es/docs/ops/integrations/grafana) y [Jaeger](/es/docs/ops/integrations/jaeger/).
 
-1.  Install [Kiali and the other addons]({{< github_tree >}}/samples/addons) and wait for them to be deployed.
+1.  Instala [Kiali y los demás addons]({{< github_tree >}}/samples/addons) y espera a que se desplieguen.
 
     {{< text bash >}}
     $ kubectl apply -f samples/addons
@@ -356,78 +356,78 @@ Use the following instructions to deploy the [Kiali](/docs/ops/integrations/kial
     {{< /text >}}
 
     {{< tip >}}
-    If there are errors trying to install the addons, try running the command again. There may
-    be some timing issues which will be resolved when the command is run again.
+    Si se producen errores al intentar instalar los addons, vuelve a ejecutar el comando. Puede
+    haber problemas de sincronización que se resolverán al ejecutar el comando de nuevo.
     {{< /tip >}}
 
-1.  Access the Kiali dashboard.
+1.  Accede al dashboard de Kiali.
 
     {{< text bash >}}
     $ istioctl dashboard kiali
     {{< /text >}}
 
-1.  In the left navigation menu, select _Graph_ and in the _Namespace_ drop down, select _default_.
+1.  En el menú de navegación de la izquierda, selecciona _Graph_ y, en el desplegable _Namespace_, selecciona _default_.
 
     {{< tip >}}
     {{< boilerplate trace-generation >}}
     {{< /tip >}}
 
-    The Kiali dashboard shows an overview of your mesh with the relationships
-    between the services in the `Bookinfo` sample application. It also provides
-    filters to visualize the traffic flow.
+    El dashboard de Kiali muestra una vista general de tu mesh con las relaciones
+    entre los servicios de la aplicación de ejemplo `Bookinfo`. También ofrece
+    filtros para visualizar el flujo de tráfico.
 
-    {{< image link="./kiali-example2.png" caption="Kiali Dashboard" >}}
+    {{< image link="./kiali-example2.png" caption="Dashboard de Kiali" >}}
 
-## Next steps
+## Próximos pasos {#next-steps}
 
-Congratulations on completing the evaluation installation!
+¡Felicitaciones por completar la instalación de evaluación!
 
-These tasks are a great place for beginners to further evaluate Istio's
-features using this `demo` installation:
+Estas tareas son un excelente punto de partida para que los principiantes sigan evaluando las funciones
+de Istio con esta instalación `demo`:
 
-- [Request routing](/docs/tasks/traffic-management/request-routing/)
-- [Fault injection](/docs/tasks/traffic-management/fault-injection/)
-- [Traffic shifting](/docs/tasks/traffic-management/traffic-shifting/)
-- [Querying metrics](/docs/tasks/observability/metrics/querying-metrics/)
-- [Visualizing metrics](/docs/tasks/observability/metrics/using-istio-dashboard/)
-- [Accessing external services](/docs/tasks/traffic-management/egress/egress-control/)
-- [Visualizing your mesh](/docs/tasks/observability/kiali/)
+- [Enrutamiento de solicitudes](/es/docs/tasks/traffic-management/request-routing/)
+- [Inyección de fallos](/es/docs/tasks/traffic-management/fault-injection/)
+- [Desplazamiento de tráfico](/es/docs/tasks/traffic-management/traffic-shifting/)
+- [Consultar métricas](/es/docs/tasks/observability/metrics/querying-metrics/)
+- [Visualizar métricas](/es/docs/tasks/observability/metrics/using-istio-dashboard/)
+- [Acceder a servicios externos](/es/docs/tasks/traffic-management/egress/egress-control/)
+- [Visualizar tu mesh](/es/docs/tasks/observability/kiali/)
 
-Before you customize Istio for production use, see these resources:
+Antes de personalizar Istio para usarlo en producción, consulta estos recursos:
 
-- [Deployment models](/docs/ops/deployment/deployment-models/)
-- [Deployment best practices](/docs/ops/best-practices/deployment/)
-- [Pod requirements](/docs/ops/deployment/application-requirements/)
-- [General installation instructions](/docs/setup/)
+- [Modelos de despliegue](/es/docs/ops/deployment/deployment-models/)
+- [Mejores prácticas de despliegue](/es/docs/ops/best-practices/deployment/)
+- [Requisitos de los pods](/es/docs/ops/deployment/application-requirements/)
+- [Instrucciones generales de instalación](/es/docs/setup/)
 
-## Join the Istio community
+## Únete a la comunidad de Istio {#join-the-istio-community}
 
-We welcome you to ask questions and give us feedback by joining the
-[Istio community](/get-involved/).
+Te invitamos a hacer preguntas y a darnos tu opinión uniéndote a la
+[comunidad de Istio](/get-involved/).
 
-## Uninstall
+## Desinstalar {#uninstall}
 
-To delete the `Bookinfo` sample application and its configuration, see
-[`Bookinfo` cleanup](/docs/examples/bookinfo/#cleanup).
+Para eliminar la aplicación de ejemplo `Bookinfo` y su configuración, consulta
+[Limpieza de `Bookinfo`](/es/docs/examples/bookinfo/#cleanup).
 
-The Istio uninstall deletes the RBAC permissions and all resources hierarchically
-under the `istio-system` namespace. It is safe to ignore errors for non-existent
-resources because they may have been deleted hierarchically.
+La desinstalación de Istio elimina los permisos de RBAC y todos los recursos que dependen jerárquicamente
+del namespace `istio-system`. Puedes ignorar sin problema los errores sobre recursos
+inexistentes, ya que pueden haberse eliminado de forma jerárquica.
 
 {{< text bash >}}
 $ kubectl delete -f @samples/addons@
 $ istioctl uninstall -y --purge
 {{< /text >}}
 
-The `istio-system` namespace is not removed by default.
-If no longer needed, use the following command to remove it:
+El namespace `istio-system` no se elimina por defecto.
+Si ya no lo necesitas, usa el siguiente comando para eliminarlo:
 
 {{< text bash >}}
 $ kubectl delete namespace istio-system
 {{< /text >}}
 
-The label to instruct Istio to automatically inject Envoy sidecar proxies is not removed by default.
-If no longer needed, use the following command to remove it:
+La etiqueta que indica a Istio que inyecte automáticamente proxies sidecar de Envoy no se elimina por defecto.
+Si ya no la necesitas, usa el siguiente comando para eliminarla:
 
 {{< text bash >}}
 $ kubectl label namespace default istio-injection-
