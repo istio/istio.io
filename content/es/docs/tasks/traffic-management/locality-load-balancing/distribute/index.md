@@ -9,7 +9,7 @@ owner: istio/wg-networking-maintainers
 Follow this guide to configure the distribution of traffic across localities.
 
 Before proceeding, be sure to complete the steps under
-[before you begin](/es/docs/tasks/traffic-management/locality-load-balancing/before-you-begin).
+[before you begin](/docs/tasks/traffic-management/locality-load-balancing/before-you-begin).
 
 In this task, you will use the `curl` pod in `region1` `zone1` as the source of
 requests to the `HelloWorld` service. You will configure Istio with the following
@@ -22,11 +22,15 @@ Region | Zone | % of traffic
 `region2` | `zone3` | 0
 `region3` | `zone4` | 10
 
+{{< tip >}}
+Istio reads locality from the node where the pod is running. Use the [topology locality](/docs/reference/config/labels/#TopologyLocality) label to override it.
+{{< /tip >}}
+
 ## Configure Weighted Distribution
 
 Apply a `DestinationRule` that configures the following:
 
-- [Outlier detection](/es/docs/reference/config/networking/destination-rule/#OutlierDetection)
+- [Outlier detection](/docs/reference/config/networking/destination-rule/#OutlierDetection)
   for the `HelloWorld` service. This is required in order for distribution to
   function properly. In particular, it configures the sidecar proxies to know
   when endpoints for a service are unhealthy.
@@ -78,5 +82,5 @@ this guide.
 
 ## Next steps
 
-[Cleanup](/es/docs/tasks/traffic-management/locality-load-balancing/cleanup)
+[Cleanup](/docs/tasks/traffic-management/locality-load-balancing/cleanup)
 resources and files from this task.
