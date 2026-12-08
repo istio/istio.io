@@ -20,49 +20,49 @@ aliases:
 
 ### Istio CVE {#istio-cves}
 
-- __[GHSA-rr2c-p22p-6r9r](https://github.com/istio/istio/security/advisories/GHSA-rr2c-p22p-6r9r)__ (CVSS score 8.2, High)：
+- __[CVE-2026-145364](https://nvd.nist.gov/vuln/detail/CVE-2026-145364) / [GHSA-rr2c-p22p-6r9r](https://github.com/istio/istio/security/advisories/GHSA-rr2c-p22p-6r9r)__ (CVSS score 8.2, High)：
   在 Ambient 模式下，由于一个运算符优先级错误，当在网格范围的 `STRICT` 策略下工作负载模式为
   `PERMISSIVE` 或 `DISABLE` 时，端口级别的 `STRICT` `PeerAuthentication` 会被跳过，
   从而允许明文流量到达要求 mTLS 的端口。
   **致谢**：此漏洞由 Ravikanth Reddy 发现并报告。
 
-- __[GHSA-7m6f-j3gp-2r53](https://github.com/istio/istio/security/advisories/GHSA-7m6f-j3gp-2r53)__ (CVSS score 6.5, Moderate)：
+- __[CVE-2026-145236](https://nvd.nist.gov/vuln/detail/CVE-2026-145236) / [GHSA-7m6f-j3gp-2r53](https://github.com/istio/istio/security/advisories/GHSA-7m6f-j3gp-2r53)__ (CVSS score 6.5, Moderate)：
   针对 `request.headers[:authority]` 或 `request.headers[host]` 的 `AuthorizationPolicy` `when` 条件
   以区分大小写的方式进行匹配，因此主机名大小写不同的请求可以绕过该条件。
   现在，这些条件与 `hosts` 一样以不区分大小写的方式进行匹配。
   **致谢**：此漏洞由 [@akoul](https://github.com/akoul) 发现并报告。
 
-- __[GHSA-cxwg-46mx-q8hf](https://github.com/istio/istio/security/advisories/GHSA-cxwg-46mx-q8hf)__ (CVSS score 7.4, High)：
+- __[CVE-2026-145240](https://nvd.nist.gov/vuln/detail/CVE-2026-145240) / [GHSA-cxwg-46mx-q8hf](https://github.com/istio/istio/security/advisories/GHSA-cxwg-46mx-q8hf)__ (CVSS score 7.4, High)：
   复用已拆除连接四元组的新入站连接可能会匹配到过时的 conntrack `ESTABLISHED` 条目，从而绕过 Sidecar 代理。
   现在，在 iptables 和 nftables 模式下，仅匹配 SYN 的规则都会在 `ESTABLISHED` 转向规则之前进行评估。
   **致谢**：此漏洞由 [@ramaraochavali](https://github.com/ramaraochavali)、[@akshayreddyb](https://github.com/akshayreddyb)、
   [@Pawan-Bishnoi](https://github.com/Pawan-Bishnoi) 和 [@deveshkandpal1224](https://github.com/deveshkandpal1224) 发现并报告。
 
-- __[GHSA-635j-qv98-9275](https://github.com/istio/istio/security/advisories/GHSA-635j-qv98-9275)__ (CVSS score 7.7, High)：
+- __[CVE-2026-145238](https://nvd.nist.gov/vuln/detail/CVE-2026-145238) / [GHSA-635j-qv98-9275](https://github.com/istio/istio/security/advisories/GHSA-635j-qv98-9275)__ (CVSS score 7.7, High)：
   任何具有网格身份的工作负载都可以发送资源名称无法通过 URL 解析的 `istio.io/debug` xDS 请求，
   使 istiod 崩溃，从而导致整个网格的控制平面陷入崩溃循环。
   现在，此类请求会以 `InvalidArgument` 被拒绝。
   **致谢**：此漏洞由 Checkmarx Research 的 Alon Lerner 发现并报告。
 
-- __[GHSA-8jw7-82jp-wr2c](https://github.com/istio/istio/security/advisories/GHSA-8jw7-82jp-wr2c)__ (CVSS score 6.3, Moderate)：
+- __[CVE-2026-144421](https://nvd.nist.gov/vuln/detail/CVE-2026-144421) / [GHSA-8jw7-82jp-wr2c](https://github.com/istio/istio/security/advisories/GHSA-8jw7-82jp-wr2c)__ (CVSS score 6.3, Moderate)：
   在 Ambient 模式下，如果 `AuthorizationPolicy` 包含未被验证 Webhook 拒绝的空 `to` 或 `from` 条目，
   则会导致 istiod 崩溃并陷入崩溃循环，直到该策略被删除为止，从而使整个网格的配置分发停止。
   现在，此类条目会被视为空的 `operation` 或 `source`，与 Sidecar 的行为一致。
   **致谢**：此漏洞由 [@r0binak](https://github.com/r0binak) 发现并报告。
 
-- __[GHSA-gf6w-6mxv-5fj4](https://github.com/istio/istio/security/advisories/GHSA-gf6w-6mxv-5fj4)__ (CVSS score 6.3, Moderate)：
+- __[CVE-2026-145237](https://nvd.nist.gov/vuln/detail/CVE-2026-145237) / [GHSA-gf6w-6mxv-5fj4](https://github.com/istio/istio/security/advisories/GHSA-gf6w-6mxv-5fj4)__ (CVSS score 6.3, Moderate)：
   在多集群安装中，代理可以冒充另一个集群的 `CLUSTER_ID`，并通过 SDS 获取该集群的 `kubernetes://` Secret。
   istiod 不再接受与验证代理令牌所用集群不同的节点元数据 `CLUSTER_ID`。
   **致谢**：此漏洞由 Yonghwa Lee（Xint by Theori）发现并报告。
 
-- __[GHSA-77vw-rg85-wx5x](https://github.com/istio/istio/security/advisories/GHSA-77vw-rg85-wx5x)__ (CVSS score 6.5, Moderate)：
+- __[CVE-2026-145365](https://nvd.nist.gov/vuln/detail/CVE-2026-145365) / [GHSA-77vw-rg85-wx5x](https://github.com/istio/istio/security/advisories/GHSA-77vw-rg85-wx5x)__ (CVSS score 6.5, Moderate)：
   ztunnel 在解析不包含四个以短横线分隔字段的 55 字节 `traceparent` 标头时会发生 Panic，
   从而终止入站 HBONE 连接任务，并丢弃在该连接上多路复用的所有流。
   长度正确但字段布局无效的标头也会被接受，而不是被拒绝。
   现在，无效的 `traceparent` 标头会被忽略，并生成新的追踪 ID。
   **致谢**：此漏洞由 [@RaphaelFakhri](https://github.com/RaphaelFakhri) 发现并报告。
 
-- __[GHSA-9gqj-583v-mpqp](https://github.com/istio/istio/security/advisories/GHSA-9gqj-583v-mpqp)__ (CVSS score 5.6, Moderate)：
+- __[CVE-2026-145239](https://nvd.nist.gov/vuln/detail/CVE-2026-145239) / [GHSA-9gqj-583v-mpqp](https://github.com/istio/istio/security/advisories/GHSA-9gqj-583v-mpqp)__ (CVSS score 5.6, Moderate)：
   在 Ambient waypoint 以及接收 HBONE 流量的 Sidecar 上，`AuthorizationPolicy` 的 `ipBlocks`、`notIpBlocks`
   和 `source.ip` 条件匹配的是 Envoy 内部监听器地址而不是客户端 IP，
   因此基于这些字段的 `DENY` 规则可能会失效放行（fail open）。
