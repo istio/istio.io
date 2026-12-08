@@ -31,7 +31,7 @@ We recommend a three step process for securing your mesh, starting with adding P
 
 ### 1. Add support for approved TLS Key Exchange (immediate)
 
-Adding support for the approved X25519MLKEM768 hybrid TLS key exchange across all Istio components can be accomplished by upgrading to Istio 1.32+. Earlier versions can add support for X25519MLKEM768 to their egress and ingress gateways by adding it to the `tlsDefaults.ecdhCurves` [(documentation here)](https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves) list.
+Adding support for the approved X25519MLKEM768 hybrid TLS key exchange across all Istio components can be accomplished by upgrading to Istio 1.32+. Earlier versions can add support for X25519MLKEM768 to their egress and ingress gateways by adding it to the `tlsDefaults.ecdhCurves` [(documentation here)](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves) list.
 
 ### 2. Remove support for weakened TLS key exchange (by Jan 2027)
 
