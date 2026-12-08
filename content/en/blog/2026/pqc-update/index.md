@@ -2,7 +2,7 @@
 title: "Istio PQC Update"
 description: Discussion regarding the recent NSA advisory on post-quantum cryptography and its implications for Istio.
 publishdate: 2026-12-07
-attribution: "Jackie Maertens and Francisco Herrera on behalf of the Istio PSWG, Steering Committee, and Technical Oversight Committee"
+attribution: "Jackie Maertens, Mitch Connors, and Francisco Herrera on behalf of the Istio PSWG, Steering Committee, and Technical Oversight Committee"
 keywords: [istio, post-quantum cryptography]
 ---
 
