@@ -36,7 +36,7 @@ Adding support for the approved X25519MLKEM768 hybrid TLS key exchange across al
 ### 2. Remove support for weakened TLS key exchange (by Jan 2027)
 
 In order to remove support for P-256 and X25519 TLS key exchange, we recommend setting `tlsDefaults.ecdhCurves` [(documentation here)](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves) to `[X25519MLKEM768, P-384]`.
-Note that removing support for P-256 and X25519 may break older systems’ connections to Istio ingress and egress gateways. While the Istio control plane will still allow weakened key exchanges, no istio component will use them, as
+Note that removing support for P-256 and X25519 may break older systems’ connections to Istio ingress and egress gateways. While the Istio control plane will still allow weakened key exchanges, no Istio component will use them, as
 they are not preferred. Expect the ability to remove classical key exchanges from the Istio control plane and mesh mTLS in an upcoming release.
 
 ### 3. Migrate Signatures and Certificates to Approved Curves (by March 2027)
