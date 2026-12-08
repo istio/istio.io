@@ -1,6 +1,6 @@
 ---
-title: Install the Istio CNI node agent
-description: Install and use the Istio CNI node agent, allowing operators to deploy workloads with lower privilege.
+title: Instalar el agente de nodo CNI de Istio
+description: Instala y usa el agente de nodo CNI de Istio, que permite a los operadores desplegar workloads con menos privilegios.
 weight: 70
 aliases:
     - /docs/setup/kubernetes/additional-setup/cni
@@ -10,66 +10,66 @@ owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-The Istio {{< gloss="cni" >}}CNI{{< /gloss >}} node agent is used to configure traffic redirection for pods in the mesh. It runs as a DaemonSet, on every node, with elevated privileges. The CNI node agent is used by both Istio {{< gloss >}}data plane{{< /gloss >}} modes.
+El agente de nodo {{< gloss="cni" >}}CNI{{< /gloss >}} de Istio se usa para configurar la redirección del tráfico de los pods del mesh. Se ejecuta como un DaemonSet, en cada nodo, con privilegios elevados. Los dos modos de {{< gloss >}}data plane{{< /gloss >}} de Istio usan el agente de nodo CNI.
 
-For the {{< gloss >}}sidecar{{< /gloss >}} data plane mode, the Istio CNI node agent is optional. It removes the requirement of running privileged init containers in every pod in the mesh, replacing that model with a single privileged node agent pod on each Kubernetes node.
+En el modo de data plane {{< gloss >}}sidecar{{< /gloss >}}, el agente de nodo CNI de Istio es opcional. Elimina la necesidad de ejecutar init containers privilegiados en cada pod del mesh y reemplaza ese modelo por un único pod privilegiado del agente de nodo en cada nodo de Kubernetes.
 
-The Istio CNI node agent is **required** in the {{< gloss >}}ambient{{< /gloss >}} data plane mode.
+El agente de nodo CNI de Istio es **obligatorio** en el modo de data plane {{< gloss >}}ambient{{< /gloss >}}.
 
-This guide is focused on using the Istio CNI node agent as an optional part of the sidecar data plane mode. Consult [the ambient mode documentation](/docs/ambient/) for information on using the ambient data plane mode.
+Esta guía se centra en el uso del agente de nodo CNI de Istio como parte opcional del modo de data plane sidecar. Consulta [la documentación del modo ambient](/es/docs/ambient/) para obtener información sobre el uso del modo de data plane ambient.
 
 {{< tip >}}
-Note: The Istio CNI node agent _does not_ replace your cluster's existing {{< gloss="cni" >}}CNI{{< /gloss >}}. Among other things, it installs a _chained_ CNI plugin, which is designed to be layered on top of another, previously-installed primary interface CNI, such as [Calico](https://docs.projectcalico.org), or the cluster CNI used by your cloud provider.
-See [compatibility with CNIs](/docs/setup/additional-setup/cni/#compatibility-with-other-cnis) for details.
+Nota: el agente de nodo CNI de Istio _no_ reemplaza el {{< gloss="cni" >}}CNI{{< /gloss >}} existente de tu clúster. Entre otras cosas, instala un plugin CNI _encadenado_, diseñado para funcionar sobre otro CNI de interfaz primaria instalado previamente, como [Calico](https://docs.projectcalico.org), o el CNI del clúster que usa tu proveedor de nube.
+Consulta [compatibilidad con otros CNI](/es/docs/setup/additional-setup/cni/#compatibility-with-other-cnis) para más detalles.
 {{< /tip >}}
 
-Follow this guide to install, configure, and use the Istio CNI node agent with the sidecar data plane mode.
+Sigue esta guía para instalar, configurar y usar el agente de nodo CNI de Istio con el modo de data plane sidecar.
 
-## How sidecar traffic redirection works
+## Cómo funciona la redirección del tráfico con sidecars {#how-sidecar-traffic-redirection-works}
 
-### Using the init container (without the Istio CNI node agent)
+### Usar el init container (sin el agente de nodo CNI de Istio) {#using-the-init-container-without-the-istio-cni-node-agent}
 
-By default Istio injects an init container, `istio-init`, in pods deployed in
-the mesh. The `istio-init` container sets up the pod network traffic
-redirection to/from the Istio sidecar proxy. This requires the user or
-service-account deploying pods to the mesh to have sufficient Kubernetes RBAC
-permissions to deploy [containers with the `NET_ADMIN` and `NET_RAW` capabilities](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-capabilities-for-a-container).
+Por defecto, Istio inyecta un init container, `istio-init`, en los pods desplegados en
+el mesh. El contenedor `istio-init` configura la redirección del tráfico de red del pod
+hacia y desde el proxy sidecar de Istio. Esto requiere que el usuario o la
+service account que despliega pods en el mesh tenga suficientes permisos de RBAC de Kubernetes
+para desplegar [contenedores con las capacidades `NET_ADMIN` y `NET_RAW`](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-capabilities-for-a-container).
 
-### Using the Istio CNI node agent
+### Usar el agente de nodo CNI de Istio {#using-the-istio-cni-node-agent}
 
-Requiring Istio users to have elevated Kubernetes RBAC permissions is
-problematic for some organizations' security compliance, as is the requirement to deploy privileged init containers with every workload.
+Requerir que los usuarios de Istio tengan permisos elevados de RBAC de Kubernetes es
+problemático para el cumplimiento de seguridad de algunas organizaciones, igual que la necesidad de desplegar init containers privilegiados con cada workload.
 
-The `istio-cni` node agent is effectively a replacement for the `istio-init` container that enables the same
-networking functionality, but without requiring the use or deployment of privileged init containers in every workload. Instead, `istio-cni` itself runs as a single privileged pod on the node. It uses this privilege to install a [chained CNI plugin](https://www.cni.dev/docs/spec/#section-2-execution-protocol) on the node, which is invoked after your "primary" interface CNI plugin. CNI plugins are invoked dynamically by Kubernetes as a privileged process on the host node whenever a new pod is created, and are able to configure pod networking.
+El agente de nodo `istio-cni` reemplaza en la práctica al contenedor `istio-init` y ofrece la misma
+funcionalidad de red, pero sin requerir el uso ni el despliegue de init containers privilegiados en cada workload. En su lugar, el propio `istio-cni` se ejecuta como un único pod privilegiado en el nodo. Usa ese privilegio para instalar un [plugin CNI encadenado](https://www.cni.dev/docs/spec/#section-2-execution-protocol) en el nodo, que se invoca después de tu plugin CNI de interfaz "primaria". Kubernetes invoca los plugins CNI de forma dinámica como un proceso privilegiado en el nodo host cada vez que se crea un pod nuevo, y estos pueden configurar la red del pod.
 
-The Istio chained CNI plugin always runs after the primary interface plugins, identifies user application pods with sidecars requiring traffic redirection, and sets up redirection in the Kubernetes pod lifecycle's network setup phase, thereby removing the need for privileged init containers, as well as the [requirement for `NET_ADMIN` and `NET_RAW` capabilities](/docs/ops/deployment/application-requirements/)
-for users and pod deployments.
+El plugin CNI encadenado de Istio siempre se ejecuta después de los plugins de interfaz primaria, identifica los pods de aplicaciones de usuario con sidecars que necesitan redirección de tráfico y configura esa redirección en la fase de configuración de red del ciclo de vida del pod de Kubernetes. De este modo elimina la necesidad de init containers privilegiados y el [requisito de las capacidades `NET_ADMIN` y `NET_RAW`](/es/docs/ops/deployment/application-requirements/)
+para los usuarios y los despliegues de pods.
 
-{{< image width="60%" link="./cni.svg" caption="Istio CNI" >}}
+{{< image width="60%" link="./cni.svg" caption="CNI de Istio" >}}
 
-## Prerequisites for use
+## Prerrequisitos de uso {#prerequisites-for-use}
 
-1. Install Kubernetes with a correctly-configured primary interface CNI plugin. As [supporting CNI plugins is required to implement the Kubernetes network model](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/), you probably already have this if you have a reasonably recent Kubernetes cluster with functional pod networking.
-    * AWS EKS, Azure AKS, and IBM Cloud IKS clusters have this capability.
-    * Google Cloud GKE clusters have CNI enabled when any of the following features are enabled:
-       [network policy](https://cloud.google.com/kubernetes-engine/docs/how-to/network-policy),
-       [intranode visibility](https://cloud.google.com/kubernetes-engine/docs/how-to/intranode-visibility),
-       [workload identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity),
-       [pod security policy](https://cloud.google.com/kubernetes-engine/docs/how-to/pod-security-policies#overview),
-       or [dataplane v2](https://cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2).
-    * Kind has CNI enabled by default.
-    * OpenShift has CNI enabled by default.
+1. Instala Kubernetes con un plugin CNI de interfaz primaria configurado correctamente. Como [el soporte de plugins CNI es necesario para implementar el modelo de red de Kubernetes](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/), probablemente ya lo tengas si cuentas con un clúster de Kubernetes razonablemente reciente con red de pods funcional.
+    * Los clústeres de AWS EKS, Azure AKS e IBM Cloud IKS tienen esta capacidad.
+    * Los clústeres de Google Cloud GKE tienen CNI habilitado cuando está habilitada alguna de las siguientes funciones:
+       [política de red](https://cloud.google.com/kubernetes-engine/docs/how-to/network-policy),
+       [visibilidad intranodo](https://cloud.google.com/kubernetes-engine/docs/how-to/intranode-visibility),
+       [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity),
+       [política de seguridad de pods](https://cloud.google.com/kubernetes-engine/docs/how-to/pod-security-policies#overview),
+       o [Dataplane V2](https://cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2).
+    * Kind tiene CNI habilitado por defecto.
+    * OpenShift tiene CNI habilitado por defecto.
 
-1. Install Kubernetes with the [ServiceAccount admission controller](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#serviceaccount) enabled.
-    * The Kubernetes documentation highly recommends this for all Kubernetes installations
-      where `ServiceAccounts` are utilized.
+1. Instala Kubernetes con el [controlador de admisión ServiceAccount](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#serviceaccount) habilitado.
+    * La documentación de Kubernetes lo recomienda encarecidamente para todas las instalaciones de Kubernetes
+      en las que se usan `ServiceAccounts`.
 
-## Installing the CNI node agent
+## Instalar el agente de nodo CNI {#installing-the-cni-node-agent}
 
-### Install Istio with the `istio-cni` component
+### Instalar Istio con el componente `istio-cni` {#install-istio-with-the-istio-cni-component}
 
-In most environments, a basic Istio cluster with the `istio-cni` component enabled can be installed using the following commands:
+En la mayoría de los entornos, puedes instalar un clúster básico de Istio con el componente `istio-cni` habilitado usando los siguientes comandos:
 
 {{< tabset category-name="gateway-install-type" >}}
 
@@ -100,43 +100,43 @@ $ helm install istio-cni istio/cni -n istio-system --wait
 
 {{< /tabset >}}
 
-This will deploy an `istio-cni` DaemonSet into the cluster, which will create one Pod on every active node, deploy the Istio CNI plugin binary on each, and set up the necessary node-level configuration for the plugin.
-The CNI DaemonSet runs with [`system-node-critical`](https://kubernetes.io/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/) `PriorityClass`. This is because it is the only means of actually reconfiguring pod networking to add them to the Istio mesh.
+Esto despliega un DaemonSet `istio-cni` en el clúster, que crea un pod en cada nodo activo, despliega el binario del plugin CNI de Istio en cada uno y aplica la configuración a nivel de nodo que necesita el plugin.
+El DaemonSet de CNI se ejecuta con la `PriorityClass` [`system-node-critical`](https://kubernetes.io/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/). Esto se debe a que es el único medio para reconfigurar realmente la red de los pods y agregarlos al mesh de Istio.
 
 {{< tip >}}
-You can install `istio-cni` into any Kubernetes namespace, but the namespace must allow pods with the `system-node-critical` PriorityClass to be scheduled in it. Some cloud providers (notably GKE) by default disallow the scheduling of `system-node-critical` pods in any namespace but specific ones, such as `kube-system`.
+Puedes instalar `istio-cni` en cualquier namespace de Kubernetes, pero el namespace debe permitir que se programen en él pods con la PriorityClass `system-node-critical`. Algunos proveedores de nube (en particular GKE) no permiten por defecto programar pods `system-node-critical` en ningún namespace salvo en algunos específicos, como `kube-system`.
 
-You may either install `istio-cni` into `kube-system`, or (recommended) define a ResourceQuota for your GKE cluster that allows the use of `system-node-critical` pods inside `istio-system`. See [here](/docs/ambient/install/platform-prerequisites#google-kubernetes-engine-gke) for more details.
+Puedes instalar `istio-cni` en `kube-system` o bien (recomendado) definir una ResourceQuota para tu clúster de GKE que permita usar pods `system-node-critical` dentro de `istio-system`. Consulta [aquí](/es/docs/ambient/install/platform-prerequisites#google-kubernetes-engine-gke) para más detalles.
 {{< /tip >}}
 
-Note that if installing `istiod` with the Helm chart according to the [Install with Helm](/docs/setup/install/helm/#installation-steps) guide, you must install `istiod` with the following extra override value, in order to disable the privileged init container injection:
+Ten en cuenta que, si instalas `istiod` con el chart de Helm según la guía [Instalar con Helm](/es/docs/setup/install/helm/#installation-steps), debes instalar `istiod` con el siguiente valor de sobrescritura adicional para deshabilitar la inyección del init container privilegiado:
 
 {{< text syntax=bash snip_id=cni_agent_helm_istiod_install >}}
 $ helm install istiod istio/istiod -n istio-system --set pilot.cni.enabled=true --wait
 {{< /text >}}
 
-### Additional configuration
+### Configuración adicional {#additional-configuration}
 
-In addition to the above basic configuration there are additional configuration flags that can be set:
+Además de la configuración básica anterior, hay flags de configuración adicionales que puedes establecer:
 
-* `values.cni.cniBinDir` and `values.cni.cniConfDir` configure the directory paths to install the plugin binary and create plugin configuration.
-* `values.cni.cniConfFileName` configures the name of the plugin configuration file.
-* `values.cni.chained` controls whether to configure the plugin as a chained CNI plugin.
+* `values.cni.cniBinDir` y `values.cni.cniConfDir` configuran las rutas de los directorios donde se instala el binario del plugin y se crea su configuración.
+* `values.cni.cniConfFileName` configura el nombre del archivo de configuración del plugin.
+* `values.cni.chained` controla si el plugin se configura como un plugin CNI encadenado.
 
-Normally, these do not need to be changed, but some platforms may use nonstandard paths. Please check the guidelines for your specific platform, if any, [here](/docs/ambient/install/platform-prerequisites).
+Normalmente no es necesario cambiarlos, pero algunas plataformas pueden usar rutas no estándar. Consulta las indicaciones para tu plataforma específica, si las hay, [aquí](/es/docs/ambient/install/platform-prerequisites).
 
 {{< tip >}}
-There is a time gap between a node becomes schedulable and the Istio CNI plugin becomes ready on that node.
-If an application pod starts up during this time, it is possible that traffic redirection is not properly set up and traffic would be able to bypass the Istio sidecar.
+Hay un intervalo de tiempo entre el momento en que un nodo pasa a estar disponible para programar pods y el momento en que el plugin CNI de Istio está listo en ese nodo.
+Si un pod de aplicación se inicia durante ese intervalo, es posible que la redirección del tráfico no quede bien configurada y que el tráfico pueda eludir el sidecar de Istio.
 
-This race condition is mitigated for the sidecar data plane mode by a "detect and repair" method.
-Please take a look at [race condition & mitigation](/docs/setup/additional-setup/cni/#race-condition--mitigation) section to understand the implication of this mitigation, and for configuration instructions.
+En el modo de data plane sidecar, esta condición de carrera se mitiga con un método de "detección y reparación".
+Consulta la sección [condición de carrera y mitigación](/es/docs/setup/additional-setup/cni/#race-condition--mitigation) para entender las implicaciones de esta mitigación y ver las instrucciones de configuración.
 {{< /tip >}}
 
-### Handling init container injection for revisions
+### Gestionar la inyección del init container para revisiones {#handling-init-container-injection-for-revisions}
 
-When installing revisioned control planes with the CNI component enabled,
-`values.pilot.cni.enabled=true` needs to be set for each installed revision, so that the sidecar injector does not attempt inject the `istio-init` init container for that revision.
+Al instalar control planes con revisión y el componente CNI habilitado,
+debes establecer `values.pilot.cni.enabled=true` en cada revisión instalada, para que el inyector de sidecars no intente inyectar el init container `istio-init` en esa revisión.
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -151,20 +151,20 @@ spec:
   ...
 {{< /text >}}
 
-The CNI plugin at version `1.x` is compatible with control plane at version `1.x-1`, `1.x`, and `1.x+1`,
-which means CNI and control plane can be upgraded in any order, as long as their version difference is within one minor version.
+El plugin CNI en la versión `1.x` es compatible con el control plane en las versiones `1.x-1`, `1.x` y `1.x+1`,
+lo que significa que el CNI y el control plane pueden actualizarse en cualquier orden, siempre que la diferencia entre sus versiones no supere una versión menor.
 
-## Operating clusters with the CNI node agent installed
+## Operar clústeres con el agente de nodo CNI instalado {#operating-clusters-with-the-cni-node-agent-installed}
 
-### Upgrading
+### Actualización {#upgrading}
 
-When upgrading Istio with [in-place upgrade](/docs/setup/upgrade/in-place/), the
-CNI component can be upgraded together with the control plane using one `IstioOperator` resource.
+Al actualizar Istio con una [actualización in-place](/es/docs/setup/upgrade/in-place/), el
+componente CNI puede actualizarse junto con el control plane usando un único recurso `IstioOperator`.
 
-When upgrading Istio with [canary upgrade](/docs/setup/upgrade/canary/), because the CNI component runs as a cluster singleton,
-it is recommended to operate and upgrade the CNI component separately from the revisioned control plane.
+Al actualizar Istio con una [actualización canary](/es/docs/setup/upgrade/canary/), como el componente CNI se ejecuta como un singleton del clúster,
+se recomienda operar y actualizar el componente CNI por separado del control plane con revisión.
 
-The following `IstioOperator` can be used to upgrade the CNI component independently.
+Puedes usar el siguiente `IstioOperator` para actualizar el componente CNI de forma independiente.
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -180,64 +180,64 @@ spec:
         - istio-system
 {{< /text >}}
 
-This is not a problem for Helm as the istio-cni is installed separately, and can be upgraded via Helm:
+Esto no es un problema con Helm, ya que istio-cni se instala por separado y puede actualizarse mediante Helm:
 
 {{< text syntax=bash snip_id=cni_agent_helm_upgrade >}}
 $ helm upgrade istio-cni istio/cni -n istio-system --wait
 {{< /text >}}
 
-### Race condition & mitigation
+### Condición de carrera y mitigación {#race-condition--mitigation}
 
-The Istio CNI DaemonSet installs the CNI network plugin on every node.
-However, a time gap exists between when the DaemonSet pod gets scheduled onto a node, and the CNI plugin is installed and ready to be used.
-There is a chance that an application pod starts up during that time gap, and the `kubelet` has no knowledge of the Istio CNI plugin.
-The result is that the application pod comes up without Istio traffic redirection and bypasses Istio sidecar.
+El DaemonSet de CNI de Istio instala el plugin de red CNI en cada nodo.
+Sin embargo, existe un intervalo de tiempo entre el momento en que el pod del DaemonSet se programa en un nodo y el momento en que el plugin CNI está instalado y listo para usarse.
+Es posible que un pod de aplicación se inicie durante ese intervalo y que el `kubelet` no tenga conocimiento del plugin CNI de Istio.
+Como resultado, el pod de aplicación arranca sin la redirección de tráfico de Istio y elude el sidecar de Istio.
 
-To mitigate the race between an application pod and the Istio CNI DaemonSet,
-an `istio-validation` init container is added as part of the sidecar injection,
-which detects if traffic redirection is set up correctly, and blocks the pod starting up if not.
-The CNI DaemonSet will detect and handle any pod stuck in such state; how the pod is handled is dependent on configuration described below.
-This mitigation is enabled by default and can be turned off by setting `values.cni.repair.enabled` to false.
+Para mitigar la carrera entre un pod de aplicación y el DaemonSet de CNI de Istio,
+se agrega un init container `istio-validation` como parte de la inyección del sidecar,
+que detecta si la redirección del tráfico está configurada correctamente y, si no lo está, impide que el pod arranque.
+El DaemonSet de CNI detecta y gestiona cualquier pod que quede atascado en ese estado; cómo se gestiona el pod depende de la configuración que se describe a continuación.
+Esta mitigación está habilitada por defecto y se puede desactivar estableciendo `values.cni.repair.enabled` en false.
 
-This repair capability can be further configured with different RBAC permissions to help mitigate the theoretical attack vector detailed in [`ISTIO-SECURITY-2023-005`](/news/security/istio-security-2023-005/). By setting the below fields to true/false as required, you can select the Kubernetes RBAC permissions granted to the Istio CNI.
+Esta capacidad de reparación puede configurarse además con distintos permisos de RBAC para ayudar a mitigar el vector de ataque teórico descrito en [`ISTIO-SECURITY-2023-005`](/news/security/istio-security-2023-005/). Si estableces los siguientes campos en true/false según sea necesario, puedes elegir los permisos de RBAC de Kubernetes que se conceden al CNI de Istio.
 
-| Configuration                  | Roles       | Behavior on Error                                                                                                                         | Notes                     |
-| ------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `values.cni.repair.deletePods` | DELETE pods | Pods are deleted, when rescheduled they will have the correct configuration.                                                              | Default in 1.20 and older |
-| `values.cni.repair.labelPods`  | UPDATE pods | Pods are only labeled. User will need to take manual action to resolve.                                                                   |
-| `values.cni.repair.repairPods` | None        | Pods are dynamically reconfigured to have appropriate configuration. When the container restarts, the pod will continue normal execution. | Default in 1.21 and newer |
+| Configuración                  | Roles       | Comportamiento ante errores                                                                                                               | Notas                            |
+| ------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `values.cni.repair.deletePods` | DELETE pods | Los pods se eliminan; cuando se vuelven a programar, tienen la configuración correcta.                                                    | Por defecto en 1.20 y anteriores |
+| `values.cni.repair.labelPods`  | UPDATE pods | Los pods solo se etiquetan. El usuario tendrá que intervenir manualmente para resolverlo.                                                 |
+| `values.cni.repair.repairPods` | Ninguno     | Los pods se reconfiguran dinámicamente para que tengan la configuración adecuada. Cuando el contenedor se reinicia, el pod continúa su ejecución normal. | Por defecto en 1.21 y posteriores |
 
-### Untaint controller
+### Controlador untaint {#untaint-controller}
 
-The repair mechanism described above addresses pods already scheduled on a node when the CNI
-agent is not yet ready. However, in some environments (particularly when using autoscalers), new nodes may become
-schedulable before the `istio-cni` `DaemonSet` pod has been scheduled on that node. Pods
-that start on such nodes — especially those with `restartPolicy: Never` like Kubernetes `Job`
-pods — may fail permanently before the repair mechanism can intervene.
+El mecanismo de reparación descrito anteriormente se ocupa de los pods ya programados en un nodo cuando el agente
+CNI aún no está listo. Sin embargo, en algunos entornos (sobre todo cuando se usan autoescaladores), los nodos nuevos pueden quedar
+disponibles para programar pods antes de que el pod del `DaemonSet` `istio-cni` se haya programado en ese nodo. Los pods
+que se inician en esos nodos —especialmente los que tienen `restartPolicy: Never`, como los pods de `Job`
+de Kubernetes— pueden fallar de forma permanente antes de que el mecanismo de reparación pueda intervenir.
 
-The untaint controller addresses this root cause by proactively controlling when new nodes
-accept workload pods. The cluster operator/owner is responsible for having the taint set by their infrastructure provider when
-new nodes are added to the cluster. When enabled, the untaint controller instructs `istiod` to automatically remove the
-[`NoSchedule` taint](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
-, `cni.istio.io/not-ready`, from nodes once the `istio-cni` node agent on that node reports ready,
-guaranteeing that no workload pods are scheduled before CNI redirection is available.
+El controlador untaint ataca esta causa raíz controlando de forma proactiva cuándo los nodos nuevos
+aceptan pods de workloads. El operador o propietario del clúster es responsable de que su proveedor de infraestructura establezca el taint cuando
+se agregan nodos nuevos al clúster. Cuando está habilitado, el controlador untaint indica a `istiod` que elimine automáticamente el
+[taint `NoSchedule`](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
+, `cni.istio.io/not-ready`, de los nodos en cuanto el agente de nodo `istio-cni` de ese nodo informa que está listo,
+lo que garantiza que no se programe ningún pod de workload antes de que la redirección de CNI esté disponible.
 
 {{< tip >}}
-The untaint controller is complementary to, not a replacement for, the repair mechanism.
-Use both for complete coverage: the untaint controller prevents the race on new nodes,
-and the repair mechanism handles edge cases on already-running nodes.
+El controlador untaint complementa al mecanismo de reparación, no lo reemplaza.
+Usa ambos para una cobertura completa: el controlador untaint evita la carrera en los nodos nuevos,
+y el mecanismo de reparación gestiona los casos límite en los nodos que ya están en ejecución.
 {{< /tip >}}
 
-#### When to use the untaint controller
+#### Cuándo usar el controlador untaint {#when-to-use-the-untaint-controller}
 
-Enable the untaint controller if your cluster uses node autoscaling and you have workloads that
-are sensitive to pod startup failures caused by missing CNI network configuration, especially `Job`
-pods with `restartPolicy: Never`.
+Habilita el controlador untaint si tu clúster usa autoescalado de nodos y tienes workloads
+sensibles a fallos de arranque de pods causados por la falta de configuración de red de CNI, especialmente pods de `Job`
+con `restartPolicy: Never`.
 
-#### Enabling the untaint controller
+#### Habilitar el controlador untaint {#enabling-the-untaint-controller}
 
-The untaint controller requires two settings: enabling the taint/untaint behavior in the CNI
-chart, and enabling the controller in `istiod`:
+El controlador untaint requiere dos ajustes: habilitar el comportamiento de taint/untaint en el chart
+de CNI y habilitar el controlador en `istiod`:
 
 {{< tabset category-name="gateway-install-type" >}}
 
@@ -259,7 +259,7 @@ spec:
 
 {{< tab name="Helm" category-value="helm" >}}
 
-When installing `istiod` with Helm, pass the following values:
+Al instalar `istiod` con Helm, pasa los siguientes valores:
 
 {{< text syntax=bash snip_id=none >}}
 $ helm install istiod istio/istiod -n istio-system \
@@ -272,66 +272,66 @@ $ helm install istiod istio/istiod -n istio-system \
 
 {{< /tabset >}}
 
-#### Configuration reference
+#### Referencia de configuración {#configuration-reference}
 
-| Setting                                                  | Description                                                                                                                                       | Default         |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `values.pilot.taint.enabled`                             | Installs RBAC rules required for `istiod` to untaint nodes.                                                                             | `false`         |
-| `values.pilot.env.PILOT_ENABLE_NODE_UNTAINT_CONTROLLERS` | Activates the untaint controller in `istiod`.                                                              | `""` (disabled) |
-| `values.pilot.taint.namespace`                           | The namespace where `istio-cni` is running; used to watch the CNI DaemonSet for readiness. Defaults to the same namespace as `istiod` if not set. | `""`            |
+| Ajuste                                                   | Descripción                                                                                                                                       | Valor por defecto   |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `values.pilot.taint.enabled`                             | Instala las reglas de RBAC que `istiod` necesita para quitar el taint de los nodos.                                                               | `false`             |
+| `values.pilot.env.PILOT_ENABLE_NODE_UNTAINT_CONTROLLERS` | Activa el controlador untaint en `istiod`.                                                                                                        | `""` (deshabilitado) |
+| `values.pilot.taint.namespace`                           | El namespace donde se ejecuta `istio-cni`; se usa para observar si el DaemonSet de CNI está listo. Si no se establece, se usa por defecto el mismo namespace que `istiod`. | `""`                |
 
-### Traffic redirection parameters
+### Parámetros de redirección del tráfico {#traffic-redirection-parameters}
 
-To redirect traffic in the application pod's network namespace to/from the Istio proxy sidecar,
-the Istio CNI plugin configures the namespace's iptables.
-You can adjust traffic redirection parameters using the same pod annotations as normal,
-such as ports and IP ranges to be included or excluded from redirection.
-See [resource annotations](/docs/reference/config/annotations) for available parameters.
+Para redirigir el tráfico del namespace de red del pod de aplicación hacia y desde el proxy sidecar de Istio,
+el plugin CNI de Istio configura las iptables de ese namespace.
+Puedes ajustar los parámetros de redirección del tráfico con las mismas anotaciones de pod de siempre,
+como los puertos y rangos de IP que se incluyen o excluyen de la redirección.
+Consulta [anotaciones de recursos](/es/docs/reference/config/annotations) para ver los parámetros disponibles.
 
-### Compatibility with application init containers
+### Compatibilidad con los init containers de aplicaciones {#compatibility-with-application-init-containers}
 
-The Istio CNI plugin may cause networking connectivity problems for any application init containers in sidecar data plane mode. When using Istio CNI, `kubelet`
-starts a pod with the following steps:
+El plugin CNI de Istio puede causar problemas de conectividad de red en los init containers de las aplicaciones en el modo de data plane sidecar. Al usar el CNI de Istio, el `kubelet`
+inicia un pod con los siguientes pasos:
 
-1. The default interface CNI plugin sets up pod network interfaces and assigns pod IPs.
-1. The Istio CNI plugin sets up traffic redirection to the Istio sidecar proxy within the pod.
-1. All init containers execute and complete successfully.
-1. The Istio sidecar proxy starts in the pod along with the pod's other containers.
+1. El plugin CNI de interfaz por defecto configura las interfaces de red del pod y asigna las IP del pod.
+1. El plugin CNI de Istio configura la redirección del tráfico al proxy sidecar de Istio dentro del pod.
+1. Todos los init containers se ejecutan y terminan correctamente.
+1. El proxy sidecar de Istio se inicia en el pod junto con los demás contenedores del pod.
 
-Init containers execute before the sidecar proxy starts, which can result in traffic loss during their execution.
-Avoid this traffic loss with one of the following settings:
+Los init containers se ejecutan antes de que se inicie el proxy sidecar, lo que puede provocar pérdida de tráfico durante su ejecución.
+Evita esta pérdida de tráfico con uno de los siguientes ajustes:
 
-1. Set the `uid` of the init container to `1337` using `runAsUser`.
-   `1337` is the [`uid` used by the sidecar proxy](/docs/ops/deployment/application-requirements/#pod-requirements).
-   Traffic sent by this `uid` is not captured by the Istio's `iptables` rule.
-   Application container traffic will still be captured as usual.
-1. Set the `traffic.sidecar.istio.io/excludeOutboundIPRanges` annotation to disable redirecting traffic to any
-   CIDRs the init containers communicate with.
-1. Set the `traffic.sidecar.istio.io/excludeOutboundPorts` annotation to disable redirecting traffic to the
-   specific outbound ports the init containers use.
+1. Establece el `uid` del init container en `1337` usando `runAsUser`.
+   `1337` es el [`uid` que usa el proxy sidecar](/es/docs/ops/deployment/application-requirements/#pod-requirements).
+   La regla de `iptables` de Istio no captura el tráfico que envía este `uid`.
+   El tráfico de los contenedores de la aplicación se seguirá capturando como siempre.
+1. Establece la anotación `traffic.sidecar.istio.io/excludeOutboundIPRanges` para deshabilitar la redirección del tráfico hacia cualquier
+   CIDR con el que se comuniquen los init containers.
+1. Establece la anotación `traffic.sidecar.istio.io/excludeOutboundPorts` para deshabilitar la redirección del tráfico hacia los
+   puertos de salida específicos que usan los init containers.
 
 {{< tip >}}
-You must use the `runAsUser 1337` workaround if [DNS proxying](/docs/ops/configuration/traffic-management/dns-proxy/) is enabled, and an init container sends traffic to a host name which requires DNS resolution.
+Debes usar la solución alternativa `runAsUser 1337` si el [proxy de DNS](/es/docs/ops/configuration/traffic-management/dns-proxy/) está habilitado y un init container envía tráfico a un nombre de host que requiere resolución DNS.
 {{< /tip >}}
 
 {{< tip >}}
-Some platforms (e.g. OpenShift) do not use `1337` as the sidecar `uid` and instead use a pseudo-random number, that is only known at runtime. In such cases, you can instruct the proxy to run as a predefined `uid` by leveraging the [custom injection feature](/docs/setup/additional-setup/sidecar-injection/#customizing-injection), and use that same `uid` for the init container.
+Algunas plataformas (p. ej., OpenShift) no usan `1337` como `uid` del sidecar, sino un número pseudoaleatorio que solo se conoce en tiempo de ejecución. En esos casos, puedes indicar al proxy que se ejecute con un `uid` predefinido aprovechando la [función de inyección personalizada](/es/docs/setup/additional-setup/sidecar-injection/#customizing-injection), y usar ese mismo `uid` para el init container.
 {{< /tip >}}
 
 {{< warning >}}
-Please use traffic capture exclusions with caution, since the IP/port exclusion annotations not only apply to init container traffic,
-but also application container traffic. i.e. application traffic sent to the configured IP/port will bypass the Istio sidecar.
+Usa las exclusiones de captura de tráfico con precaución, ya que las anotaciones de exclusión de IP/puerto no solo se aplican al tráfico de los init containers,
+sino también al tráfico de los contenedores de la aplicación. Es decir, el tráfico de la aplicación enviado a la IP/puerto configurados eludirá el sidecar de Istio.
 {{< /warning >}}
 
-### Compatibility with other CNIs
+### Compatibilidad con otros CNI {#compatibility-with-other-cnis}
 
-The Istio CNI plugin follows the [CNI spec](https://www.cni.dev/docs/spec/#container-network-interface-cni-specification), and should be compatible with any CNI, container runtime,
-or other plugin that also follows the spec.
+El plugin CNI de Istio sigue la [especificación CNI](https://www.cni.dev/docs/spec/#container-network-interface-cni-specification) y debería ser compatible con cualquier CNI, runtime de contenedores
+u otro plugin que también siga la especificación.
 
-The Istio CNI plugin operates as a chained CNI plugin. This means its configuration is appended to the list of existing CNI plugins configurations.
-See the [CNI specification reference](https://www.cni.dev/docs/spec/#section-1-network-configuration-format) for further details.
+El plugin CNI de Istio funciona como un plugin CNI encadenado. Esto significa que su configuración se agrega a la lista de configuraciones de plugins CNI existentes.
+Consulta la [referencia de la especificación CNI](https://www.cni.dev/docs/spec/#section-1-network-configuration-format) para más detalles.
 
-When a pod is created or deleted, the container runtime invokes each plugin in the list in order.
+Cuando se crea o elimina un pod, el runtime de contenedores invoca en orden cada plugin de la lista.
 
-The Istio CNI plugin performs actions to set up the application pod's traffic redirection - in the sidecar data plane mode, this means applying `iptables` rules in the pod's network namespace
-to redirect in-pod traffic to the injected Istio proxy sidecar.
+El plugin CNI de Istio realiza acciones para configurar la redirección del tráfico del pod de aplicación: en el modo de data plane sidecar, esto implica aplicar reglas de `iptables` en el namespace de red del pod
+para redirigir el tráfico dentro del pod al proxy sidecar de Istio inyectado.

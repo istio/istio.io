@@ -1,36 +1,36 @@
 ---
-title: Download the Istio release 
-description: Get the files required to install and explore Istio.
+title: Descargar la versión de Istio
+description: Obtén los archivos necesarios para instalar y explorar Istio.
 weight: 30
 keywords: [profiles,install,release,istioctl]
 owner: istio/wg-environments-maintainers
 test: n/a
 ---
 
-Each Istio release includes a _release archive_ which contains:
+Cada versión de Istio incluye un _archivo de la versión_ que contiene:
 
-- the [`istioctl`](/docs/ops/diagnostic-tools/istioctl/) binary
-- [installation profiles](/docs/setup/additional-setup/config-profiles/) and [Helm charts](/docs/setup/install/helm)
-- samples, including the [Bookinfo](/docs/examples/bookinfo/) application
+- el binario [`istioctl`](/es/docs/ops/diagnostic-tools/istioctl/)
+- [perfiles de instalación](/es/docs/setup/additional-setup/config-profiles/) y [charts de Helm](/es/docs/setup/install/helm)
+- ejemplos, incluida la aplicación [Bookinfo](/es/docs/examples/bookinfo/)
 
-A release archive is built for each supported processor architecture and operating system.
+Se genera un archivo de la versión para cada arquitectura de procesador y sistema operativo compatibles.
 
-## Download Istio {#download}
+## Descargar Istio {#download}
 
-1.  Go to the [Istio release]({{< istio_release_url >}}) page to
-    download the installation file for your OS, or download and
-    extract the latest release automatically (Linux or macOS):
+1.  Ve a la página de [versiones de Istio]({{< istio_release_url >}}) para
+    descargar el archivo de instalación para tu sistema operativo, o descarga y
+    extrae automáticamente la versión más reciente (Linux o macOS):
 
     {{< text bash >}}
     $ curl -L https://istio.io/downloadIstio | sh -
     {{< /text >}}
 
     {{< tip >}}
-    The command above downloads the latest release (numerically) of Istio.
-    You can pass variables on the command line to download a specific version
-    or to override the processor architecture.
-    For example, to download Istio {{< istio_full_version >}} for the x86_64 architecture,
-    run:
+    El comando anterior descarga la versión más reciente (en orden numérico) de Istio.
+    Puedes pasar variables en la línea de comandos para descargar una versión específica
+    o para sobrescribir la arquitectura del procesador.
+    Por ejemplo, para descargar Istio {{< istio_full_version >}} para la arquitectura x86_64,
+    ejecuta:
 
     {{< text bash >}}
     $ curl -L https://istio.io/downloadIstio | ISTIO_VERSION={{< istio_full_version >}} TARGET_ARCH=x86_64 sh -
@@ -38,20 +38,20 @@ A release archive is built for each supported processor architecture and operati
 
     {{< /tip >}}
 
-1.  Move to the Istio package directory. For example, if the package is
+1.  Muévete al directorio del paquete de Istio. Por ejemplo, si el paquete es
     `istio-{{< istio_full_version >}}`:
 
     {{< text syntax=bash snip_id=none >}}
     $ cd istio-{{< istio_full_version >}}
     {{< /text >}}
 
-    The installation directory contains:
+    El directorio de instalación contiene:
 
-    - Sample applications in `samples/`
-    - The [`istioctl`](/docs/reference/commands/istioctl) client binary in the
-      `bin/` directory.
+    - Aplicaciones de ejemplo en `samples/`
+    - El binario cliente [`istioctl`](/es/docs/reference/commands/istioctl) en el
+      directorio `bin/`.
 
-1.  Add the `istioctl` client to your path (Linux or macOS):
+1.  Agrega el cliente `istioctl` a tu path (Linux o macOS):
 
     {{< text bash >}}
     $ export PATH=$PWD/bin:$PATH
