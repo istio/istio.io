@@ -15,7 +15,7 @@ Sigue esta guía para instalar y configurar un mesh de Istio usando
 
 {{< boilerplate helm-prereqs >}}
 
-## Pasos de instalación
+## Pasos de instalación {#installation-steps}
 
 Esta sección describe el procedimiento para instalar Istio usando Helm. La sintaxis general para instalación con helm es:
 
