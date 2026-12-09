@@ -1881,6 +1881,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>If enabled, Pilot will send only clusters that referenced in gateway virtual services attached to gateway</td>
 </tr>
+<tr id='pilot-filter-waypoint-config'>
+<td><a href='#pilot-filter-waypoint-config'><code>PILOT_FILTER_WAYPOINT_CONFIG</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, a waypoint&#39;s config scope holds only its attached services and the services they reference, and updates for other services are not pushed to it. If disabled, a waypoint sees every service visible to its namespace and receives every update.</td>
+</tr>
 <tr id='pilot-gateway-api-controller-name'>
 <td><a href='#pilot-gateway-api-controller-name'><code>PILOT_GATEWAY_API_CONTROLLER_NAME</code></a></td>
 <td>String</td>
