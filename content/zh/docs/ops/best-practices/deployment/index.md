@@ -33,8 +33,8 @@ test: n/a
 ## 运行多个 istiod 副本 {#run-multiple-istiod-replicas}
 
 默认情况下，`istiod` 只部署一个副本。当该副本不可用时（例如在节点腾空或滚动更新期间），
-用于 Sidecar 注入的 mutating webhook（`failurePolicy: Fail`）会拒绝整个集群范围内所有的 Pod 创建请求。
-这实际上使单个 `istiod` 副本成为任何创建 Pod 的操作的单点故障。
+用于 Sidecar 注入的 mutating webhook（`failurePolicy: Fail`）会拒绝所有需要调用该 Webhook 的 Pod 创建请求。
+这使单个 `istiod` 副本成为这些 Pod 创建操作的单点故障。
 
 为避免这种情况，请在 `istio/istiod` chart 的 Helm values 覆盖中将 `autoscaleMin` 设置为至少 `2`。
 该 chart 默认带有 `autoscaleEnabled: true`，因此由 Horizontal Pod Autoscaler 控制副本数。
