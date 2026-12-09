@@ -312,7 +312,7 @@ aliases:
 - **修复** 修复了当以 IP 地址寻址的 waypoint 的地址同时被另一个服务
   （例如另一个命名空间中的 `ServiceEntry`）声明时 istiod 发生崩溃的问题。
   现在冲突的地址会被跳过并记录一条警告，而不是发生 Panic；以前，低权限租户可以借此使控制平面崩溃。
-  请参阅 [GHSA-7p2q-4xvg-vxc6](https://github.com/istio/istio/security/advisories/GHSA-7p2q-4xvg-vxc6)。
+  请参阅 [CVE-2026-144420](https://nvd.nist.gov/vuln/detail/CVE-2026-144420) / [GHSA-7p2q-4xvg-vxc6](https://github.com/istio/istio/security/advisories/GHSA-7p2q-4xvg-vxc6)。
   由 [@yshch](https://github.com/yshch) 报告。
 
 - **修复** 修复了启用 `PILOT_AUTO_SEND_UNHEALTHY_ENDPOINTS` 或 `PILOT_SEND_UNHEALTHY_ENDPOINTS`
@@ -421,7 +421,7 @@ aliases:
 
 - **修复** 修复了在 HTTP/2 上通过更改方法的大小写（例如使用 `post` 代替 `POST`）
   可以绕过 `AuthorizationPolicy` 方法规则的问题。现在方法匹配不区分大小写。
-  请参阅 [GHSA-w44g-8m76-8gc5](https://github.com/istio/istio/security/advisories/GHSA-w44g-8m76-8gc5)。
+  请参阅 [CVE-2026-144419](https://nvd.nist.gov/vuln/detail/CVE-2026-144419) / [GHSA-w44g-8m76-8gc5](https://github.com/istio/istio/security/advisories/GHSA-w44g-8m76-8gc5)。
   由 [@izzysec](https://github.com/izzysec) 报告。
 
 - **修复** 修复了 `BackendTLSPolicy` 中的失效放行（fail-open）问题：当策略的 `caCertificateRefs` 无法解析时，

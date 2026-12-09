@@ -21,20 +21,20 @@ aliases:
 
 ### Istio CVE {#istio-cves}
 
-- __[GHSA-r567-vfff-9c27](https://github.com/istio/istio/security/advisories/GHSA-r567-vfff-9c27)__ (CVSS score 8.6, High)：
+- __[CVE-2026-145368](https://nvd.nist.gov/vuln/detail/CVE-2026-145368) / [GHSA-r567-vfff-9c27](https://github.com/istio/istio/security/advisories/GHSA-r567-vfff-9c27)__ (CVSS score 8.6, High)：
   xDS NACK 针对数据流从未订阅的类型时，会导致 istiod 解引用空的 watched resource 并退出。
   此请求在端口 15010 上不需要凭据，在端口 15012 上也不需要有效的工作负载身份；
   重复发送该请求会使控制平面持续不可用，影响整个网格的配置分发、证书签发以及注入和验证 Webhook。
   state-of-the-world 和 delta ADS 两种路径现已修复。
   **致谢**：此漏洞由 [@ryu11235](https://github.com/ryu11235) 发现并报告。
-- __[GHSA-jjv7-h974-mjch](https://github.com/istio/istio/security/advisories/GHSA-jjv7-h974-mjch)__ (CVSS score 8.2, High)：
+- __[CVE-2026-145366](https://nvd.nist.gov/vuln/detail/CVE-2026-145366) / [GHSA-jjv7-h974-mjch](https://github.com/istio/istio/security/advisories/GHSA-jjv7-h974-mjch)__ (CVSS score 8.2, High)：
   当 Istio 使用会将 CSR 主题备用名称复制到所签发证书中的外部签名器时，
   工作负载可能获得一份同时包含其真实身份和编码错误 SAN 中隐藏的第二个身份的证书。
   istiod 会将该工作负载验证为另一个服务账户；根据该账户的 RBAC 权限，
   这可能通过 SDS 泄露其他命名空间的 TLS 私钥，并在文档所示的 `istio-csr` 布局中泄露网格 CA 签名密钥。
   SAN 解析现在只接受编码正确的条目，istiod 也只从已验证证书的 URI SAN 获取对等证书身份。
   **致谢**：此漏洞由 OpenAI Security Research 的 Dave Aitel 发现并报告。
-- __[GHSA-vwc3-94w5-r373](https://github.com/istio/istio/security/advisories/GHSA-vwc3-94w5-r373)__ (CVSS score 7.7, High)：
+- __[CVE-2026-145372](https://nvd.nist.gov/vuln/detail/CVE-2026-145372) / [GHSA-vwc3-94w5-r373](https://github.com/istio/istio/security/advisories/GHSA-vwc3-94w5-r373)__ (CVSS score 7.7, High)：
   禁用 Kubernetes Gateway API 支持（`PILOT_ENABLE_GATEWAY_API=false`）时，
   具有命名空间级权限的用户可以通过向网格工作负载 Pod 添加
   `gateway.networking.k8s.io/gateway-name` 标签，或创建 TLS `credentialName` 引用其他命名空间
@@ -42,20 +42,20 @@ aliases:
   现在，当 Gateway API 控制器尚未初始化时会跳过 `InferencePool` `ExtProc` 查询，
   并拒绝跨命名空间 Secret 引用。
   **致谢**：此漏洞由 [Marco Cadetg](https://github.com/domcyrus) 发现并报告。
-- __[GHSA-7vw6-2xxx-fch6](https://github.com/istio/istio/security/advisories/GHSA-7vw6-2xxx-fch6)__ (CVSS score 7.7, High)：
+- __[CVE-2026-145370](https://nvd.nist.gov/vuln/detail/CVE-2026-145370) / [GHSA-7vw6-2xxx-fch6](https://github.com/istio/istio/security/advisories/GHSA-7vw6-2xxx-fch6)__ (CVSS score 7.7, High)：
   istiod 读取 JWKS 和 OpenID discovery 响应时没有大小限制。
   能够创建或更新 `RequestAuthentication` 的主体可以将其 `jwksUri` 或 issuer
   指向返回任意大响应的端点，使 istiod 因 OOM 被终止并中断整个网格的配置分发。
   现在，istiod 会拒绝大于 `PILOT_JWKS_RESOLVER_MAX_RESPONSE_BYTES`（默认为 1 MiB）
   的 JWKS 或 OpenID discovery 响应。
   **致谢**：此漏洞由 [@Reload3d](https://github.com/Reload3d) 发现并报告。
-- __[GHSA-g435-phf9-7g5m](https://github.com/istio/istio/security/advisories/GHSA-g435-phf9-7g5m)__ (CVSS score 7.7, High)：
+- __[CVE-2026-145371](https://nvd.nist.gov/vuln/detail/CVE-2026-145371) / [GHSA-g435-phf9-7g5m](https://github.com/istio/istio/security/advisories/GHSA-g435-phf9-7g5m)__ (CVSS score 7.7, High)：
   能够在已加入 waypoint 的命名空间中创建 `ServiceEntry` 的用户，可以通过没有端点的
   `DNS` 或 `DNS_ROUND_ROBIN` `ServiceEntry` 使 istiod 崩溃，
   导致整个网格的控制平面拒绝服务。
   现在会跳过此类集群。
   **致谢**：此漏洞由 [@Kuromesi](https://github.com/Kuromesi) 发现并报告。
-- __[GHSA-2crx-44xc-8wq7](https://github.com/istio/istio/security/advisories/GHSA-2crx-44xc-8wq7)__ (CVSS score 6.8, Moderate)：
+- __[CVE-2026-145367](https://nvd.nist.gov/vuln/detail/CVE-2026-145367) / [GHSA-2crx-44xc-8wq7](https://github.com/istio/istio/security/advisories/GHSA-2crx-44xc-8wq7)__ (CVSS score 6.8, Moderate)：
   在 Ambient 模式下，ztunnel 未强制执行 `trustDomains`、`notTrustDomains` 和
   `source.trustDomain` 等字段或条件，也未在 `principals`、`notPrincipals` 和
   `source.principal` 条件中展开信任域别名。因此，`DENY` 策略可能失效，
@@ -66,7 +66,7 @@ aliases:
   `ALLOW` 规则会被忽略，`DENY` 规则则可能拒绝比要求更多的流量，包括其作用域内的全部流量。
   升级前请检查这些 `AuthorizationPolicy`，升级后请检查其状态。
   **致谢**：此漏洞由 [Kadirhan Emre Memis](https://github.com/kassvl) 发现并报告。
-- __[GHSA-94hp-7c48-x2x3](https://github.com/istio/istio/security/advisories/GHSA-94hp-7c48-x2x3)__ (CVSS score 6.4, Moderate)：
+- __[CVE-2026-145369](https://nvd.nist.gov/vuln/detail/CVE-2026-145369) / [GHSA-94hp-7c48-x2x3](https://github.com/istio/istio/security/advisories/GHSA-94hp-7c48-x2x3)__ (CVSS score 6.4, Moderate)：
   Istio 资源可能携带预留供内部使用的
   `internal.istio.io/gateway-semantics` 和 `internal.istio.io/service-account-name` 注解，
   从而改变验证行为或提升权限。现在验证会拒绝这些注解，istiod 从集群读取资源时也会忽略它们。
