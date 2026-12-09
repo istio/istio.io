@@ -9,6 +9,10 @@ It is based on two sources:
   rendered at <https://istio.io/latest/docs/releases/contribute/>.
 - A survey of what the existing docs do in practice (about 340 docs pages and 30 recent blog posts).
 
+The published [style guide page](content/en/docs/releases/contribute/style-guide/index.md) still
+exists. The plan is to turn it into a short page that points to this file. Until that happens, if
+you change a rule in one of the two files, change it in the other one too.
+
 Where the published guides and the existing pages disagree, or where neither says anything, this
 guide makes a decision and marks it **Settled here**. For anything not covered, follow the
 [Google developer documentation style guide](https://developers.google.com/style).
@@ -35,6 +39,7 @@ For translated content, see the locale-specific files such as [`I18N-AGENTS-ES.m
 - [Images and diagrams](#images-and-diagrams)
 - [Tested documents](#tested-documents)
 - [Blog posts](#blog-posts)
+- [Release notes](#release-notes)
 - [What the linter enforces](#what-the-linter-enforces)
 - [Pre-submit checklist](#pre-submit-checklist)
 
@@ -162,8 +167,9 @@ mean: the Istio `Gateway` or the Kubernetes Gateway API `Gateway`.
 
 ## Page structure
 
-Choose the content type before you write. See the
-[add content guide](content/en/docs/releases/contribute/add-content/index.md).
+Choose the content type before you write. The
+[add content guide](content/en/docs/releases/contribute/add-content/index.md) lists all eight
+types. These four are the ones you write most often:
 
 - Concepts explain how something works. No step-by-step procedures. Link to the related tasks.
 - Tasks show how to reach one goal with numbered steps. They must be tested.
@@ -224,6 +230,11 @@ test: yes
 - `istio/wg-security-maintainers`
 - `istio/wg-user-experience-maintainers`
 - `istio/wg-docs-maintainers`
+- `istio/wg-docs-maintainers-english` (a few overview pages)
+
+Translated pages under `content/es/` and `content/zh/` keep the `owner` of the English page they
+come from. Do not set the locale maintainers team (such as `wg-docs-maintainers-spanish`) as the
+`owner`. [`CODEOWNERS`](CODEOWNERS) already assigns translated content to those teams.
 
 ### Valid `test` values
 
@@ -473,6 +484,25 @@ Blog posts live in `content/en/blog/<year>/<slug>/index.md`. The rules above app
   another blog must say so and link to the original at the end.
 - Images use the `image` shortcode with a caption, stored next to the post.
 - Posts are not tested, so run every command yourself before you submit.
+
+## Release notes
+
+Release notes live in `content/en/news/releases/<minor>.x/announcing-<version>/index.md`. Most of
+the text comes from note files in the `istio/istio` repository, in
+[`releasenotes/notes/`](https://github.com/istio/istio/tree/master/releasenotes/notes). The
+[release notes README](https://github.com/istio/istio/blob/master/releasenotes/README.md) explains
+how to write a note. In short:
+
+- Write each note as a complete sentence that starts with a bold action word: `**Added**`,
+  `**Deprecated**`, `**Enabled**`, `**Fixed**`, `**Optimized**`, `**Improved**`, `**Removed**`,
+  `**Promoted**`, or `**Upgraded**`.
+- Describe what changed for the user, not how the code changed.
+- Link the GitHub issue that the change fixes.
+- Put breaking or surprising changes in `upgradeNotes`, not only in `releaseNotes`.
+
+To fix a note before a release, change the note file in `istio/istio`. To fix a note that is
+already published, edit the page in this repository. The other rules in this guide (terminology,
+backticks, links) apply to release notes too.
 
 ## What the linter enforces
 
