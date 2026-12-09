@@ -78,7 +78,7 @@ Look for P-384 certificate support in an upcoming release of istio/ztunnel.
 
 The Istio project is working with maintainers, contributors, and the broader ecosystem community to strengthen cryptographic protections and give users more control over their security configuration:
 - We are evaluating making hybrid post-quantum key exchange the preferred default for mesh mTLS and gateways, with classical fallback so existing peers keep working.
-- We are adding `P-384` options for ambient workload certificates on [`istio/ztunnel#2297`](https://github.com/istio/ztunnel/pull/2297) (merged) and for the built-in self-signed CA on [`istio/istio#63165`](https://github.com/istio/istio/pull/63165) (in review).
+- We are adding `P-384` options for ambient workload certificates on [`istio/ztunnel#2297`](https://github.com/istio/ztunnel/pull/2297) (merged) and for the built-in self-signed CA on [`istio/istio#63165`](https://github.com/istio/istio/pull/63165) (merged, coming in 1.31.6 and 1.32.2).
 - We are looking at simplifying configuration, so that moving to stronger settings does not require many separate flags.
 - We are following the related work in Go: a CNSA 2.0 profile ([`golang/go#79406`](https://github.com/golang/go/issues/79406)) and key exchange hardening ([`golang/go#83640`](https://github.com/golang/go/issues/83640), [`golang/go#83641`](https://github.com/golang/go/issues/83641)).
 
