@@ -493,12 +493,29 @@ the text comes from note files in the `istio/istio` repository, in
 [release notes README](https://github.com/istio/istio/blob/master/releasenotes/README.md) explains
 how to write a note. In short:
 
-- Write each note as a complete sentence that starts with a bold action word: `**Added**`,
-  `**Deprecated**`, `**Enabled**`, `**Fixed**`, `**Optimized**`, `**Improved**`, `**Removed**`,
-  `**Promoted**`, or `**Upgraded**`.
+- Write each note as a complete sentence that starts with a bold action word, such as `**Fixed**`.
 - Describe what changed for the user, not how the code changed.
 - Link the GitHub issue that the change fixes.
 - Put breaking or surprising changes in `upgradeNotes`, not only in `releaseNotes`.
+
+Notes are grouped by action word, and the groups always appear in this order. Each section of a
+release notes page (`## Changes` in a patch release, each area such as `## Traffic Management` in a
+minor release) uses it:
+
+1. `**Promoted**`
+1. `**Improved**`
+1. `**Updated**`
+1. `**Added**`
+1. `**Deprecated**`
+1. `**Enabled**`
+1. `**Fixed**`
+1. `**Upgraded**`
+1. `**Removed**`
+1. `**Optimized**`
+
+Any other action word fails the release notes tool. In a minor release, `**Deprecated**` notes go in
+their own `## Deprecation Notices` section at the top of the page instead. When you add or move a
+note by hand, put it in the right group, after the notes already in that group.
 
 To fix a note before a release, change the note file in `istio/istio`. To fix a note that is
 already published, edit the page in this repository. The other rules in this guide (terminology,
