@@ -1,6 +1,6 @@
 ---
 ---
-## Prerrequisitos
+## Prerrequisitos {#prerequisites}
 
 1. Realiza cualquier [configuración específica de la plataforma](/es/docs/setup/platform-setup/) necesaria.
 

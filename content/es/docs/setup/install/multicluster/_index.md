@@ -1,6 +1,6 @@
 ---
-title: Install Multicluster
-description: Install an Istio mesh across multiple Kubernetes clusters.
+title: Instalación multiclúster
+description: Instala un mesh de Istio en varios clústeres de Kubernetes.
 weight: 40
 aliases:
     - /docs/setup/kubernetes/multicluster-install/
@@ -14,23 +14,23 @@ content_above: true
 test: table-of-contents
 owner: istio/wg-environments-maintainers
 ---
-Follow this guide to install an Istio {{< gloss >}}service mesh{{< /gloss >}}
-that spans multiple {{< gloss "cluster" >}}clusters{{< /gloss >}}.
+Sigue esta guía para instalar un {{< gloss >}}service mesh{{< /gloss >}} de Istio
+que abarque varios {{< gloss "cluster" >}}clústeres{{< /gloss >}}.
 
-This guide covers some of the most common concerns when creating a
-{{< gloss >}}multicluster{{< /gloss >}} mesh:
+Esta guía cubre algunas de las cuestiones más comunes al crear un
+mesh {{< gloss "multicluster" >}}multiclúster{{< /gloss >}}:
 
-- [Network topologies](/es/docs/ops/deployment/deployment-models#network-models):
-  one or two networks
+- [Topologías de red](/es/docs/ops/deployment/deployment-models#network-models):
+  una o dos redes
 
-- [Control plane topologies](/es/docs/ops/deployment/deployment-models#control-plane-models):
-  multiple {{< gloss "primary cluster" >}}primary clusters{{< /gloss >}},
-  a primary and {{< gloss >}}remote cluster{{< /gloss >}}
+- [Topologías del control plane](/es/docs/ops/deployment/deployment-models#control-plane-models):
+  varios {{< gloss "primary cluster" >}}clústeres primarios{{< /gloss >}},
+  un clúster primario y un {{< gloss "remote cluster" >}}clúster remoto{{< /gloss >}}
 
 {{< tip >}}
-For meshes that span more than two clusters, you can extend the steps in this
-guide to configure more complex topologies.
+Para meshes que abarcan más de dos clústeres, puedes ampliar los pasos de esta
+guía para configurar topologías más complejas.
 
-See [deployment models](/es/docs/ops/deployment/deployment-models) for more
-information.
+Consulta [modelos de despliegue](/es/docs/ops/deployment/deployment-models) para obtener más
+información.
 {{< /tip >}}
