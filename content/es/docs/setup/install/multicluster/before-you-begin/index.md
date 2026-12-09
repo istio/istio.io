@@ -51,7 +51,7 @@ $ docker exec cluster-2-control-plane ip route add 10.96.0.0/20 via $CLUSTER1_NO
 
 El API Server de cada clúster debe ser accesible para los demás clústeres del
 mesh. Muchos proveedores de nube hacen que los API Servers sean accesibles públicamente mediante
-balanceadores de carga de red (NLB). Si el API Server no es directamente accesible, tendrás
+network load balancers (NLB). Si el API Server no es directamente accesible, tendrás
 que modificar el procedimiento de instalación para habilitar el acceso. Por ejemplo, el
 [east-west](https://en.wikipedia.org/wiki/East-west_traffic) gateway que se usa en
 las configuraciones multi-network y primary-remote también podría usarse
