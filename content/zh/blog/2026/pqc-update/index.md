@@ -1,14 +1,22 @@
 ---
 title: "Istio 后量子密码学更新"
 description: 讨论 NSA 最近发布的后量子密码学公告及其对 Istio 的影响。
-publishdate: 2026-12-07
-attribution: "Jackie Maertens 和 Francisco Herrera，代表 Istio PSWG、指导委员会和技术监督委员会；Translated by Wilson Wu (DaoCloud)"
+publishdate: 2026-12-09
+attribution: "Jackie Maertens、Mitch Connors 和 Francisco Herrera，代表 Istio PSWG、指导委员会和技术监督委员会；Translated by Wilson Wu (DaoCloud)"
 keywords: [istio, post-quantum cryptography]
 ---
 
 Istio 产品安全工作组（PSWG）、指导委员会和技术监督委员会谨此确认并讨论
 NSA 最近发布的[公告](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)，
 该公告建议立即采用后量子密码学。
+
+## 摘要 {#summary}
+
+Istio 1.32 及更高版本在所有 TLS 连接上默认支持 NSA 推荐的混合曲线。
+对于早期版本（1.26 及更高版本），可以通过设置 `meshConfig.tlsDefaults.ecdhCurves`
+将其添加到入口和出口网关。网格 mTLS 没有曲线设置，因此要从网格流量中移除独立的传统曲线，
+需要使用 [PQC 合规策略](/zh/docs/reference/commands/pilot-discovery/#compliance-policy)，
+这可能会影响非 Istio 客户端的连接。
 
 ## 对 Istio 有何影响？ {#how-does-this-impact-istio}
 
@@ -20,7 +28,7 @@ Istio 依赖密码学来保护流量机密性，
 这并不表示 Istio 当前使用的密码学已遭利用，
 但现在被记录的流量未来可能会被解密。
 
-与 Istio 密码学相关的工作流程可分为密钥建立、签名和证书几类：
+与 Istio 密码学相关的工作流程可分为密钥交换、签名和证书几类：
 
 - **服务到服务、网关和控制平面的 TLS 连接：**攻击者可以记录受量子易受攻击密钥交换保护的流量，
   并在以后解密，从而暴露敏感请求、响应和凭据。
@@ -35,10 +43,49 @@ Istio 依赖密码学来保护流量机密性，
 
 要增强 Istio 密码学工作流程，用户必须使用后量子密码学保护流量和身份。
 
-## Istio 用户目前有哪些选项可保护其通信和资源？ {#what-options-do-istio-users-have-today-to-secure-their-communication-and-resources}
+## Istio 用户应采取哪些步骤通过 PQC 保护网格？ {#what-steps-should-istio-users-take-to-secure-their-mesh-with-pqc}
 
-Istio 用户现在就可以降低与量子计算相关的风险，
-但仍存在一些差距，下一节将对此进行说明。
+我们建议通过三个步骤保护网格：首先为 TLS 能力添加 PQC，
+然后从支持范围中移除部分传统曲线，最后将签名和证书迁移到 PQC。
+
+### 1. 添加对已批准 TLS 密钥交换的支持（立即执行） {#1-add-support-for-approved-tls-key-exchange-immediate}
+
+升级到 Istio 1.32 或更高版本，即可为所有 Istio 组件添加已批准的 X25519MLKEM768
+混合 TLS 密钥交换支持。早期版本可通过将该算法添加到
+`tlsDefaults.ecdhCurves` [列表](/zh/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves)
+中，为出口和入口网关添加 X25519MLKEM768 支持。
+
+### 2. 移除对已弱化 TLS 密钥交换的支持（2027 年 1 月前） {#2-remove-support-for-weakened-tls-key-exchange-by-jan-2027}
+
+为了移除对 P-256 和 X25519 TLS 密钥交换的支持，我们建议将
+`tlsDefaults.ecdhCurves`
+（[配置文档](/zh/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves)）
+设置为 `[X25519MLKEM768, P-384]`。
+请注意，移除 P-256 和 X25519 支持可能会中断旧系统与 Istio 入口和出口网关之间的连接。
+网格 mTLS（Sidecar、waypoint 和 ztunnel）没有曲线设置。
+此时，移除传统曲线的唯一方式是在 istiod、Sidecar 和 ztunnel 上设置
+[PQC 合规策略](/zh/docs/reference/commands/pilot-discovery/#compliance-policy)。
+在 istiod 上，该策略适用于其配置的每个代理（包括入口和出口网关），
+因此会覆盖上述 `ecdhCurves` 设置，网关将仅接受 X25519MLKEM768。
+
+### 3. 将签名和证书迁移到已批准的曲线（2027 年 3 月前） {#3-migrate-signatures-and-certificates-to-approved-curves-by-march-2027}
+
+安全的 Istio 安装应始终使用用户提供的 CA 或插件，
+而不是 Istio 默认安装的、仅用于演示的自签名 CA。
+如果尚未这样做，请将信任根轮换为 P-384 证书。
+然后，使用 `meshConfig` 更新 Envoy 的证书生成曲线：
+
+{{< text yaml >}}
+meshConfig:
+  defaultConfig:
+    proxyMetadata:
+      ECC_SIGNATURE_ALGORITHM: "ECDSA"
+      ECC_CURVE: "P384"
+{{< /text >}}
+
+请关注 istio/ztunnel 后续版本中的 P-384 证书支持。
+
+## 哪些 Istio 组件和依赖项使用受影响的曲线？ {#which-istio-components-and-dependencies-use-the-affected-curves}
 
 ### TLS 密钥交换 {#tls-key-exchange}
 
@@ -56,7 +103,7 @@ Istio 用户现在就可以降低与量子计算相关的风险，
   对于 Kubernetes Gateway API 资源，请使用网格范围的 `meshConfig.tlsDefaults.ecdhCurves` 设置；
   目前尚不支持按 Gateway 单独配置。
 - **网格 mTLS（Sidecar 和 Ambient）：**目前无法为网格 mTLS 设置曲线。
-  唯一选项是在 Istiod、Sidecar 和 ztunnel 上设置实验性的
+  唯一选项是在 Istiod、Sidecar 和 ztunnel 上设置实验性环境变量
   [`COMPLIANCE_POLICY=pqc`](/zh/docs/reference/commands/pilot-discovery/#compliance-policy)。
   该选项会强制仅使用 TLS 1.3 和 `X25519MLKEM768` 密钥交换且不提供回退，
   因此任何不支持该算法的对等端都将无法连接。
@@ -91,7 +138,8 @@ Istio 项目正在与维护者、贡献者和更广泛的生态系统社区合�
 - 我们正在为 Ambient 工作负载证书添加 `P-384` 选项
   （[`istio/ztunnel#2297`](https://github.com/istio/ztunnel/pull/2297)，已合并），
   并为内置自签名 CA 添加相同选项
-  （[`istio/istio#63165`](https://github.com/istio/istio/pull/63165)，正在审查中）。
+  （[`istio/istio#63165`](https://github.com/istio/istio/pull/63165)，
+  已合并，将在 1.31.6 和 1.32.2 中提供）。
 - 我们正在研究简化配置，使迁移到更强的设置不必使用许多独立标志。
 - 我们正在跟进 Go 中的相关工作：CNSA 2.0 配置
   （[`golang/go#79406`](https://github.com/golang/go/issues/79406)）和密钥交换增强
