@@ -166,7 +166,7 @@ service/reviews labeled
 Enabling this path results in **Layer 7 processing at both the ingress gateway and the waypoint** (a two-tier gateway pattern). Consider authorization rules, latency, and metrics for both hops.
 {{< /tip >}}
 
-The control plane only applies this behavior when **`ENABLE_INGRESS_WAYPOINT_ROUTING`** is enabled for istiod; it defaults to `false`. See [`ENABLE_INGRESS_WAYPOINT_ROUTING`](/docs/reference/commands/pilot-discovery/#enable-ingress-waypoint-routing) in the pilot-discovery environment reference.
+The control plane only applies this behavior when **`ENABLE_INGRESS_WAYPOINT_ROUTING`** is enabled for istiod. It is enabled by default when ambient mode is enabled (`PILOT_ENABLE_AMBIENT=true`, as set by the `ambient` profile); set it to `false` to turn this behavior off. See [`ENABLE_INGRESS_WAYPOINT_ROUTING`](/docs/reference/commands/pilot-discovery/#enable-ingress-waypoint-routing) in the pilot-discovery environment reference.
 
 ### Configure a service to use a specific waypoint
 
