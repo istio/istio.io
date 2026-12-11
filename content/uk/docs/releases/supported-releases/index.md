@@ -53,6 +53,8 @@ test: n/a
 
 {{< support_status_table >}}
 
+Версія Gateway API вказує версію [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/), для якої зібрано та протестовано кожен реліз Istio.
+
 ## Підтримувані релізи без відомих загальних вразливостей (CVE) {#supported-releases-without-known-common-vulnerabilities-and-exposures-cves}
 
 {{< warning >}}
@@ -61,10 +63,9 @@ Istio не гарантує, що мінорні релізи, які виход
 
 | Мінорні релізи | Виправлені версії без відомих CVE |
 |----------------|-----------------------------------|
-| 1.31.x         | 1.31.0+                           |
-| 1.30.x         | 1.30.0+                           |
-| 1.29.x         | 1.29.2+                           |
-| 1.28.x         | 1.28.6+                           |
+| 1.32.x         | 1.32.1+                           |
+| 1.31.x         | 1.31.5+                           |
+| 1.30.x         | 1.30.9+                           |
 
 ## Підтримувані версії Envoy {#supported-envoy-versions}
 
@@ -74,9 +75,8 @@ Data plane Istio базується на [Envoy](https://github.com/envoyproxy/e
 
 | Версія Istio  | Гілка релізу Envoy |
 |---------------|--------------------|
+| 1.32.x        | release/v1.40      |
 | 1.31.x        | release/v1.39      |
 | 1.30.x        | release/v1.38      |
-| 1.29.x        | release/v1.37      |
-| 1.28.x        | release/v1.36      |
 
 Ви можете знайти точний коміт Envoy, який використовується Istio [в репозиторії `istio/proxy`](https://github.com/istio/proxy/blob/{{< source_branch_name >}}/WORKSPACE#L26): шукайте змінну `ENVOY_SHA`.

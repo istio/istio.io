@@ -7,6 +7,10 @@ keywords: [Istio,Helm,Container Registry]
 ---
 
 {{< warning >}}
+16 грудня 2026 року о 15:00 UTC ми остаточно припинимо роботу `gcr.io/istio-release`, `registry.istio.io/release` і `https://istio-release.storage.googleapis.com/`. Див. [Дії для користувачів Google Container Registry до 16 грудня 2026 року: тести «scream» та перехід на AWS](../retirement-of-gcp/), щоб дізнатися більше.
+{{< /warning >}}
+
+{{< warning >}}
 Інформацію в цьому дописі оновлено. Див. [Оновлення щодо міграції нашого реєстру контейнерів](../retirement-of-gcr.io-follow-up/) для отримання останніх рекомендацій.
 {{< /warning >}}
 

@@ -10,7 +10,7 @@ owner: istio/wg-security-maintainers
 test: yes
 ---
 
-Це завдання показує, як налаштувати політику авторизації Istio для забезпечення доступу на основі JSON Web Token (JWT). Політика авторизації Istio підтримує як рідкові типи JWT, так і типи списків рядків.
+Це завдання показує, як налаштувати політику авторизації Istio для забезпечення доступу на основі JSON Web Token (JWT). Політика авторизації Istio підтримує заявки JWT типу «рядок», списки рядків і рядки зі значеннями, розділеними пробілами.
 
 ## Перед початком {#before-you-begin}
 
@@ -168,10 +168,111 @@ test: yes
     403
     {{< /text >}}
 
+## Дозвіл запитів з дійсним JWT і заявками, розділеними пробілами {#allow-requests-with-valid-jwt-and-space-delimited-claims}
+
+Деякі заявки JWT кодують кілька значень як один рядок, розділений пробілами, а не як масив JSON. Відомий приклад — заявка OAuth2 `scope`, яку [RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749#section-3.3) визначає як список значень, розділених пробілами.
+
+Istio завжди обробляє заявки `scope` і `permission` як розділені пробілами та розбиває їх на окремі значення, з якими можуть зіставлятися політики авторизації. Щоб так само обробляти інші власні заявки, явно додайте їх до поля `spaceDelimitedClaims` у `JWTRule`. Без цього поля значення власної заявки на кшталт `"admin editor"` зіставляється як один точний рядок.
+
+{{< text json >}}
+{"iss": "testing@secure.istio.io", "roles": "admin editor"}
+{{< /text >}}
+
+1. Завантажте скрипт для створення JWT і ключ підпису:
+
+    {{< text bash >}}
+    $ wget --no-verbose {{< github_file >}}/security/tools/jwt/samples/gen-jwt.py
+    $ wget --no-verbose {{< github_file >}}/security/tools/jwt/samples/key.pem
+    {{< /text >}}
+
+    {{< tip >}}
+    Якщо бібліотеку [jwcrypto](https://pypi.org/project/jwcrypto) ще не встановлено у вашій системі, завантажте її.
+    {{< /tip >}}
+
+1. Наведена нижче команда оновлює політику автентифікації запитів `jwt-example`, указуючи, що заявка `roles` розділена пробілами:
+
+    {{< text syntax="bash" expandlinks="false" >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: security.istio.io/v1
+    kind: RequestAuthentication
+    metadata:
+      name: "jwt-example"
+      namespace: foo
+    spec:
+      selector:
+        matchLabels:
+          app: httpbin
+      jwtRules:
+      - issuer: "testing@secure.istio.io"
+        jwksUri: "{{< github_file >}}/security/tools/jwt/samples/jwks.json"
+        spaceDelimitedClaims: ["roles"]
+    EOF
+    {{< /text >}}
+
+    {{< warning >}}
+    Без `spaceDelimitedClaims` значення на кшталт `"admin editor"` обробляється як один непрозорий рядок. Політика авторизації, яка вимагає `admin`, не зіставить його, тому запити буде відхилено, навіть якщо токен містить потрібне значення.
+    {{< /warning >}}
+
+1. Наведена нижче команда оновлює політику авторизації `require-jwt`, вимагаючи, щоб заявка `roles` містила значення `admin`:
+
+    {{< text syntax="bash" expandlinks="false" >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: security.istio.io/v1
+    kind: AuthorizationPolicy
+    metadata:
+      name: require-jwt
+      namespace: foo
+    spec:
+      selector:
+        matchLabels:
+          app: httpbin
+      action: ALLOW
+      rules:
+      - from:
+        - source:
+           requestPrincipals: ["testing@secure.istio.io/testing@secure.istio.io"]
+        when:
+        - key: request.auth.claims[roles]
+          values: ["admin"]
+    EOF
+    {{< /text >}}
+
+1. Отримайте JWT зі значенням `"admin editor"` у заявці `roles`:
+
+    {{< text bash >}}
+    $ TOKEN_ROLES=$(python3 ./gen-jwt.py ./key.pem --claims "roles:admin editor")
+    {{< /text >}}
+
+1. Переконайтеся, що запит із цим JWT дозволено, оскільки заявка `roles`, розділена пробілами, містить `admin`:
+
+    {{< text bash >}}
+    $ kubectl exec "$(kubectl get pod -l app=curl -n foo -o jsonpath={.items..metadata.name})" -c curl -n foo -- curl "http://httpbin.foo:8000/headers" -sS -o /dev/null -H "Authorization: Bearer $TOKEN_ROLES" -w "%{http_code}\n"
+    200
+    {{< /text >}}
+
+1. Отримайте JWT, заявка `roles` якого не містить `admin`:
+
+    {{< text bash >}}
+    $ TOKEN_NO_ADMIN=$(python3 ./gen-jwt.py ./key.pem --claims "roles:editor")
+    {{< /text >}}
+
+1. Переконайтеся, що запит відхилено:
+
+    {{< text bash >}}
+    $ kubectl exec "$(kubectl get pod -l app=curl -n foo -o jsonpath={.items..metadata.name})" -c curl -n foo -- curl "http://httpbin.foo:8000/headers" -sS -o /dev/null -H "Authorization: Bearer $TOKEN_NO_ADMIN" -w "%{http_code}\n"
+    403
+    {{< /text >}}
+
 ## Очищення {#clean-up}
 
 Видалити простір імен `foo`:
 
 {{< text bash >}}
 $ kubectl delete namespace foo
+{{< /text >}}
+
+Якщо ви завантажили `gen-jwt.py` і `key.pem` для розділу про заявки, розділені пробілами, видаліть їх:
+
+{{< text bash >}}
+$ rm -f ./gen-jwt.py ./key.pem
 {{< /text >}}

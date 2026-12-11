@@ -134,6 +134,10 @@ ztunnel-c2z4s                    1/1     Running   0          10m
 
 ## Видалення {#uninstall}
 
+{{< warning >}}
+Перш ніж видаляти Istio, вилучіть усі робочі навантаження з панелі даних ambient, поки ztunnel та CNI Istio ще працюють. Приберіть мітку `istio.io/dataplane-mode=ambient` із залучених просторів імен та окремо позначених podʼів. Приклад наведено в розділі [Вилучення простору імен із панелі даних ambient](/docs/ambient/getting-started/cleanup/#remove-the-namespace-from-the-ambient-data-plane). Видалення ztunnel або CNI Istio не прибирає наявні правила перенаправлення трафіку з залучених podʼів, що може порушити їхнє мережеве зʼєднання.
+{{< /warning >}}
+
 Ви можете видалити Istio та його компоненти, видаливши чарти встановлені вище.
 
 1. Перегляньте всі чарти Istio, встановлені в просторі імен `istio-system`:

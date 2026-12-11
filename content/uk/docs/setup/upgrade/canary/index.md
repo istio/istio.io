@@ -13,6 +13,8 @@ test: no
 
 ## Перед оновленням {#before-you-upgrade}
 
+Завантажте [релізи Istio](/docs/setup/additional-setup/download-istio-release/) для встановленої та цільової версій, щоб перед початком оновлення мати відповідні бінарні файли `istioctl`.
+
 Перед оновленням Istio рекомендується виконати команду `istioctl x precheck`, щоб переконатися, що оновлення сумісне з вашим середовищем.
 
 {{< text bash >}}
@@ -127,11 +129,11 @@ $ istioctl proxy-status | grep "\.test-ns "
 
 {{< boilerplate revision-tags-usage >}}
 
-1. Встановіть дві ревізії панелі управління:
+1. Встановіть дві ревізії панелі управління за допомогою бінарного файлу `istioctl` відповідного релізу для кожної ревізії:
 
     {{< text bash >}}
-    $ istioctl install --revision={{< istio_previous_version_revision >}}-1 --set profile=minimal --skip-confirmation
-    $ istioctl install --revision={{< istio_full_version_revision >}} --set profile=minimal --skip-confirmation
+    $ ./istio-{{< istio_previous_version >}}.1/bin/istioctl install --revision={{< istio_previous_version_revision >}}-1 --set profile=minimal --skip-confirmation
+    $ ./istio-{{< istio_full_version >}}/bin/istioctl install --revision={{< istio_full_version_revision >}} --set profile=minimal --skip-confirmation
     {{< /text >}}
 
 2. Створіть мітки `stable` та `canary` ревізій і асоціюйте їх з відповідними ревізіями:

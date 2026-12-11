@@ -159,13 +159,13 @@ Istio має [опцію встановлення](/docs/reference/config/istio.
         "Accept": "*/*",
         "Host": "httpbin.org",
         ...
-        "X-Envoy-Decorator-Operation": "httpbin.org:80/*",
+        "X-Envoy-Attempt-Count": "1",
         ...
       }
     }
     {{< /text >}}
 
-    Зверніть увагу на заголовки, додані sidecar проксі Istio: `X-Envoy-Decorator-Operation`.
+    Зверніть увагу на заголовки `X-Envoy-*`, додані sidecar-проксі Istio.
 
 3.  Перевірте журнал sidecar проксі для `SOURCE_POD`:
 

@@ -9,9 +9,9 @@ owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-{{<warning>}}
+{{< warning >}}
 Цей приклад не працює в Minikube.
-{{</warning>}}
+{{< /warning >}}
 
 Задача [Доступ до зовнішніх сервісів](/docs/tasks/traffic-management/egress/egress-control) показує, як налаштувати Istio для дозволу доступу до зовнішніх HTTP і HTTPS сервісів з застосунків всередині мережі. Там зовнішні сервіси викликаються безпосередньо з клієнтського sidecar. Цей приклад також демонструє, як налаштувати Istio для виклику зовнішніх сервісів, хоча цього разу непрямо через спеціалізований _egress gateway_ сервіс.
 
@@ -41,7 +41,7 @@ Istio використовує [ingress та egress gateways](/docs/reference/co
     {{< /text >}}
 
     {{< tip >}}
-    You can use any pod with `curl` installed as a test source.
+    Ви можете використовувати будь-який pod з встановленим `curl` як тестове джерело.
     {{< /tip >}}
 
 *   Встановіть змінну оточення `SOURCE_POD` на імʼя вашого вихідного podʼа:
@@ -308,7 +308,7 @@ EOF
     ...
     {{< /text >}}
 
-    The output should be the same as in the step 2.
+    Результат має бути таким самим, як на кроці 2.
 
 6)  Перевірте журнал podʼа egress gateway на наявність рядка, що відповідає нашому запиту.
 

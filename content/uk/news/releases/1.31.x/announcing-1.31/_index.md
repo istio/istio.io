@@ -73,7 +73,7 @@ Istio тепер реалізує функцію Gateway API `AllowInsecureFallb
 
 - **Мульти-цільове отримання даних Prometheus.** Нова анотація podʼа `prometheus.istio.io/scrape-targets` дозволяє користувачам оголошувати кілька точок доступу метрик застосунку на pod як розділений комами список `port:path`. Pilot-agent перевіряє їх одночасно та обʼєднує вивід.
 - **Безпечні порти метрик.** Нові змінні оточення `ENVOY_SECURE_METRICS_PORT` та `ENVOY_SECURE_MERGED_METRICS_PORT` експонують mTLS-захищені точки доступу Prometheus на кожному sidecar-проксі.
-- **Перемикач обʼєднання статистики Envoy.** `PILOT_AGENT_MERGE_ENVOY_STATS` можна встановити у `false` для вимкнення обʼєднання статистики Envoy у ендпоінт статистики агента.
+- **Перемикач обʼєднання статистики Envoy.** `PILOT_AGENT_MERGE_ENVOY_STATS` можна встановити у `false`, щоб вимкнути обʼєднання статистики Envoy у точці доступу статистики агента.
 
 ### Ще багато іншого {#plus-much-more}
 

@@ -22,6 +22,16 @@ next: /docs/ambient/install/multicluster/before-you-begin
 
 ### Відомі обмеження {#known-limitations}
 
+#### Взаємодія з розгортаннями sidecar {#interoperability-with-sidecar-deployments}
+
+Увімкнення ambient multicluster разом із розгортаннями sidecar має кілька проблем. Відомі проблеми відстежуються за [міткою migrate-sidecar-to-ambient](https://github.com/istio/istio/issues?q=is%3Aissue+state%3Aopen+label%3Amigrate-sidecar-to-ambient).
+
+{{< warning >}}
+Якщо ви хочете спробувати поєднати ambient multicluster із розгортаннями sidecar, ми будемо вдячні за відгуки, повідомлення про помилки та виправлення. Однак наразі ми не рекомендуємо вмикати ambient multicluster у наявному промисловому розгортанні sidecar.
+
+Ми працюємо над документацією щодо безпечного ввімкнення ambient multicluster у наявних розгортаннях sidecar. Ви можете висловити зацікавленість і стежити за перебігом роботи в [#61746](https://github.com/istio/istio/issues/61746).
+{{< /warning >}}
+
 #### Обмеження топології мережі {#network-topology-restrictions}
 
 Конфігурації мультикластера в одній мережі не тестувалися і можуть бути несправними:
@@ -65,12 +75,6 @@ next: /docs/ambient/install/multicluster/before-you-begin
 - При перемиканні на віддалену мережу одна точка доступу у віддаленій мережі може отримати непропорційну кількість запитів через мультиплексування HTTP-запитів та обʼєднання зʼєднань
 - Дуже схожа проблема наразі існує і для режиму sidecar
 - Вирішення цієї проблеми відстежується [тут](https://github.com/istio/istio/issues/58039)
-
-#### Обмеження шлюзу {#gateway-limitations}
-
-Шлюзи схід-захід Ambient наразі підтримують лише meshed mTLS трафік:
-
-- Наразі не можна експонувати `istiod` через мережі, використовуючи шлюзи схід-захід Ambient. Ви все ще можете використовувати класичний шлюз e/w для цього.
 
 {{< tip >}}
 Якщо мультикластер Ambient розвиватиметься, багато з цих обмежень будуть усунені. Перевірте [примітки до випуску Istio](https://istio.io/latest/news/) для отримання оновлень щодо можливостей мультикластера Ambient.
