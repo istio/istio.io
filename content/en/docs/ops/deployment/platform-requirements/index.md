@@ -31,10 +31,10 @@ When using the `iptables` backend (the default), the following kernel modules ar
 | `iptable_nat` |  |
 | `iptable_raw` | Only needed for `DNS` interception in sidecar mode |
 | `xt_REDIRECT` |  |
-| `xt_connmark` | Needed for ambient dataplane mode, and sidecar dataplane mode with `TPROXY` interception (default) |
+| `xt_connmark` | Needed for ambient dataplane mode, and sidecar dataplane mode with `TPROXY` interception (the default sidecar interception mode is `REDIRECT`) |
 | `xt_conntrack` |  |
 | `xt_CT` | Needed for `DNS` interception with the `iptables` backend |
-| `xt_mark` | Needed for ambient dataplane mode, and sidecar dataplane mode with `TPROXY` interception (default) |
+| `xt_mark` | Needed for ambient dataplane mode, and sidecar dataplane mode with `TPROXY` interception (the default sidecar interception mode is `REDIRECT`) |
 | `xt_owner` |  |
 | `xt_tcpudp` |  |
 | `xt_multiport` |  |
