@@ -1681,7 +1681,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><a href='#pilot-enable-eds-debounce'><code>PILOT_ENABLE_EDS_DEBOUNCE</code></a></td>
 <td>Boolean</td>
 <td><code>true</code></td>
-<td>If enabled, Pilot will include EDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. EDS pushes may be delayed, but there will be fewer pushes. By default this is enabled</td>
+<td>If enabled, Pilot will include EDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. EDS pushes may be delayed, but there will be fewer pushes. By default this is enabled. If disabled, EDS pushes are sent immediately; EDS updates that arrive while an EDS push is in progress are merged into a single push that is sent as soon as the in-progress push completes.</td>
 </tr>
 <tr id='pilot-enable-eds-for-headless-services'>
 <td><a href='#pilot-enable-eds-for-headless-services'><code>PILOT_ENABLE_EDS_FOR_HEADLESS_SERVICES</code></a></td>
@@ -1837,7 +1837,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><a href='#pilot-enable-wds-debounce'><code>PILOT_ENABLE_WDS_DEBOUNCE</code></a></td>
 <td>Boolean</td>
 <td><code>true</code></td>
-<td>If enabled, Pilot will include WDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. WDS pushes may be delayed, but there will be fewer pushes. By default this is enabled</td>
+<td>If enabled, Pilot will include WDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. WDS pushes may be delayed, but there will be fewer pushes. By default this is enabled. If disabled, WDS pushes are sent immediately; WDS updates that arrive while a WDS push is in progress are merged into a single push that is sent as soon as the in-progress push completes.</td>
 </tr>
 <tr id='pilot-enable-workload-entry-autoregistration'>
 <td><a href='#pilot-enable-workload-entry-autoregistration'><code>PILOT_ENABLE_WORKLOAD_ENTRY_AUTOREGISTRATION</code></a></td>

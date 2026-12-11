@@ -9318,7 +9318,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><a href='#pilot-enable-eds-debounce'><code>PILOT_ENABLE_EDS_DEBOUNCE</code></a></td>
 <td>Boolean</td>
 <td><code>true</code></td>
-<td>If enabled, Pilot will include EDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. EDS pushes may be delayed, but there will be fewer pushes. By default this is enabled</td>
+<td>If enabled, Pilot will include EDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. EDS pushes may be delayed, but there will be fewer pushes. By default this is enabled. If disabled, EDS pushes are sent immediately; EDS updates that arrive while an EDS push is in progress are merged into a single push that is sent as soon as the in-progress push completes.</td>
 </tr>
 <tr id='pilot-enable-eds-for-headless-services'>
 <td><a href='#pilot-enable-eds-for-headless-services'><code>PILOT_ENABLE_EDS_FOR_HEADLESS_SERVICES</code></a></td>
@@ -9474,7 +9474,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><a href='#pilot-enable-wds-debounce'><code>PILOT_ENABLE_WDS_DEBOUNCE</code></a></td>
 <td>Boolean</td>
 <td><code>true</code></td>
-<td>If enabled, Pilot will include WDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. WDS pushes may be delayed, but there will be fewer pushes. By default this is enabled</td>
+<td>If enabled, Pilot will include WDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. WDS pushes may be delayed, but there will be fewer pushes. By default this is enabled. If disabled, WDS pushes are sent immediately; WDS updates that arrive while a WDS push is in progress are merged into a single push that is sent as soon as the in-progress push completes.</td>
 </tr>
 <tr id='pilot-enable-workload-entry-autoregistration'>
 <td><a href='#pilot-enable-workload-entry-autoregistration'><code>PILOT_ENABLE_WORKLOAD_ENTRY_AUTOREGISTRATION</code></a></td>
@@ -9859,6 +9859,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <tr><td><code>num_outgoing_retries</code></td><td><code>Sum</code></td><td>Number of outgoing retry requests (e.g. to a token exchange server, CA, etc.)</td></tr>
 <tr><td><code>pilot_conflict_inbound_listener</code></td><td><code>LastValue</code></td><td>Number of conflicting inbound listeners.</td></tr>
 <tr><td><code>pilot_conflict_outbound_listener_tcp_over_current_tcp</code></td><td><code>LastValue</code></td><td>Number of conflicting tcp listeners with current tcp listener.</td></tr>
+<tr><td><code>pilot_debounce_bypass_events</code></td><td><code>Distribution</code></td><td>Number of events merged into each push that bypassed debouncing (PILOT_ENABLE_EDS_DEBOUNCE or PILOT_ENABLE_WDS_DEBOUNCE set to false), labeled by type (eds or wds).</td></tr>
 <tr><td><code>pilot_debounce_time</code></td><td><code>Distribution</code></td><td>Delay in seconds between the first config enters debouncing and the merged push request is pushed into the push queue (includes pushcontext_init_seconds).</td></tr>
 <tr><td><code>pilot_destrule_subsets</code></td><td><code>LastValue</code></td><td>Duplicate subsets across destination rules for same host</td></tr>
 <tr><td><code>pilot_dns_cluster_without_endpoints</code></td><td><code>LastValue</code></td><td>DNS clusters without endpoints caused by the endpoint field in STRICT_DNS type cluster is not set or the corresponding subset cannot select any endpoint</td></tr>
