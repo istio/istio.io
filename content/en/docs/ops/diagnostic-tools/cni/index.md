@@ -18,7 +18,7 @@ based on `PodSpec`.
 The plugin runs in the container runtime process space, so you can see CNI log entries in the `kubelet` log.
 To make debugging easier, the CNI plugin also sends its log to the `istio-cni-node` DaemonSet.
 
-The default log level for the CNI plugin is `info`. To get more detailed log output, you can change the level by editing the `values.cni.logLevel` installation option and restarting the CNI DaemonSet pod.
+The default log level for the CNI plugin is `info`. To get more detailed log output, set the `values.cni.logging.level` installation option (for example, to `cni-plugin:debug`), which overrides `values.global.logging.level` for the CNI DaemonSet, and restart the CNI DaemonSet pod. The older `values.cni.logLevel` option is deprecated and has no effect.
 
 The Istio CNI DaemonSet pod log also provides information about CNI plugin installation,
 and [race condition repairing](/docs/setup/additional-setup/cni/#race-condition--mitigation).
