@@ -260,6 +260,7 @@ La palabra clave `All` se puede especificar como el valor para `allowedRoutes.na
 La siguiente `Gateway` permitiría que los recursos en un namespace llamado "cross-namespace-waypoint-consumer" usen esta `egress-gateway`. Para una guía completa paso a paso sobre cómo usar un waypoint como gateway de salida, consulta [Gateways de salida](/es/docs/ambient/usage/egress-gateway/).
 
 {{< text syntax=yaml >}}
+apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: egress-gateway
