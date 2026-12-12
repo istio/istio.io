@@ -69,7 +69,7 @@ Istio simplifica el enrutamiento del tráfico y la configuración a nivel de ser
 {{< feature_block header="Múltiples modos de implementación" image="deployment-modes.svg" >}}
 Istio ofrece dos modos de data plane para que los usuarios elijan. Implemente con el nuevo modo ambient para un ciclo de vida operativo de la aplicación simplificado o con sidecars tradicionales para configuraciones complejas.
 
-<a class="btn" href="/es/docs/overview/data plane-modes/">Más información sobre los modos del data plane</a>
+<a class="btn" href="/es/docs/overview/dataplane-modes/">Más información sobre los modos del data plane</a>
 {{< /feature_block>}}
 
 {{< feature_block header="Impulsado por Envoy" image="envoy.svg" >}}
