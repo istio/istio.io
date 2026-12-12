@@ -54,10 +54,10 @@ spec:
   rules:
   - from:
     - source:
-      namespaces: ["dev"]
+        namespaces: ["dev"]
     to:
     - operation:
-      methods: ["POST"]
+        methods: ["POST"]
 {{< /text >}}
 
 If you have both `targetRef` and `selector` in the policy, this message will not occur. For example:
