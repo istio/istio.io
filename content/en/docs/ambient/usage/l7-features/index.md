@@ -48,7 +48,7 @@ Without a waypoint installed, you can only use [Layer 4 security policies](/docs
 
 ### Considerations for authorization policies {#considerations}
 
-In ambient mode, authorization policies can either be *targeted* (for ztunnel enforcement) or *attached* (for waypoint enforcement). For an authorization policy to be attached to a waypoint it must have a `targetRef` which refers to the waypoint, or a Service which uses that waypoint.
+In ambient mode, authorization policies can either be *targeted* (for ztunnel enforcement) or *attached* (for waypoint enforcement). For waypoint enforcement, use `targetRefs` to attach policies to supported resources, such as the `Gateway` defining the waypoint, or a `Service` which uses that waypoint. With experimental HTTPRoute authorization enabled, you can also [attach a policy to an HTTPRoute](#attach-to-an-httproute).
 
 The ztunnel cannot enforce L7 policies. If a policy with rules matching L7 attributes is targeted with a workload selector (rather than attached with a `targetRef`), such that it is enforced by a ztunnel, it will fail safe by becoming a `DENY` policy.
 
@@ -76,7 +76,7 @@ Extension configurations are considered policy by the Gateway API definition.
 
 ## Scoping routes or policies
 
-A route or policy can be scoped to apply to all traffic traversing a waypoint proxy, or only specific services.
+A route or policy can be scoped to apply to all traffic traversing a waypoint proxy, or only specific services. An authorization policy can also be scoped to requests matching a specific `HTTPRoute`.
 
 ### Attach to the entire waypoint proxy
 
@@ -132,3 +132,69 @@ spec:
       port: 9080
       weight: 10
 {{< /text >}}
+
+### Attach to an HTTPRoute
+
+{{< warning >}}
+HTTPRoute-targeted authorization is experimental and requires `ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true` on `istiod`. Use a control plane version that supports this feature for waypoints, and enable it on each revision managing the affected waypoints before applying these policies.
+{{< /warning >}}
+
+To authorize requests matching a particular route, set `kind: HTTPRoute` and `group: gateway.networking.k8s.io` in the authorization policy's `targetRefs`. The policy and route must be in the same namespace. Only the `ALLOW` and `DENY` actions are supported, and a policy targeting HTTPRoutes cannot also target resources of other kinds.
+
+The route must be attached to a supported parent and processed by a waypoint. For example, the `reviews` route above attaches to the `reviews` Service; that Service must be enrolled to use a waypoint. Attaching an authorization policy to a route does not deploy a waypoint or enroll a Service.
+
+The following policy allows requests from the `productpage` service account in the `default` namespace when they match the `reviews` HTTPRoute:
+
+{{< text yaml >}}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: reviews-route
+  namespace: default
+spec:
+  targetRefs:
+  - kind: HTTPRoute
+    group: gateway.networking.k8s.io
+    name: reviews
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        serviceAccounts: ["default/productpage"]
+{{< /text >}}
+
+If there are no other applicable `ALLOW` policies, requests matching this route from other service accounts are denied. Requests that do not match this route are unaffected by this policy.
+
+The policy applies to all rules and matches within the targeted HTTPRoute, not to an individual rule or backend. In this example, it applies whether the route selects `reviews-v1` or `reviews-v2`. If the route is attached to multiple supported parents, the policy follows the route; it is not limited to one parent.
+
+#### Combine route policies with service and waypoint policies
+
+Route policies use the same additive authorization semantics as other Istio authorization policies:
+
+* A matching `DENY` policy denies the request, whether attached to the route or otherwise applicable to the request.
+* If any applicable `ALLOW` policies exist, matching any one of them is sufficient to pass the `ALLOW` check. Route-level `ALLOW` policies are combined with applicable service- and waypoint-level `ALLOW` policies, not checked as an additional requirement.
+* If no applicable `ALLOW` policies exist, the request passes the `ALLOW` check. Existing `CUSTOM` authorization still applies.
+
+For example, the waypoint-wide `view-only` policy above allows `GET` requests from the `default` and `istio-system` namespaces. Adding the `reviews-route` policy does **not** restrict those requests to the `productpage` service account. Instead, it additionally allows that service account to use other methods on the `reviews` route, unless an applicable policy denies them.
+
+To deny `POST` requests on this route even when another `ALLOW` policy permits them, attach a separate `DENY` policy:
+
+{{< text yaml >}}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: reviews-route-deny-post
+  namespace: default
+spec:
+  targetRefs:
+  - kind: HTTPRoute
+    group: gateway.networking.k8s.io
+    name: reviews
+  action: DENY
+  rules:
+  - to:
+    - operation:
+        methods: ["POST"]
+{{< /text >}}
+
+Route-targeted policies do not secure other routes or traffic that bypasses the waypoint. Use service- or waypoint-scoped policies for a baseline that applies across routes, and [require traffic to traverse the waypoint](/docs/ambient/usage/waypoint/#require-waypoint) when enforcing Layer 7 access control.
