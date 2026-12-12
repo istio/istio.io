@@ -82,13 +82,13 @@ $ kubectl get authorizationpolicy -A --no-headers | while read ns name rest; do
   done
 {{< /text >}}
 
-Перевірте наявність ресурсів `PeerAuthentication` з `mode: DISABLE`, ці несумісні з режимом ambient:
+Перевірте наявність ресурсів `PeerAuthentication` з `mode: DISABLE`. Режим ambient обробляє їх так само, як `PERMISSIVE`, тому вони більше не вимикають mTLS:
 
 {{< text syntax=bash snip_id=none >}}
 $ kubectl get peerauthentication -A -o yaml | grep -A2 "mtls:"
 {{< /text >}}
 
-Будь-який `PeerAuthentication` з `mode: DISABLE` має бути видалений або змінений перед міграцією, оскільки режим ambient завжди примушує mTLS між робочими навантаженнями mesh.
+Будь-яке робоче навантаження, яке покладається на `mode: DISABLE` для отримання незашифрованого трафіку від інших робочих навантажень mesh, потрібно змінити перед міграцією, оскільки режим ambient завжди використовує mTLS між робочими навантаженнями mesh.
 
 Ресурси `PeerAuthentication` з `mode: STRICT` або `mode: PERMISSIVE` не є блокерами, але вони стають зайвими після міграції: режим ambient примушує mTLS через ztunnel незалежно від цих політик. Ви можете безпечно видалити їх після завершення міграції.
 

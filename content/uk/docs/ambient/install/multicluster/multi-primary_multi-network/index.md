@@ -49,7 +49,7 @@ $ kubectl --context="${CTX_CLUSTER1}" label namespace istio-system topology.isti
 
 {{< text bash >}}
 $ cat <<EOF > cluster1.yaml
-apiVersion: insall.istio.io/v1alpha1
+apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
   profile: ambient
@@ -198,7 +198,7 @@ $ kubectl --context="${CTX_CLUSTER2}" get namespace istio-system && \
 
 {{< text bash >}}
 $ cat <<EOF > cluster2.yaml
-apiVersion: insall.istio.io/v1alpha1
+apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
   profile: ambient
@@ -322,9 +322,9 @@ NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AG
 istio-eastwestgateway   LoadBalancer   10.0.12.121   34.122.91.98   ...       51s
 {{< /text >}}
 
-## Увімкнення виявлення точок доступу {#enable-endpoint-discovery}
+## Увімкнення виявлення сервісів між кластерами {#enable-endpoint-discovery}
 
-Встановіть віддалений секрет у `cluster2`, який надає доступ до API-сервера `cluster1`.
+Віддалені секрети дають кожній панелі управління змогу виявляти сервіси в іншому кластері. Встановіть віддалений секрет у `cluster2`, який надає доступ до API-сервера `cluster1`.
 
 {{< text bash >}}
 $ istioctl create-remote-secret \

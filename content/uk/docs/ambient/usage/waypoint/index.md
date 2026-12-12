@@ -321,7 +321,7 @@ $ kubectl get service reviews -o jsonpath='{.status.conditions}'
 Ключове слово `All` можна вказати як значення для `allowedRoutes.namespaces.from`, щоб дозволити маршрути з будь-якого простору імен.
 {{< /tip >}}
 
-Наступний `Gateway` дозволить ресурсам у просторі імен з назвою "cross-namespace-waypoint-consumer" використовувати цей `egress-gateway`:
+Наступний `Gateway` дозволить ресурсам у просторі імен з назвою "cross-namespace-waypoint-consumer" використовувати цей `egress-gateway`. Повний покроковий посібник із використання waypoint як шлюзу egress наведено в розділі [Шлюзи egress](/docs/ambient/usage/egress-gateway/).
 
 {{< text syntax=yaml >}}
 apiVersion: gateway.networking.k8s.io/v1

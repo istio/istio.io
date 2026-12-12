@@ -33,7 +33,9 @@ cluster2     istio-system/istio-remote-secret-cluster2     synced     istiod-7b7
 
 ## Розгортання `HelloWorld` Service {#deploy-the-helloworld-service}
 
-Щоб зробити сервіс `HelloWorld` доступним для виклику з будь-якого кластера, пошук DNS повинен бути успішним у кожному кластері (детальніше див. [моделі розгортання](/docs/ops/deployment/deployment-models#dns-with-multiple-clusters)). Ми вирішимо цю проблему, розгорнувши сервіс `HelloWorld` у кожному кластері мережі.
+DNS-сервер кожного кластера визначає імена сервісів за ресурсами Kubernetes `Service`, наявними в цьому кластері. Перш ніж надіслати запит, pod `curl` має отримати локальну віртуальну IP-адресу сервісу `HelloWorld`; після цього Istio може спрямувати запит до робочих навантажень в обох кластерах. Тому сервіс `HelloWorld` потрібно розгорнути в обох кластерах, навіть якщо в одному з них немає локальних podʼів `HelloWorld`.
+
+Замість Kubernetes `Service` можна використовувати `ServiceEntry`, але він не налаштовує DNS Kubernetes. Тому DNS потрібно налаштувати вручну або через [проксіювання DNS Istio з автоматичним виділенням адрес](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation). У цьому посібнику використовуються Kubernetes Services. Докладніше див. [DNS у кількох кластерах](/docs/ops/deployment/deployment-models#dns-with-multiple-clusters).
 
 {{< tip >}}
 Перед продовженням переконайтеся, що простори імен istio-system в обох кластерах мають `istio.io/topology-network`, встановлений на відповідне значення (наприклад, `network1` для `cluster1` і `network2` для `cluster2`).

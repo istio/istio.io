@@ -152,14 +152,14 @@ $ kubectl set env daemonset aws-node -n kube-system POD_SECURITY_GROUP_ENFORCING
 
 {{< /tabset >}}
 
-Однак ці розташування можуть бути перевизначені в K3s, [згідно з документацією K3s](https://docs.k3s.io/cli/server#k3s-server-cli-help). Якщо ви використовуєте K3s з власним, не вбудованим CNI, ви повинні вручну вказати правильні шляхи для цих CNIs, наприклад, `/etc/cni/net.d` — [див. документацію K3s для деталей](https://docs.k3s.io/networking/basic-network-options#custom-cni). Наприклад:
+Однак ці розташування можна перевизначити в K3s, [як зазначено в документації K3s](https://docs.k3s.io/cli/server#k3s-server-cli-help). Якщо ви використовуєте K3s із власним, не вбудованим CNI, K3s не задає шляхи CNI для `containerd`, тому `containerd` використовує стандартні `/etc/cni/net.d` і `/opt/cni/bin`. У цьому випадку не встановлюйте `global.platform=k3s` і задайте шляхи, які використовує ваш CNI. Докладніше див. [документацію K3s](https://docs.k3s.io/networking/basic-network-options#custom-cni). Якщо у файлі `/var/lib/rancher/k3s/agent/etc/containerd/config.toml` на вузлі задано `bin_dir` (або `bin_dirs`) і `conf_dir`, `containerd` використовує саме ці каталоги. Наприклад:
 
 {{< tabset category-name="install-method" >}}
 
 {{< tab name="Helm" category-value="helm" >}}
 
     {{< text syntax=bash >}}
-    $ helm install istio-cni istio/cni -n istio-system --set profile=ambient --wait --set cniConfDir=/var/lib/rancher/k3s/agent/etc/cni/net.d --set cniBinDir=/var/lib/rancher/k3s/data/current/bin/
+    $ helm install istio-cni istio/cni -n istio-system --set profile=ambient --wait --set cniConfDir=/etc/cni/net.d --set cniBinDir=/opt/cni/bin
     {{< /text >}}
 
 {{< /tab >}}
@@ -167,7 +167,7 @@ $ kubectl set env daemonset aws-node -n kube-system POD_SECURITY_GROUP_ENFORCING
 {{< tab name="istioctl" category-value="istioctl" >}}
 
     {{< text syntax=bash >}}
-    $ istioctl install --set profile=ambient --set values.cni.cniConfDir=/var/lib/rancher/k3s/agent/etc/cni/net.d --set values.cni.cniBinDir=/var/lib/rancher/k3s/data/current/bin/
+    $ istioctl install --set profile=ambient --set values.cni.cniConfDir=/etc/cni/net.d --set values.cni.cniBinDir=/opt/cni/bin
     {{< /text >}}
 
 {{< /tab >}}

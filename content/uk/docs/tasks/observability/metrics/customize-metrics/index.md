@@ -15,7 +15,7 @@ Istio генерує телеметрію, яку різні інформаці�
 * [Kiali](/docs/tasks/observability/kiali/)
 * [Prometheus](/docs/tasks/observability/metrics/querying-metrics/)
 
-Стандартно, Istio визначає і генерує набір стандартних метрик (наприклад, `requests_total`), але ви також можете налаштувати їх і створити нові метрики за допомогою [Telemetry API](/docs/tasks/observability/telemetry/).
+Стандартно Istio генерує набір [стандартних метрик](/docs/reference/config/metrics/), наприклад `istio_requests_total`. За допомогою [Telemetry API](/docs/reference/config/telemetry/) можна вмикати та вимикати ці метрики й налаштовувати їхні виміри.
 
 ## Перед початком {#before-you-begin}
 
@@ -25,7 +25,7 @@ Istio генерує телеметрію, яку різні інформаці�
 
 ## Увімкнення власних метрик {#enable-custom-metrics}
 
-Щоб налаштувати метрики телеметрії, наприклад, щоб додати виміри `request_host` і `destination_port` до метрики `requests_total`, що надходить як від шлюзів, так і від sidecar у напрямку вхідного та вихідного трафіку, використовуйте наступне:
+Щоб налаштувати метрики телеметрії, наприклад, додати виміри `request_host` і `destination_port` до метрики `istio_requests_total`, яку генерують шлюзи та sidecar для вхідного й вихідного трафіку, скористайтеся таким прикладом:
 
 {{< text bash >}}
 $ cat <<EOF > ./custom_metrics.yaml

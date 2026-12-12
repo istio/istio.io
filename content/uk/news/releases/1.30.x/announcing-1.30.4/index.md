@@ -19,23 +19,23 @@ aliases:
 
 ### CVE Envoy {#envoy-cves}
 
-- **[CVE-2026-73513](https://nvd.nist.gov/vuln/detail/CVE-2026-73513)**: (оцінка CVSS 7.5): Виправлено heap use-after-free у `oghttp2` при отриманні HTTP/2 трейлерів без прапорця `END_STREAM`.
-- **[CVE-2026-73552](https://nvd.nist.gov/vuln/detail/CVE-2026-73552)**: (оцінка CVSS 7.5): Виправлено помилку, де `safe_regex` не вдавався (fail open) на не-UTF-8 байтах заголовків у політиках RBAC з негативним співпадінням.
-- **[CVE-2026-73512](https://nvd.nist.gov/vuln/detail/CVE-2026-73512)**: (оцінка CVSS 7.5): Виправлено use-after-free у обробнику HTTP датаграм QUIC.
-- **[CVE-2026-73547](https://nvd.nist.gov/vuln/detail/CVE-2026-73547)**: (оцінка CVSS 7.5): Виправлено аномальне завершення у `ext_authz` при обробці CONNECT запитів без заголовка `:path`.
-- **[CVE-2026-73549](https://nvd.nist.gov/vuln/detail/CVE-2026-73549)**: (оцінка CVSS 5.3): Виправлено аномальне завершення для scoped IPv6 клієнтських адрес з HTTP/3.
-- **[CVE-2026-50572](https://nvd.nist.gov/vuln/detail/CVE-2026-50572)**: (оцінка CVSS 5.9): Виправлено use-after-free у `ext_authz` raw HTTP клієнті.
-- **[CVE-2026-73546](https://nvd.nist.gov/vuln/detail/CVE-2026-73546)**: (оцінка CVSS 7.4): Виправлено збережену cross-site scripting вразливість у HTML інтерфейсі статистики.
-- **[CVE-2026-48521](https://nvd.nist.gov/vuln/detail/CVE-2026-48521)**: (оцінка CVSS 5.9): Виправлено null-pointer dereference під час вибору connection-pool HTTP/3 на основі ALPN.
-- **[CVE-2026-73551](https://nvd.nist.gov/vuln/detail/CVE-2026-73551)**: (оцінка CVSS 5.3): Виправлено нормалізацію URL крапки та двокрапки сегментів шляху з параметрами.
-- **[CVE-2026-73511](https://nvd.nist.gov/vuln/detail/CVE-2026-73511)**: (оцінка CVSS 5.3): Виправлено співпадіння шляху для per-segment параметрів.
-- **[CVE-2026-73548](https://nvd.nist.gov/vuln/detail/CVE-2026-73548)**: (оцінка CVSS 7.5): Виправлено cross-user отруєння відповіді на загальних HTTP upgrades.
-- **[CVE-2026-73550](https://nvd.nist.gov/vuln/detail/CVE-2026-73550)**: (оцінка CVSS 7.5): Виправлено вичерпування памʼяті HTTP/2 через відкинуті дубльовані заголовки Host.
-- **[CVE-2026-73553](https://nvd.nist.gov/vuln/detail/CVE-2026-73553)**: (оцінка CVSS 7.5): Виправлено оминання RBAC через `ignore_path_parameters_in_path_matching`.
+- **[CVE-2026-73513](https://nvd.nist.gov/vuln/detail/CVE-2026-73513)**: (оцінка CVSS 7.5): Виправлено використання памʼяті купи після звільнення в `oghttp2` при отриманні трейлерів HTTP/2 без прапорця `END_STREAM`.
+- **[CVE-2026-73552](https://nvd.nist.gov/vuln/detail/CVE-2026-73552)**: (оцінка CVSS 7.5): Виправлено помилку, через яку `safe_regex` міг дозволити доступ замість його блокування для байтів заголовка, що не є UTF-8, у політиках RBAC з негативним зіставленням.
+- **[CVE-2026-73512](https://nvd.nist.gov/vuln/detail/CVE-2026-73512)**: (оцінка CVSS 7.5): Виправлено використання памʼяті після звільнення в обробнику HTTP-датаграм QUIC.
+- **[CVE-2026-73547](https://nvd.nist.gov/vuln/detail/CVE-2026-73547)**: (оцінка CVSS 7.5): Виправлено аварійне завершення `ext_authz` під час обробки запитів CONNECT без заголовка `:path`.
+- **[CVE-2026-73549](https://nvd.nist.gov/vuln/detail/CVE-2026-73549)**: (оцінка CVSS 5.3): Виправлено аварійне завершення для клієнтських IPv6-адрес із зазначеною областю дії з HTTP/3.
+- **[CVE-2026-50572](https://nvd.nist.gov/vuln/detail/CVE-2026-50572)**: (оцінка CVSS 5.9): Виправлено використання памʼяті після звільнення в низькорівневому HTTP-клієнті `ext_authz`.
+- **[CVE-2026-73546](https://nvd.nist.gov/vuln/detail/CVE-2026-73546)**: (оцінка CVSS 7.4): Виправлено збережену міжсайтову скриптову вразливість в HTML-інтерфейсі статистики.
+- **[CVE-2026-48521](https://nvd.nist.gov/vuln/detail/CVE-2026-48521)**: (оцінка CVSS 5.9): Виправлено розіменування нульового вказівника під час вибору пулу зʼєднань HTTP/3 на основі ALPN.
+- **[CVE-2026-73551](https://nvd.nist.gov/vuln/detail/CVE-2026-73551)**: (оцінка CVSS 5.3): Виправлено нормалізацію URL для сегментів шляху з однією або двома крапками, що містять параметри.
+- **[CVE-2026-73511](https://nvd.nist.gov/vuln/detail/CVE-2026-73511)**: (оцінка CVSS 5.3): Виправлено зіставлення шляхів із параметрами окремих сегментів.
+- **[CVE-2026-73548](https://nvd.nist.gov/vuln/detail/CVE-2026-73548)**: (оцінка CVSS 7.5): Виправлено отруєння відповідей між користувачами під час загальних оновлень протоколу HTTP.
+- **[CVE-2026-73550](https://nvd.nist.gov/vuln/detail/CVE-2026-73550)**: (оцінка CVSS 7.5): Виправлено вичерпання памʼяті HTTP/2 через відкинуті дубльовані заголовки Host.
+- **[CVE-2026-73553](https://nvd.nist.gov/vuln/detail/CVE-2026-73553)**: (оцінка CVSS 7.5): Виправлено обхід RBAC через `ignore_path_parameters_in_path_matching`.
 
 ### CVE Istio {#istio-cves}
 
-- [GHSA-qm8v-g4f9-qhjx](https://github.com/istio/istio/security/advisories/GHSA-qm8v-g4f9-qhjx) (оцінка CVSS 6.8, Помірний): `BackendTLSPolicy` не вдається (fails open) до plaintext на sidecar проксі, коли його CA посилання невирішене.
+- [CVE-2026-144418](https://nvd.nist.gov/vuln/detail/CVE-2026-144418) / [GHSA-qm8v-g4f9-qhjx](https://github.com/istio/istio/security/advisories/GHSA-qm8v-g4f9-qhjx) (оцінка CVSS 6.8, середня): `BackendTLSPolicy` допускає незашифрований трафік на sidecar-проксі, якщо посилання на CA неможливо розвʼязати.
 
 ### Інші виправлення безпеки Istio {#other-istio-security-fixes}
 
@@ -75,6 +75,6 @@ aliases:
 
 - **Виправлено** проблему в API Gateway, через яку міжпросторові TLS-посилання `certificateRef` або `caCertificateRef` вирішувалися до перевірки авторизації `ReferenceGrant`, внаслідок чого статус `ResolvedRefs` слухача міг розкривати інформацію про наявність `Secret` або `ConfigMap`, на які посилалися, навіть якщо жоден дозвіл не дозволяв таке посилання. Тепер авторизація виконується першою, повертаючи `RefNotPermitted` для будь-якого посилання між просторами імен, яке не дозволено дозволом. **Подяка**: Про цю проблему повідомив Darryl Jaskolski.
 
-- **Виправлено** уразливість SSRF під час отримання параметра `jwksUri` у методі `RequestAuthentication` istiod. Тепер istiod у стандартному режимі блокує на рівні викливу локальні адреси мережі та відомі адреси метаданих хмарних сервісів (наприклад, `169.254.169.254`) і відхиляє отримані відповіді, які не є дійсними JWKS. Приватні та loopback діапазони залишаються доступними і можуть бути заблоковані за допомогою `BLOCKED_CIDRS_IN_JWKS_URIS`.
+- **Виправлено** прогалину SSRF під час отримання `jwksUri` для `RequestAuthentication` в istiod. Тепер istiod стандартно блокує link-local та відомі адреси метаданих хмар (такі як `169.254.169.254`) на рівні встановлення зʼєднання та відхиляє отримані відповіді, які не є дійсним JWKS. Приватні діапазони та адреси зворотної петлі залишаються доступними і можуть бути заблоковані за допомогою `BLOCKED_CIDRS_IN_JWKS_URIS`.
 
 - **Виправлено** ситуацію, коли кілька анотацій `sidecar.istio.io/*` (`proxyImage`, `bootstrapOverride`, `logLevel`, `componentLogLevel`, `agentLogLevel`) інтерполювалися в шаблони інʼєкції sidecar/gateway без екранування вихідних даних, що могло дозволити спеціально сформованому значенню анотації ввести додаткові поля у згенеровану специфікацію pod або deployment. Тепер ці анотації послідовно екрануються у кожному приймачі шаблону. **Подяка**: Ця вразливість була виявлена та повідомлена `localhost-detect`.

@@ -37,7 +37,6 @@ test: yes
     $ SERVICE_ACCOUNT="<назва службового облікового запису Kubernetes, який ви хочете використовувати для вашої ВМ>"
     $ CLUSTER_NETWORK=""
     $ VM_NETWORK=""
-    $ CLUSTER="Kubernetes"
     {{< /text >}}
 
     {{< /tab >}}
@@ -49,10 +48,9 @@ test: yes
     $ VM_NAMESPACE="<назва вашого простору імен для сервісів>"
     $ WORK_DIR="<тека для сертифікатів>"
     $ SERVICE_ACCOUNT="<назва службового облікового запису Kubernetes, який ви хочете використовувати для вашої ВМ>"
-    $ # Налаштуйте значення для мультикластерної/множинної мережі за потреби
+    $ # За потреби змініть назви мереж
     $ CLUSTER_NETWORK="kube-network"
     $ VM_NETWORK="vm-network"
-    $ CLUSTER="cluster1"
     {{< /text >}}
 
     {{< /tab >}}
@@ -71,6 +69,10 @@ test: yes
 
 Встановіть Istio та експонуйте панель управління в кластері, щоб ваша віртуальна машина могла отримати до неї доступ.
 
+{{< tip >}}
+{{< boilerplate gateway-api-choose >}}
+{{< /tip >}}
+
 1. Створіть специфікацію `IstioOperator` для встановлення.
 
     {{< text syntax="bash yaml" snip_id=setup_iop >}}
@@ -82,38 +84,21 @@ test: yes
     spec:
       values:
         global:
-          meshID: mesh1
-          multiCluster:
-            clusterName: "${CLUSTER}"
           network: "${CLUSTER_NETWORK}"
     EOF
     {{< /text >}}
 
-2. Встановіть Istio.
+1. Встановіть Istio.
 
-    {{< tabset category-name="registration-mode" >}}
-
-    {{< tab name="Стандартно" category-value="default" >}}
-
-    {{< text bash >}}
+    {{< text syntax=bash snip_id=install_istio >}}
     $ istioctl install -f vm-cluster.yaml
     {{< /text >}}
 
-    {{< /tab >}}
+1. Розгорніть шлюз east-west:
 
-    {{< tab name="Автоматичне створення WorkloadEntry" category-value="autoreg" >}}
+    {{< tabset category-name="config-api" >}}
 
-    {{< boilerplate alpha >}}
-
-    {{< text syntax=bash snip_id=install_istio >}}
-    $ istioctl install -f vm-cluster.yaml --set values.pilot.env.PILOT_ENABLE_WORKLOAD_ENTRY_AUTOREGISTRATION=true --set values.pilot.env.PILOT_ENABLE_WORKLOAD_ENTRY_HEALTHCHECKS=true
-    {{< /text >}}
-
-    {{< /tab >}}
-
-    {{< /tabset >}}
-
-3. Розгорніть шлюз east-west:
+    {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
     {{< warning >}}
     Якщо панель управління було встановлено з ревізією, додайте прапорець `--revision rev` до команди `gen-eastwest-gateway.sh`.
@@ -131,7 +116,7 @@ test: yes
 
     {{< tab name="Кілька мереж" category-value="multiple" >}}
 
-    {{< text bash >}}
+    {{< text syntax=bash snip_id=install_eastwest_multinetwork >}}
     $ @samples/multicluster/gen-eastwest-gateway.sh@ \
         --network "${CLUSTER_NETWORK}" | \
         istioctl install -y -f -
@@ -141,7 +126,113 @@ test: yes
 
     {{< /tabset >}}
 
-4. Експонуйте сервіси всередині кластера через шлюз east-west:
+    Ця команда створює сервіс `istio-eastwestgateway` у просторі імен `istio-system`. Запишіть його назву: вона знадобиться для створення файлів віртуальної машини.
+
+    {{< text syntax=bash snip_id=set_eastwest_service >}}
+    $ EASTWEST_GATEWAY_SERVICE="istio-eastwestgateway"
+    {{< /text >}}
+
+    {{< /tab >}}
+
+    {{< tab name="Gateway API" category-value="gateway-api" >}}
+
+    CRD Kubernetes Gateway API типово не встановлені в більшості кластерів Kubernetes, тому встановіть їх перед використанням Gateway API:
+
+    {{< text syntax=bash snip_id=install_crds >}}
+    $ kubectl get crd tlsroutes.gateway.networking.k8s.io &> /dev/null || \
+      { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref={{< k8s_gateway_api_version >}}" | kubectl apply -f -; }
+    {{< /text >}}
+
+    {{< warning >}}
+    Якщо ви використовуєте версійну інсталяцію istiod і не маєте стандартної ревізії або тегу, можливо, потрібно додати мітку `istio.io/rev` до наведеного нижче маніфесту `Gateway`.
+    {{< /warning >}}
+
+    {{< tabset category-name="network-mode" >}}
+
+    {{< tab name="Одна мережа" category-value="single" >}}
+
+    Віртуальній машині потрібно досягати istiod через шлюз, тому `Gateway` відкриває порти виявлення istiod і вебхука як слухачі TLS passthrough:
+
+    {{< text syntax="bash yaml" snip_id=install_eastwest_gtwapi >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: eastwestgateway
+      namespace: istio-system
+    spec:
+      gatewayClassName: istio
+      listeners:
+      - name: tls-istiod
+        port: 15012
+        protocol: TLS
+        tls:
+          mode: Passthrough
+      - name: tls-istiodwebhook
+        port: 15017
+        protocol: TLS
+        tls:
+          mode: Passthrough
+    EOF
+    {{< /text >}}
+
+    {{< /tab >}}
+
+    {{< tab name="Кілька мереж" category-value="multiple" >}}
+
+    Окрім портів istiod, `Gateway` потрібен слухач для передавання міжмережевого трафіку сервісів. Мітка `topology.istio.io/network` позначає шлюз як шлюз із кількома мережами, а параметр `gateway.istio.io/listener-protocol: auto-passthrough` налаштовує Istio на маршрутизацію цього слухача за SNI:
+
+    {{< text syntax="bash yaml" snip_id=install_eastwest_gtwapi_multinetwork >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: eastwestgateway
+      namespace: istio-system
+      labels:
+        topology.istio.io/network: "${CLUSTER_NETWORK}"
+    spec:
+      gatewayClassName: istio
+      listeners:
+      - name: tls-passthrough
+        port: 15443
+        protocol: TLS
+        tls:
+          mode: Passthrough
+          options:
+            gateway.istio.io/listener-protocol: auto-passthrough
+      - name: tls-istiod
+        port: 15012
+        protocol: TLS
+        tls:
+          mode: Passthrough
+      - name: tls-istiodwebhook
+        port: 15017
+        protocol: TLS
+        tls:
+          mode: Passthrough
+    EOF
+    {{< /text >}}
+
+    {{< /tab >}}
+
+    {{< /tabset >}}
+
+    Istio автоматично розгортає шлюз і створює для нього сервіс, названий за ресурсом `Gateway` та його класом. Запишіть його назву: вона знадобиться для створення файлів віртуальної машини.
+
+    {{< text syntax=bash snip_id=set_eastwest_service_gtwapi >}}
+    $ EASTWEST_GATEWAY_SERVICE="eastwestgateway-istio"
+    {{< /text >}}
+
+    {{< /tab >}}
+
+    {{< /tabset >}}
+
+1. Експонуйте сервіси всередині кластера через шлюз east-west:
+
+    {{< tabset category-name="config-api" >}}
+
+    {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
     {{< tabset category-name="network-mode" >}}
 
@@ -159,21 +250,91 @@ test: yes
 
     Експонуйте панель управління:
 
-    {{< text bash >}}
+    {{< text syntax=bash snip_id=expose_istio_multinetwork >}}
     $ kubectl apply -n istio-system -f @samples/multicluster/expose-istiod.yaml@
     {{< /text >}}
 
     Експонуйте сервіси кластера:
 
-    {{< text bash >}}
+    {{< text syntax=bash snip_id=expose_services_multinetwork >}}
     $ kubectl apply -n istio-system -f @samples/multicluster/expose-services.yaml@
     {{< /text >}}
 
     Переконайтеся, що простір імен `istio-system` має мітку з визначеною мережею кластера:
 
-    {{< text bash >}}
+    {{< text syntax=bash snip_id=label_istio_system_network >}}
     $ kubectl label namespace istio-system topology.istio.io/network="${CLUSTER_NETWORK}"
     {{< /text >}}
+
+    {{< /tab >}}
+
+    {{< /tabset >}}
+
+    {{< /tab >}}
+
+    {{< tab name="Gateway API" category-value="gateway-api" >}}
+
+    Експонуйте панель управління, привʼязавши `TLSRoute` до кожного слухача istiod. Маршрути зіставляють SNI, який надає віртуальна машина: це частина хоста в `discoveryAddress`, записана `istioctl x workload entry configure` у `mesh.yaml`. Зверніть увагу, що слухач вебхука передає запити на порт `443` сервісу `istiod`:
+
+    {{< text syntax="bash yaml" snip_id=expose_istio_gtwapi >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: TLSRoute
+    metadata:
+      name: istiod
+      namespace: istio-system
+    spec:
+      parentRefs:
+      - name: eastwestgateway
+        sectionName: tls-istiod
+      hostnames:
+      - istiod.istio-system.svc
+      rules:
+      - backendRefs:
+        - name: istiod
+          port: 15012
+    ---
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: TLSRoute
+    metadata:
+      name: istiod-webhook
+      namespace: istio-system
+    spec:
+      parentRefs:
+      - name: eastwestgateway
+        sectionName: tls-istiodwebhook
+      hostnames:
+      - istiod.istio-system.svc
+      rules:
+      - backendRefs:
+        - name: istiod
+          port: 443
+    EOF
+    {{< /text >}}
+
+    {{< warning >}}
+    Якщо панель управління встановлено з ревізією без стандартної ревізії або тегу, віртуальна машина підключатиметься до `istiod-<rev>.istio-system.svc`. Використайте це імʼя хоста в обох маршрутах.
+    {{< /warning >}}
+
+    {{< tabset category-name="network-mode" >}}
+
+    {{< tab name="Одна мережа" category-value="single" >}}
+
+    Додаткове налаштування не потрібне. Віртуальна машина безпосередньо досягає podʼів у кластері через мережу L3.
+
+    {{< /tab >}}
+
+    {{< tab name="Кілька мереж" category-value="multiple" >}}
+
+    Сервіси кластера вже експоновані слухачем `auto-passthrough`, налаштованим у `Gateway`, тому для них не потрібен маршрут. Потрібно лише додати до простору імен istio-system мітку визначеної мережі кластера:
+
+    {{< text syntax=bash snip_id=label_istio_system_network_gtwapi >}}
+    $ kubectl label namespace istio-system topology.istio.io/network="${CLUSTER_NETWORK}"
+    {{< /text >}}
+
+    {{< /tab >}}
+
+    {{< /tabset >}}
 
     {{< /tab >}}
 
@@ -195,36 +356,7 @@ test: yes
 
 ## Створіть файли для передачі на віртуальну машину {#create-files-to-transfer-to-the-virtual-machine}
 
-{{< tabset category-name="registration-mode" >}}
-
-{{< tab name="Стандартно" category-value="default" >}}
-
 Спочатку створіть шаблон `WorkloadGroup` для віртуальної машини:
-
-{{< text bash >}}
-$ cat <<EOF > workloadgroup.yaml
-apiVersion: networking.istio.io/v1
-kind: WorkloadGroup
-metadata:
-  name: "${VM_APP}"
-  namespace: "${VM_NAMESPACE}"
-spec:
-  metadata:
-    labels:
-      app: "${VM_APP}"
-  template:
-    serviceAccount: "${SERVICE_ACCOUNT}"
-    network: "${VM_NETWORK}"
-EOF
-{{< /text >}}
-
-{{< /tab >}}
-
-{{< tab name="Автоматизоване створення WorkloadEntry" category-value="autoreg" >}}
-
-Спочатку створіть шаблон `WorkloadGroup` для віртуальної машини:
-
-{{< boilerplate alpha >}}
 
 {{< text syntax=bash snip_id=create_wg >}}
 $ cat <<EOF > workloadgroup.yaml
@@ -243,48 +375,27 @@ spec:
 EOF
 {{< /text >}}
 
-Щоб дозволити автоматичне створення `WorkloadEntry`, завантажте `WorkloadGroup` в кластер:
+Щоб дозволити автоматичне створення `WorkloadEntry`, додайте `WorkloadGroup` до кластера:
 
 {{< text syntax=bash snip_id=apply_wg >}}
 $ kubectl --namespace "${VM_NAMESPACE}" apply -f workloadgroup.yaml
 {{< /text >}}
 
-Для автоматичної реєстрації `WorkloadEntry` також доступні перевірки стану справності застосунку. Вони мають ті ж API та поведінку, що й [Kubernetes Readiness Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+{{< tip >}}
+Перевірки стану застосунку мають той самий API і поведінку, що й [перевірки готовності Kubernetes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/). Додайте `probe` до специфікації `WorkloadGroup`, наприклад, щоб перевіряти точку доступу `/ready` вашого застосунку:
 
-Наприклад, для налаштування перевірки на точці доступу `/ready` вашого застосунку:
-
-{{< text bash >}}
-$ cat <<EOF > workloadgroup.yaml
-apiVersion: networking.istio.io/v1
-kind: WorkloadGroup
-metadata:
-  name: "${VM_APP}"
-  namespace: "${VM_NAMESPACE}"
+{{< text yaml >}}
 spec:
-  metadata:
-    labels:
-      app: "${VM_APP}"
-  template:
-    serviceAccount: "${SERVICE_ACCOUNT}"
-    network: "${NETWORK}"
   probe:
     periodSeconds: 5
     initialDelaySeconds: 1
     httpGet:
       port: 8080
       path: /ready
-EOF
 {{< /text >}}
 
-З цією конфігурацією автоматично згенерований `WorkloadEntry` не буде позначений як "Ready", поки перевірка не пройде успішно.
-
-{{< /tab >}}
-
-{{< /tabset >}}
-
-{{< warning >}}
-Перед тим як переходити до генерації `istio-token` як частини `istioctl x workload entry`, слід перевірити, чи ввімкнено сторонні токени в кластері, дотримуючися кроків, описаних [тут](/docs/ops/best-practices/security/#configure-third-party-service-account-tokens). Якщо сторонні токени не ввімкнені, потрібно додати параметр `--set values.global.jwtPolicy=first-party-jwt` до команд установки Istio.
-{{< /warning >}}
+З такою конфігурацією автоматично створений `WorkloadEntry` не буде позначено як "Ready", доки перевірка не пройде успішно.
+{{< /tip >}}
 
 Далі, використовуйте команду `istioctl x workload entry` для генерації:
 
@@ -302,8 +413,11 @@ EOF
 
 {{< tab name="Стандартно" category-value="default" >}}
 
-{{< text bash >}}
-$ istioctl x workload entry configure -f workloadgroup.yaml -o "${WORK_DIR}" --clusterID "${CLUSTER}"
+{{< text syntax=bash snip_id=configure_wg_default >}}
+$ istioctl x workload entry configure \
+    -f workloadgroup.yaml \
+    -o "${WORK_DIR}" \
+    --ingressService "${EASTWEST_GATEWAY_SERVICE}"
 {{< /text >}}
 
 {{< /tab >}}
@@ -313,12 +427,24 @@ $ istioctl x workload entry configure -f workloadgroup.yaml -o "${WORK_DIR}" --c
 {{< boilerplate alpha >}}
 
 {{< text syntax=bash snip_id=configure_wg >}}
-$ istioctl x workload entry configure -f workloadgroup.yaml -o "${WORK_DIR}" --clusterID "${CLUSTER}" --autoregister
+$ istioctl x workload entry configure \
+    -f workloadgroup.yaml \
+    -o "${WORK_DIR}" \
+    --ingressService "${EASTWEST_GATEWAY_SERVICE}" \
+    --autoregister
 {{< /text >}}
 
 {{< /tab >}}
 
 {{< /tabset >}}
+
+{{< tip >}}
+Згенерований файл `hosts` зіставляє імʼя хоста istiod з IP-адресою шлюзу east-west. Команда отримує адресу з IP-адреси балансувальника навантаження або зовнішньої IP-адреси сервісу, переданого через `--ingressService`.
+
+Якщо адресу не вдається визначити як IP-адресу через відсутність сервісу або тому, що балансувальник доступний за іменем хоста, файл `hosts` буде порожнім і віртуальна машина не зможе підключитися до istiod. Передайте адресу шлюзу явно через `--ingressIP`.
+
+Також можна відкрити istiod за DNS-іменем, яке вже розпізнається віртуальною машиною, і пропустити крок із `/etc/hosts`. Для цього встановіть панель управління з `values.pilot.env.ISTIOD_CUSTOM_HOST`, щоб istiod підписував сертифікат сервера для цього імені; замініть `discoveryAddress` у `mesh.yaml` на `<custom-host>:15012` і встановіть у `cluster.env` таке саме значення для `CA_ADDR`.
+{{< /tip >}}
 
 ## Налаштування віртуальної машини {#configure-the-virtual-machine}
 
@@ -476,13 +602,31 @@ $ sudo rpm -e istio-sidecar
 
 Щоб видалити Istio, виконайте наступну команду:
 
-{{< text bash >}}
+{{< tabset category-name="config-api" >}}
+
+{{< tab name="Istio APIs" category-value="istio-apis" >}}
+
+{{< text syntax=bash snip_id=uninstall_istio >}}
 $ kubectl delete -n istio-system -f @samples/multicluster/expose-istiod.yaml@
 $ istioctl uninstall -y --purge
 {{< /text >}}
 
-Простір імен контролера (наприклад, `istio-system`) стандартно не видаляється. Якщо він більше не потрібен, використовуйте наступну команду для його видалення:
+{{< /tab >}}
 
-{{< text bash >}}
+{{< tab name="Gateway API" category-value="gateway-api" >}}
+
+{{< text syntax=bash snip_id=uninstall_istio_gtwapi >}}
+$ kubectl delete tlsroute istiod istiod-webhook -n istio-system
+$ kubectl delete gtw eastwestgateway -n istio-system
+$ istioctl uninstall -y --purge
+{{< /text >}}
+
+{{< /tab >}}
+
+{{< /tabset >}}
+
+Простір імен панелі управління (наприклад, `istio-system`) типово не видаляється. Якщо він більше не потрібен, видаліть його командою:
+
+{{< text syntax=bash snip_id=delete_istio_namespace >}}
 $ kubectl delete namespace istio-system
 {{< /text >}}

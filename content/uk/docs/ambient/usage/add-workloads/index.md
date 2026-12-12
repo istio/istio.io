@@ -44,7 +44,7 @@ Istio підтримує взаємодію на напрямку схід-за�
 
 ### Ingress та egress gateway та podʼи в режимі ambient {#ingress-and-egress-gateways-and-ambient-mode-pods}
 
-Шлюз ingress може працювати в просторі імен, що не є ambient, і надавати сервіси, що працюють у режимі ambient, sidecar або поза мережею. Взаємодія також підтримується між podʼами в режимі ambient та шлюзами egress Istio. Щоб направити вхідний трафік через цільовий **waypoint** у режимі ambient, використовуйте мітку `istio.io/ingress-use-waypoint`, як описано в розділі [Ingress gateways and waypoints](/docs/ambient/usage/waypoint/#ingress-and-waypoints).
+Шлюз ingress може працювати в просторі імен, що не є ambient, і надавати сервіси, що працюють у режимі ambient, sidecar або поза мережею. Взаємодія також підтримується між podʼами в режимі ambient та шлюзами egress Istio. Див. [шлюзи egress](/docs/ambient/usage/egress-gateway/), щоб дізнатися, як використовувати waypoint як окремий шлюз egress у режимі ambient. Щоб спрямувати вхідний трафік через waypoint призначення в режимі ambient, використовуйте мітку `istio.io/ingress-use-waypoint`, як описано в розділі [Ingress gateways and waypoints](/docs/ambient/usage/waypoint/#ingress-and-waypoints).
 
 ## Логіка вибору podʼів для режимів ambient та sidecar {#pod-selection-logic-for-ambient-and-sidecar-modes}
 
