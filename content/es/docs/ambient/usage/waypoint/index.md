@@ -39,11 +39,11 @@ Puedes usar los subcomandos de istioctl waypoint para generar, aplicar o listar 
 
 Después de que se despliegue el waypoint, todo el namespace (o los servicios o pods que elijas) deben estar [inscritos](#useawaypoint) para usarlo.
 
-Antes de desplegar un proxy de waypoint para un namespace específico, confirma que el namespace esté etiquetado con `istio.io/data plane-mode: ambient`:
+Antes de desplegar un proxy de waypoint para un namespace específico, confirma que el namespace esté etiquetado con `istio.io/dataplane-mode: ambient`:
 
 {{< text syntax=bash snip_id=check_ns_label >}}
-$ kubectl get ns -L istio.io/data plane-mode
-NAME              STATUS   AGE   data plane-MODE
+$ kubectl get ns -L istio.io/dataplane-mode
+NAME              STATUS   AGE   DATAPLANE-MODE
 istio-system      Active   24h
 default           Active   24h   ambient
 {{< /text >}}
