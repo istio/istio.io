@@ -8,7 +8,7 @@ replace github.com/imdario/mergo => github.com/imdario/mergo v0.3.5
 require (
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2
 	golang.org/x/sync v0.24.0
-	istio.io/istio v0.0.0-20261205211550-2964bec57bf9
+	istio.io/istio v0.0.0-20261212002836-709519dc793a
 	k8s.io/apimachinery v0.37.1
 	k8s.io/client-go v0.37.1
 )
@@ -39,8 +39,8 @@ require (
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.0 // indirect
 	github.com/emicklei/go-restful/v3 v3.13.0 // indirect
-	github.com/envoyproxy/go-control-plane/contrib v1.36.1-0.20261121235324-cf54211a9308 // indirect
-	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261121235324-cf54211a9308 // indirect
+	github.com/envoyproxy/go-control-plane/contrib v1.36.1-0.20261205014310-073e958de748 // indirect
+	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261205014310-073e958de748 // indirect
 	github.com/envoyproxy/protoc-gen-validate v1.3.3 // indirect
 	github.com/evanphx/json-patch v5.9.11+incompatible // indirect
 	github.com/evanphx/json-patch/v5 v5.9.11 // indirect
