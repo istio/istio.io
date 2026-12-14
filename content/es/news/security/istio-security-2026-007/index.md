@@ -2,7 +2,7 @@
 title: ISTIO-SECURITY-2026-007
 subtitle: Boletín de Seguridad
 description: CVEs reportados por Envoy, además de correcciones de seguridad de Istio para un bypass de AuthorizationPolicy por mayúsculas/minúsculas en el método sobre HTTP/2 y una denegación de servicio en istiod en modo ambient.
-cves: [CVE-2026-111497]
+cves: [CVE-2026-111497, CVE-2026-144419, CVE-2026-144420]
 cvss: "9.2"
 vector: "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
 cvss_version: "4.0"
@@ -23,8 +23,8 @@ skip_seealso: true
 - __[CVE-2026-111497](https://nvd.nist.gov/vuln/detail/CVE-2026-111497)__: Se corrigió una vulnerabilidad en la biblioteca de compresión Brotli usada por Envoy. Los usuarios que habiliten la descompresión Brotli, por ejemplo con un `EnvoyFilter`, deben actualizar.
 ### CVEs de Istio
 
-- __[GHSA-w44g-8m76-8gc5](https://github.com/istio/istio/security/advisories/GHSA-w44g-8m76-8gc5)__ (puntuación CVSS 7.4, Alta): las reglas de método de `AuthorizationPolicy` se eluden sobre HTTP/2 cambiando las mayúsculas/minúsculas del método. **Crédito**: Esta vulnerabilidad fue descubierta y reportada por [izzysec](https://github.com/izzysec).
-- __[GHSA-7p2q-4xvg-vxc6](https://github.com/istio/istio/security/advisories/GHSA-7p2q-4xvg-vxc6)__ (puntuación CVSS 7.7, Alta): istiod se cae (denegación de servicio) en modo ambient cuando un `ServiceEntry` u otro servicio reclama la dirección de un waypoint con dirección IP. **Crédito**: Esta vulnerabilidad fue descubierta y reportada por [yshch](https://github.com/yshch).
+- __[CVE-2026-144419](https://nvd.nist.gov/vuln/detail/CVE-2026-144419)__ / __[GHSA-w44g-8m76-8gc5](https://github.com/istio/istio/security/advisories/GHSA-w44g-8m76-8gc5)__ (puntuación CVSS 7.4, Alta): las reglas de método de `AuthorizationPolicy` se eluden sobre HTTP/2 cambiando las mayúsculas/minúsculas del método. **Crédito**: Esta vulnerabilidad fue descubierta y reportada por [izzysec](https://github.com/izzysec).
+- __[CVE-2026-144420](https://nvd.nist.gov/vuln/detail/CVE-2026-144420)__ / __[GHSA-7p2q-4xvg-vxc6](https://github.com/istio/istio/security/advisories/GHSA-7p2q-4xvg-vxc6)__ (puntuación CVSS 7.7, Alta): istiod se cae (denegación de servicio) en modo ambient cuando un `ServiceEntry` u otro servicio reclama la dirección de un waypoint con dirección IP. **Crédito**: Esta vulnerabilidad fue descubierta y reportada por [yshch](https://github.com/yshch).
 
 ## Reglas de método de `AuthorizationPolicy` eludidas sobre HTTP/2
 
