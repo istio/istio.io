@@ -203,8 +203,10 @@ service/reviews labeled
 请务必考量这两个跳点（hops）的授权规则、延迟以及指标。
 {{< /tip >}}
 
-控制平面仅在 istiod 启用了 **`ENABLE_INGRESS_WAYPOINT_ROUTING`** 时才会应用此行为；
-该参数默认为 `false`。详见 pilot-discovery 环境变量参考中的
+控制平面仅在 istiod 启用了 **`ENABLE_INGRESS_WAYPOINT_ROUTING`** 时才会应用此行为。
+启用 Ambient 模式时（即 `ambient` 配置文件设置 `PILOT_ENABLE_AMBIENT=true`），
+该参数默认启用；将其设置为 `false` 可关闭此行为。
+详见 pilot-discovery 环境变量参考中的
 [`ENABLE_INGRESS_WAYPOINT_ROUTING`](/zh/docs/reference/commands/pilot-discovery/#enable-ingress-waypoint-routing)。
 
 ### 配置服务以使用特定 waypoint {#configure-a-service-to-use-a-specific-waypoint}
