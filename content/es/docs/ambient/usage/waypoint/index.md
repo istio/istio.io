@@ -166,7 +166,7 @@ service/reviews labeled
 Habilitar esta ruta provoca **procesamiento de capa 7 tanto en la ingress gateway como en el waypoint** (un patrón de gateway de dos niveles). Ten en cuenta las reglas de autorización, la latencia y las métricas de ambos saltos.
 {{< /tip >}}
 
-El control plane solo aplica este comportamiento cuando **`ENABLE_INGRESS_WAYPOINT_ROUTING`** está habilitado en istiod; su valor predeterminado es `false`. Consulta [`ENABLE_INGRESS_WAYPOINT_ROUTING`](/docs/reference/commands/pilot-discovery/#enable-ingress-waypoint-routing) en la referencia de variables de entorno de pilot-discovery.
+El control plane solo aplica este comportamiento cuando **`ENABLE_INGRESS_WAYPOINT_ROUTING`** está habilitado en istiod. Está habilitado de forma predeterminada cuando el modo ambient está habilitado (`PILOT_ENABLE_AMBIENT=true`, tal como lo establece el perfil `ambient`); establécelo en `false` para desactivar este comportamiento. Consulta [`ENABLE_INGRESS_WAYPOINT_ROUTING`](/docs/reference/commands/pilot-discovery/#enable-ingress-waypoint-routing) en la referencia de variables de entorno de pilot-discovery.
 
 ### Configurar un servicio para que use un waypoint específico
 

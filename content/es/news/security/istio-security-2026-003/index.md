@@ -2,7 +2,7 @@
 title: ISTIO-SECURITY-2026-003
 subtitle: Boletín de seguridad
 description: Correcciones de seguridad de Istio para bypass de autorización y SSRF.
-cves: [CVE-2026-39350, CVE-2026-XXXXX]
+cves: [CVE-2026-39350, CVE-2026-41413]
 cvss: "5.4"
 vector: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N"
 releases: ["1.29.0 to 1.29.1", "1.28.0 to 1.28.5"]

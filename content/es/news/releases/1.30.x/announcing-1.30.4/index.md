@@ -35,7 +35,7 @@ Para más información, consulta [ISTIO-SECURITY-2026-006](/news/security/istio-
 
 ### CVEs de Istio
 
-- [GHSA-qm8v-g4f9-qhjx](https://github.com/istio/istio/security/advisories/GHSA-qm8v-g4f9-qhjx) (puntuación CVSS 6.8, Moderada): `BackendTLSPolicy` falla en modo fail-open a texto plano en proxies sidecar cuando su referencia CA no está resuelta.
+- [CVE-2026-144418](https://nvd.nist.gov/vuln/detail/CVE-2026-144418) / [GHSA-qm8v-g4f9-qhjx](https://github.com/istio/istio/security/advisories/GHSA-qm8v-g4f9-qhjx) (puntuación CVSS 6.8, Moderada): `BackendTLSPolicy` falla en modo fail-open a texto plano en proxies sidecar cuando su referencia CA no está resuelta.
 
 ### Otras correcciones de seguridad de Istio
 
