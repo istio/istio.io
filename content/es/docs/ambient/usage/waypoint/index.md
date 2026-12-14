@@ -39,11 +39,11 @@ Puedes usar los subcomandos de istioctl waypoint para generar, aplicar o listar 
 
 Después de que se despliegue el waypoint, todo el namespace (o los servicios o pods que elijas) deben estar [inscritos](#useawaypoint) para usarlo.
 
-Antes de desplegar un proxy de waypoint para un namespace específico, confirma que el namespace esté etiquetado con `istio.io/data plane-mode: ambient`:
+Antes de desplegar un proxy de waypoint para un namespace específico, confirma que el namespace esté etiquetado con `istio.io/dataplane-mode: ambient`:
 
 {{< text syntax=bash snip_id=check_ns_label >}}
-$ kubectl get ns -L istio.io/data plane-mode
-NAME              STATUS   AGE   data plane-MODE
+$ kubectl get ns -L istio.io/dataplane-mode
+NAME              STATUS   AGE   DATAPLANE-MODE
 istio-system      Active   24h
 default           Active   24h   ambient
 {{< /text >}}
@@ -260,6 +260,7 @@ La palabra clave `All` se puede especificar como el valor para `allowedRoutes.na
 La siguiente `Gateway` permitiría que los recursos en un namespace llamado "cross-namespace-waypoint-consumer" usen esta `egress-gateway`. Para una guía completa paso a paso sobre cómo usar un waypoint como gateway de salida, consulta [Gateways de salida](/es/docs/ambient/usage/egress-gateway/).
 
 {{< text syntax=yaml >}}
+apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: egress-gateway
