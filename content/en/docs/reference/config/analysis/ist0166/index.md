@@ -54,10 +54,10 @@ spec:
   rules:
   - from:
     - source:
-      namespaces: ["dev"]
+        namespaces: ["dev"]
     to:
     - operation:
-      methods: ["POST"]
+        methods: ["POST"]
 {{< /text >}}
 
 A policy can't set both `selector` and `targetRef`: the API server rejects it with
