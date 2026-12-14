@@ -13,7 +13,7 @@ Agregar aplicaciones a un ambient mesh es tan simple como etiquetarel namespace 
 Puedes habilitar que todos los pods en un namespaces determinado formen parte de un ambient mesh simplemente etiquetandoel namespace:
 
 {{< text bash >}}
-$ kubectl label namespace default istio.io/data plane-mode=ambient
+$ kubectl label namespace default istio.io/dataplane-mode=ambient
 namespace/default labeled
 {{< /text >}}
 

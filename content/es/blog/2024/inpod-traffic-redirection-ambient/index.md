@@ -132,7 +132,7 @@ En la mesh ambient de Istio, cada nodo tiene un mínimo de dos contenedores que 
 - Un agente de nodo `istio-cni` que se encarga de agregar pods nuevos y existentes a la mesh ambient.
 
 En la implementación anterior de la mesh ambient, así es como se agrega un pod de aplicación a la mesh ambient:
-- El agente de nodo `istio-cni` detecta un pod de Kubernetes existente o recién iniciado con su namespace etiquetado con `istio.io/data plane-mode=ambient`, lo que indica que debe incluirse en la mesh ambient.
+- El agente de nodo `istio-cni` detecta un pod de Kubernetes existente o recién iniciado con su namespace etiquetado con `istio.io/dataplane-mode=ambient`, lo que indica que debe incluirse en la mesh ambient.
 - El agente de nodo `istio-cni` luego establece reglas de redirección de red en el namespace de red del host, de modo que
 los paquetes que entran o salen del pod de la aplicación serían interceptados y redirigidos al ztunnel de ese nodo en los [puertos](https://github.com/istio/ztunnel/blob/master/ARCHITECTURE.md#ports) de proxy
 relevantes (15008, 15006 o 15001).
@@ -159,7 +159,7 @@ de cada CNI popular?
 ### Redirección de tráfico ambient de Istio: el nuevo modelo
 
 En el nuevo modelo ambient, así es como se agrega un pod de aplicación a la mesh ambient:
-- El agente de nodo `istio-cni` detecta un pod de Kubernetes (existente o recién iniciado) con su namespace etiquetado con `istio.io/data plane-mode=ambient`, lo que indica que debe incluirse en la mesh ambient.
+- El agente de nodo `istio-cni` detecta un pod de Kubernetes (existente o recién iniciado) con su namespace etiquetado con `istio.io/dataplane-mode=ambient`, lo que indica que debe incluirse en la mesh ambient.
   - Si se inicia un pod *nuevo* que debe agregarse a la mesh ambient, un complemento CNI (instalado y administrado por el agente `istio-cni`) es activado por la CRI.
   Este complemento se utiliza para enviar un nuevo evento de pod al agente `istio-cni` del nodo y bloquear el inicio del pod hasta que el agente configure correctamente la
   redirección. Dado que los complementos CNI son invocados por la CRI lo antes posible en el proceso de creación de pods de Kubernetes, esto garantiza que podamos
