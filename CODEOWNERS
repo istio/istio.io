@@ -2,9 +2,11 @@
 /.spelling       @istio/wg-docs-maintainers-english
 /content/en/     @istio/wg-docs-maintainers-english
 /content/es/     @istio/wg-docs-maintainers-spanish
+/content/uk/     @istio/wg-docs-maintainers-ukrainian
 /content/zh/     @istio/wg-docs-maintainers-chinese
 /i18n/en.toml    @istio/wg-docs-maintainers-english
 /i18n/es.toml    @istio/wg-docs-maintainers-spanish
+/i18n/uk.toml    @istio/wg-docs-maintainers-ukrainian
 /i18n/zh.toml    @istio/wg-docs-maintainers-chinese
 /pkg/test/       @istio/wg-docs-maintainers-infra @istio/wg-test-and-release-maintainers
 /static/         @istio/wg-docs-maintainers-english
