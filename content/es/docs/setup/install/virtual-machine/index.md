@@ -1,6 +1,6 @@
 ---
-title: Instalación de Virtual Machine
-description: Despliega Istio y conecta a él un workload que se ejecuta dentro de una virtual machine.
+title: Instalación en máquinas virtuales
+description: Despliega Istio y conecta a él un workload que se ejecuta dentro de una máquina virtual.
 weight: 60
 keywords:
 - kubernetes
@@ -11,19 +11,19 @@ owner: istio/wg-environments-maintainers
 test: yes
 ---
 
-Sigue esta guía para desplegar Istio y conectar una virtual machine a él.
+Sigue esta guía para desplegar Istio y conectar una máquina virtual a él.
 
 ## Prerrequisitos
 
 1. [Descarga la versión de Istio](/es/docs/setup/additional-setup/download-istio-release/)
 1. Realiza cualquier [configuración específica de la plataforma](/es/docs/setup/platform-setup/) que sea necesaria
 1. Verifica los requisitos [para Pods y Services](/es/docs/ops/deployment/application-requirements/)
-1. Las virtual machines deben tener conectividad IP con el ingress gateway de la mesh a la que se conectan y, opcionalmente, con cada pod de la mesh mediante redes L3 si se desea un mejor rendimiento.
-1. Conoce la [arquitectura de Virtual Machine](/es/docs/ops/deployment/vm-architecture/) para entender la arquitectura de alto nivel de la integración de virtual machines de Istio.
+1. Las máquinas virtuales deben tener conectividad IP con el ingress gateway del mesh al que se conectan y, opcionalmente, con cada pod del mesh mediante redes L3 si se desea un mejor rendimiento.
+1. Conoce la [arquitectura de máquinas virtuales](/es/docs/ops/deployment/vm-architecture/) para entender la arquitectura de alto nivel de la integración de máquinas virtuales de Istio.
 
 ## Preparar el entorno de la guía
 
-1. Crea una virtual machine
+1. Crea una máquina virtual
 1. Establece las variables de entorno `VM_APP`, `WORK_DIR`, `VM_NAMESPACE`
 y `SERVICE_ACCOUNT` en la máquina que estás usando para configurar el clúster
     (por ejemplo, `WORK_DIR="${HOME}/vmintegration"`):
@@ -67,9 +67,9 @@ y `SERVICE_ACCOUNT` en la máquina que estás usando para configurar el clúster
 
 ## Instalar el control plane de Istio
 
-Si tu clúster ya tiene un control plane de Istio, puedes omitir los pasos de instalación, pero aún necesitarás exponer el control plane para el acceso de la virtual machine.
+Si tu clúster ya tiene un control plane de Istio, puedes omitir los pasos de instalación, pero aún necesitarás exponer el control plane para el acceso de la máquina virtual.
 
-Instala Istio y expón el control plane en el clúster para que tu virtual machine pueda acceder a él.
+Instala Istio y expón el control plane en el clúster para que tu máquina virtual pueda acceder a él.
 
 {{< tip >}}
 {{< boilerplate gateway-api-choose >}}
@@ -103,7 +103,7 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
     {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
     {{< warning >}}
-    Si el control plane se instaló con una revisión, agrega la opción `--revision rev` al comando `gen-eastwest-gateway.sh`.
+    Si el control plane se instaló con una revisión, agrega el flag `--revision rev` al comando `gen-eastwest-gateway.sh`.
     {{< /warning >}}
 
     {{< tabset category-name="network-mode" >}}
@@ -129,7 +129,7 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
     {{< /tabset >}}
 
     Esto crea un `Service` llamado `istio-eastwestgateway` en el namespace `istio-system`. Anota su
-    nombre, lo necesitarás cuando generes los archivos para la virtual machine:
+    nombre, lo necesitarás cuando generes los archivos para la máquina virtual:
 
     {{< text syntax=bash snip_id=set_eastwest_service >}}
     $ EASTWEST_GATEWAY_SERVICE="istio-eastwestgateway"
@@ -148,7 +148,7 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
     {{< /text >}}
 
     {{< warning >}}
-    Si estás ejecutando una instancia de istiod con revisión y no tienes una revisión o tag predeterminados,
+    Si estás ejecutando una instancia de istiod con revisión y no tienes una revisión o un tag por defecto,
     puede que necesites agregar la etiqueta `istio.io/rev` al manifiesto `Gateway` que aparece a continuación.
     {{< /warning >}}
 
@@ -156,7 +156,7 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
 
     {{< tab name="Single-Network" category-value="single" >}}
 
-    La virtual machine solo necesita alcanzar istiod a través del gateway, por lo que el `Gateway` expone los
+    La máquina virtual solo necesita llegar a istiod a través del gateway, por lo que el `Gateway` expone los
     puertos de discovery y webhook de istiod como listeners TLS passthrough:
 
     {{< text syntax="bash yaml" snip_id=install_eastwest_gtwapi >}}
@@ -228,7 +228,7 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
 
     Istio despliega automáticamente el gateway y crea un `Service` para él, con un nombre derivado del recurso `Gateway`
     y de su gateway class. Anota ese nombre, lo necesitarás cuando generes los archivos para
-    la virtual machine:
+    la máquina virtual:
 
     {{< text syntax=bash snip_id=set_eastwest_service_gtwapi >}}
     $ EASTWEST_GATEWAY_SERVICE="eastwestgateway-istio"
@@ -285,7 +285,7 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
     {{< tab name="Gateway API" category-value="gateway-api" >}}
 
     Expón el control plane adjuntando un `TLSRoute` a cada uno de los listeners de istiod. Las rutas
-    coinciden con el SNI que presenta la virtual machine, que es la parte del host de
+    coinciden con el SNI que presenta la máquina virtual, que es la parte del host de
     `discoveryAddress` que `istioctl x workload entry configure` escribe en `mesh.yaml`. Ten en cuenta que
     el listener del webhook reenvía al puerto `443` del servicio `istiod`:
 
@@ -326,8 +326,8 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
     {{< /text >}}
 
     {{< warning >}}
-    Si el control plane se instaló con una revisión y no tienes una revisión o tag predeterminados,
-    la virtual machine se conecta a `istiod-<rev>.istio-system.svc` en su lugar. Usa ese hostname en
+    Si el control plane se instaló con una revisión y no tienes una revisión o un tag por defecto,
+    la máquina virtual se conecta a `istiod-<rev>.istio-system.svc` en su lugar. Usa ese nombre de host en
     ambas rutas.
     {{< /warning >}}
 
@@ -335,7 +335,7 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
 
     {{< tab name="Single-Network" category-value="single" >}}
 
-    No se requiere ninguna configuración adicional. La virtual machine alcanza los pods del clúster directamente mediante
+    No se requiere ninguna configuración adicional. La máquina virtual alcanza los pods del clúster directamente mediante
     redes L3.
 
     {{< /tab >}}
@@ -360,19 +360,19 @@ Instala Istio y expón el control plane en el clúster para que tu virtual machi
 
 ## Configurar el namespace de la VM
 
-1. Crea el namespace que alojará la virtual machine:
+1. Crea el namespace que alojará la máquina virtual:
 
     {{< text syntax=bash snip_id=install_namespace >}}
     $ kubectl create namespace "${VM_NAMESPACE}"
     {{< /text >}}
 
-1. Crea una serviceaccount para la virtual machine:
+1. Crea una service account para la máquina virtual:
 
     {{< text syntax=bash snip_id=install_sa >}}
     $ kubectl create serviceaccount "${SERVICE_ACCOUNT}" -n "${VM_NAMESPACE}"
     {{< /text >}}
 
-## Crear los archivos para transferir a la virtual machine
+## Crear los archivos para transferir a la máquina virtual
 
 Primero, crea un `WorkloadGroup` de plantilla para la(s) VM:
 
@@ -422,11 +422,11 @@ A continuación, usa el comando `istioctl x workload entry` para generar:
 * `istio-token`: Un token de Kubernetes usado para obtener certificados de la CA.
 * `mesh.yaml`: Proporciona `ProxyConfig` para configurar `discoveryAddress`, los probes de health checking y algunas opciones de autenticación.
 * `root-cert.pem`: El certificado raíz usado para autenticar.
-* `hosts`: Un complemento para `/etc/hosts` que el proxy usará para alcanzar istiod para xDS.*
+* `hosts`: Un complemento para `/etc/hosts` que el proxy usará para llegar a istiod para xDS.*
 
 {{< idea >}}
-Una opción más sofisticada consiste en configurar el DNS dentro de la virtual
-machine para que haga referencia a un servidor DNS externo. Esta opción queda fuera
+Una opción más sofisticada consiste en configurar el DNS dentro de la máquina
+virtual para que haga referencia a un servidor DNS externo. Esta opción queda fuera
 del alcance de esta guía.
 {{< /idea >}}
 
@@ -460,27 +460,27 @@ $ istioctl x workload entry configure \
 {{< /tabset >}}
 
 {{< tip >}}
-El archivo `hosts` generado asocia el hostname de istiod con la dirección IP del east-west gateway, que el
-comando lee del load balancer o de la IP externa del `Service` indicado en `--ingressService`.
+El archivo `hosts` generado asocia el nombre de host de istiod con la dirección IP del east-west gateway, que el
+comando lee del balanceador de carga o de la IP externa del `Service` indicado en `--ingressService`.
 
-Si la dirección no se puede resolver a una IP, ya sea porque no se encontró el `Service` o porque el load
-balancer es accesible mediante un hostname, el archivo `hosts` se genera vacío y la virtual machine
-no podrá alcanzar istiod. Pasa `--ingressIP` con la dirección del gateway para establecerla explícitamente.
+Si la dirección no se puede resolver a una IP, ya sea porque no se encontró el `Service` o porque el balanceador
+de carga solo es accesible mediante un nombre de host, el archivo `hosts` se genera vacío y la máquina virtual
+no podrá llegar a istiod. Pasa `--ingressIP` con la dirección del gateway para establecerla explícitamente.
 
-Como alternativa, expón istiod bajo un nombre DNS que la virtual machine ya pueda resolver y omite por completo el
+Como alternativa, expón istiod bajo un nombre DNS que la máquina virtual ya pueda resolver y omite por completo el
 paso de `/etc/hosts`. Esto requiere instalar el control plane con
-`values.pilot.env.ISTIOD_CUSTOM_HOST` establecido a ese nombre, para que istiod firme su certificado de servicio para él,
+`values.pilot.env.ISTIOD_CUSTOM_HOST` establecido en ese nombre, para que istiod firme su certificado de servidor para él,
 reemplazar `defaultConfig.discoveryAddress` en `mesh.yaml` por `<custom-host>:15012`, y establecer `CA_ADDR`
-en `cluster.env` a la misma dirección.
+en `cluster.env` con la misma dirección.
 {{< /tip >}}
 
-## Configurar la virtual machine {#configure-the-virtual-machine}
+## Configurar la máquina virtual {#configure-the-virtual-machine}
 
-Ejecuta los siguientes comandos en la virtual machine que quieres agregar a la mesh de Istio:
+Ejecuta los siguientes comandos en la máquina virtual que quieres agregar al mesh de Istio:
 
 1. Transfiere de forma segura los archivos de `"${WORK_DIR}"`
-    a la virtual machine. La forma de transferir esos archivos de manera segura debe decidirse teniendo en cuenta
-    tus políticas de seguridad de la información. Para mayor comodidad en esta guía, transfiere todos los archivos necesarios a `"${HOME}"` en la virtual machine.
+    a la máquina virtual. La forma de transferir esos archivos de manera segura debe decidirse teniendo en cuenta
+    tus políticas de seguridad de la información. Para mayor comodidad en esta guía, transfiere todos los archivos necesarios a `"${HOME}"` en la máquina virtual.
 
 1. Instala el certificado raíz en `/etc/certs`:
 
@@ -496,7 +496,7 @@ Ejecuta los siguientes comandos en la virtual machine que quieres agregar a la m
     $ sudo cp "${HOME}"/istio-token /var/run/secrets/tokens/istio-token
     {{< /text >}}
 
-1. Instala el paquete que contiene el runtime de integración de virtual machines de Istio:
+1. Instala el paquete que contiene el runtime de integración de máquinas virtuales de Istio:
 
     {{< tabset category-name="vm-os" >}}
 
@@ -547,7 +547,7 @@ Ejecuta los siguientes comandos en la virtual machine que quieres agregar a la m
     $ sudo chown -R istio-proxy /var/lib/istio /etc/certs /etc/istio/proxy /etc/istio/config /var/run/secrets /etc/certs/root-cert.pem
     {{< /text >}}
 
-## Iniciar Istio dentro de la virtual machine
+## Iniciar Istio dentro de la máquina virtual
 
 1. Inicia el agente de Istio:
 
@@ -585,7 +585,7 @@ Ejecuta los siguientes comandos en la virtual machine que quieres agregar a la m
     $ kubectl apply -n sample -f @samples/helloworld/helloworld.yaml@
     {{< /text >}}
 
-1. Envía solicitudes desde tu Virtual Machine al Service:
+1. Envía solicitudes desde tu máquina virtual al Service:
 
     {{< text bash >}}
     $ curl helloworld.sample.svc:5000/hello
@@ -594,14 +594,14 @@ Ejecuta los siguientes comandos en la virtual machine que quieres agregar a la m
 
 ## Próximos pasos
 
-Para más información sobre virtual machines:
+Para más información sobre máquinas virtuales:
 
-* [Depuración de Virtual Machines](/es/docs/ops/diagnostic-tools/virtual-machines/) para solucionar problemas con virtual machines.
-* [Bookinfo con una Virtual Machine](/es/docs/examples/virtual-machines/) para configurar un despliegue de ejemplo de virtual machines.
+* [Depuración de máquinas virtuales](/es/docs/ops/diagnostic-tools/virtual-machines/) para solucionar problemas con máquinas virtuales.
+* [Bookinfo con una Virtual Machine](/es/docs/examples/virtual-machines/) para configurar un despliegue de ejemplo de máquinas virtuales.
 
 ## Desinstalar {#uninstall}
 
-Detén Istio en la virtual machine:
+Detén Istio en la máquina virtual:
 
 {{< text bash >}}
 $ sudo systemctl stop istio
