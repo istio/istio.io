@@ -661,6 +661,23 @@ configured for the server port may break the traffic served by this port.</p>
 
 </td>
 </tr>
+<tr id="ServerTLSSettings-signature_algorithms">
+<td><div class="field"><div class="name"><code><a href="#ServerTLSSettings-signature_algorithms">signatureAlgorithms</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>If specified, the TLS connection will only support the specified
+signature algorithms, in order of preference. This list replaces the
+default list, so it must contain every algorithm the server needs, for
+its own certificate and for the client certificates it verifies.
+For example, to accept P-521 client certificates over TLS 1.3, add
+<code>ecdsa_secp521r1_sha512</code> to the default algorithms.
+If not specified, the default list supported by Envoy is used.
+For the default and supported values, see
+<a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms">signature_algorithms</a>.</p>
+
+</td>
+</tr>
 </tbody>
 </table>
 </section>
