@@ -176,7 +176,7 @@ NAME                     READY   STATUS    RESTARTS   AGE
 curl-64c6f57bc8-f5n4x    2/2     Running   0          24s
 {{< /text >}}
 
-## Personalizando la inyección
+## Personalizando la inyección {#customizing-injection}
 
 Generalmente, los Pods se inyectan basándose en el template de inyección de sidecar, configurado en el configmap `istio-sidecar-injector`.
 La configuración por Pod está disponible para sobrescribir estas opciones en Pods individuales. Esto se hace agregando un contenedor `istio-proxy`

@@ -1,20 +1,20 @@
 ---
-title: Install Istio in Dual-Stack mode
-description: Install and use Istio in Dual-Stack mode running on a Dual-Stack Kubernetes cluster.
+title: Instalar Istio en modo de doble pila
+description: Instala y usa Istio en modo de doble pila en un clúster de Kubernetes de doble pila.
 weight: 70
 keywords: [dual-stack]
 owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-## Prerequisites
+## Prerrequisitos {#prerequisites}
 
-* Istio 1.17 or later.
-* Kubernetes 1.23 or later [configured for dual-stack operations](https://kubernetes.io/docs/concepts/services-networking/dual-stack/).
+* Istio 1.17 o posterior.
+* Kubernetes 1.23 o posterior [configurado para operar en doble pila](https://kubernetes.io/docs/concepts/services-networking/dual-stack/).
 
-## Installation steps
+## Pasos de instalación {#installation-steps}
 
-If you want to use `kind` for your test, you can set up a dual stack cluster with the following command:
+Si quieres usar `kind` para tus pruebas, puedes crear un clúster de doble pila con el siguiente comando:
 
 {{< text syntax=bash snip_id=none >}}
 $ kind create cluster --name istio-ds --config - <<EOF
@@ -25,7 +25,7 @@ networking:
 EOF
 {{< /text >}}
 
-To enable dual-stack for Istio, you will need to modify your `IstioOperator` or Helm values with the following configuration.
+Para habilitar la doble pila en Istio, debes modificar tu `IstioOperator` o los valores de Helm con la siguiente configuración.
 
 {{< tabset category-name="dualstack" >}}
 
@@ -43,6 +43,7 @@ spec:
     pilot:
       env:
         ISTIO_DUAL_STACK: "true"
+      ipFamilyPolicy: RequireDualStack
     # The below values are optional and can be used based on your requirements
     gateways:
       istio-ingressgateway:
@@ -60,29 +61,29 @@ meshConfig:
   defaultConfig:
     proxyMetadata:
       ISTIO_DUAL_STACK: "true"
-values:
-  pilot:
-    env:
-      ISTIO_DUAL_STACK: "true"
-  # The below values are optional and can be used based on your requirements
-  gateways:
-    istio-ingressgateway:
-      ipFamilyPolicy: RequireDualStack
-    istio-egressgateway:
-      ipFamilyPolicy: RequireDualStack
+pilot:
+  env:
+    ISTIO_DUAL_STACK: "true"
+  ipFamilyPolicy: RequireDualStack
+# The below values are optional and can be used based on your requirements
+gateways:
+  istio-ingressgateway:
+    ipFamilyPolicy: RequireDualStack
+  istio-egressgateway:
+    ipFamilyPolicy: RequireDualStack
 {{< /text >}}
 
 {{< /tab >}}
 
 {{< /tabset >}}
 
-## Verification
+## Verificación {#verification}
 
-1. Create three namespaces:
+1. Crea tres namespaces:
 
-    * `dual-stack`: `tcp-echo` will listen on both an IPv4 and IPv6 address.
-    * `ipv4`: `tcp-echo` will listen on only an IPv4 address.
-    * `ipv6`: `tcp-echo` will listen on only an IPv6 address.
+    * `dual-stack`: `tcp-echo` escuchará tanto en una dirección IPv4 como en una IPv6.
+    * `ipv4`: `tcp-echo` escuchará solo en una dirección IPv4.
+    * `ipv6`: `tcp-echo` escuchará solo en una dirección IPv6.
 
     {{< text bash >}}
     $ kubectl create namespace dual-stack
@@ -90,7 +91,7 @@ values:
     $ kubectl create namespace ipv6
     {{< /text >}}
 
-1. Enable sidecar injection on all of those namespaces as well as the `default` namespace:
+1. Habilita la inyección de sidecars en todos esos namespaces, así como en el namespace `default`:
 
     {{< text bash >}}
     $ kubectl label --overwrite namespace default istio-injection=enabled
@@ -99,7 +100,7 @@ values:
     $ kubectl label --overwrite namespace ipv6 istio-injection=enabled
     {{< /text >}}
 
-1. Create [tcp-echo]({{< github_tree >}}/samples/tcp-echo) deployments in the namespaces:
+1. Crea despliegues de [tcp-echo]({{< github_tree >}}/samples/tcp-echo) en los namespaces:
 
     {{< text bash >}}
     $ kubectl apply --namespace dual-stack -f @samples/tcp-echo/tcp-echo-dual-stack.yaml@
@@ -107,40 +108,40 @@ values:
     $ kubectl apply --namespace ipv6 -f @samples/tcp-echo/tcp-echo-ipv6.yaml@
     {{< /text >}}
 
-1. Deploy the [curl]({{< github_tree >}}/samples/curl) sample app to use as a test source for sending requests.
+1. Despliega la aplicación de ejemplo [curl]({{< github_tree >}}/samples/curl) para usarla como origen de prueba desde el que enviar solicitudes.
 
     {{< text bash >}}
     $ kubectl apply -f @samples/curl/curl.yaml@
     {{< /text >}}
 
-1. Verify the traffic reaches the dual-stack pods:
+1. Verifica que el tráfico llegue a los pods de doble pila:
 
     {{< text bash >}}
     $ kubectl exec "$(kubectl get pod -l app=curl -o jsonpath='{.items[0].metadata.name}')" -- sh -c "echo dualstack | nc tcp-echo.dual-stack 9000"
     hello dualstack
     {{< /text >}}
 
-1. Verify the traffic reaches the IPv4 pods:
+1. Verifica que el tráfico llegue a los pods IPv4:
 
     {{< text bash >}}
     $ kubectl exec "$(kubectl get pod -l app=curl -o jsonpath='{.items[0].metadata.name}')" -- sh -c "echo ipv4 | nc tcp-echo.ipv4 9000"
     hello ipv4
     {{< /text >}}
 
-1. Verify the traffic reaches the IPv6 pods:
+1. Verifica que el tráfico llegue a los pods IPv6:
 
     {{< text bash >}}
     $ kubectl exec "$(kubectl get pod -l app=curl -o jsonpath='{.items[0].metadata.name}')" -- sh -c "echo ipv6 | nc tcp-echo.ipv6 9000"
     hello ipv6
     {{< /text >}}
 
-1. Verify the envoy listeners:
+1. Verifica los listeners de Envoy:
 
     {{< text syntax=bash snip_id=none >}}
     $ istioctl proxy-config listeners "$(kubectl get pod -n dual-stack -l app=tcp-echo -o jsonpath='{.items[0].metadata.name}')" -n dual-stack --port 9000 -ojson | jq '.[] | {name: .name, address: .address, additionalAddresses: .additionalAddresses}'
     {{< /text >}}
 
-    You will see listeners are now bound to multiple addresses, but only for dual stack services. Other services will only be listening on a single IP address.
+    Verás que ahora los listeners están vinculados a varias direcciones, pero solo en los servicios de doble pila. Los demás servicios solo escucharán en una única dirección IP.
 
     {{< text syntax=json snip_id=none >}}
         "name": "fd00:10:96::f9fc_9000",
@@ -162,7 +163,7 @@ values:
         ],
     {{< /text >}}
 
-1. Verify virtual inbound addresses are configured to listen on both `0.0.0.0` and `[::]`.
+1. Verifica que las direcciones virtuales de entrada estén configuradas para escuchar tanto en `0.0.0.0` como en `[::]`.
 
     {{< text syntax=bash snip_id=none >}}
     $ istioctl proxy-config listeners "$(kubectl get pod -n dual-stack -l app=tcp-echo -o jsonpath='{.items[0].metadata.name}')" -n dual-stack -o json | jq '.[] | select(.name=="virtualInbound") | {name: .name, address: .address, additionalAddresses: .additionalAddresses}'
@@ -188,7 +189,7 @@ values:
     ],
     {{< /text >}}
 
-1. Verify envoy endpoints are configured to route to both IPv4 and IPv6:
+1. Verifica que los endpoints de Envoy estén configurados para enrutar tanto a IPv4 como a IPv6:
 
     {{< text syntax=bash snip_id=none >}}
     $ istioctl proxy-config endpoints "$(kubectl get pod -l app=curl -o jsonpath='{.items[0].metadata.name}')" --port 9000
@@ -199,11 +200,11 @@ values:
     fd00:10:244::18:9000     HEALTHY     OK                outbound|9000||tcp-echo.ipv6.svc.cluster.local
     {{< /text >}}
 
-Now you can experiment with dual-stack services in your environment!
+¡Ahora puedes experimentar con servicios de doble pila en tu entorno!
 
-## Cleanup
+## Limpieza {#cleanup}
 
-1. Cleanup application namespaces and deployments
+1. Limpia los namespaces y los despliegues de la aplicación
 
     {{< text bash >}}
     $ kubectl delete -f @samples/curl/curl.yaml@

@@ -1,48 +1,48 @@
 ---
-title: Advanced Helm Chart Customization
-description: Describes how to customize installation configuration options when installing with helm.
+title: Personalización avanzada de charts de Helm
+description: Describe cómo personalizar las opciones de configuración de la instalación al instalar con helm.
 weight: 55
 keywords: [profiles,install,helm]
 owner: istio/wg-environments-maintainers
 test: n/a
 ---
 
-## Prerequisites
+## Prerrequisitos {#prerequisites}
 
-Before you begin, check the following prerequisites:
+Antes de comenzar, verifica los siguientes prerrequisitos:
 
-1. [Download the Istio release](/es/docs/setup/additional-setup/download-istio-release/).
-1. Perform any necessary [platform-specific setup](/es/docs/setup/platform-setup/).
-1. Check the [Requirements for Pods and Services](/es/docs/ops/deployment/application-requirements/).
-1. [Usage of helm for Istio installation](/es/docs/setup/install/helm).
-1. Helm version that supports post rendering. (>= 3.1)
-1. kubectl or kustomize.
+1. [Descarga la versión de Istio](/es/docs/setup/additional-setup/download-istio-release/).
+1. Realiza la [configuración específica de la plataforma](/es/docs/setup/platform-setup/) que sea necesaria.
+1. Verifica los [requisitos para pods y servicios](/es/docs/ops/deployment/application-requirements/).
+1. [Uso de helm para la instalación de Istio](/es/docs/setup/install/helm).
+1. Una versión de Helm que admita post-renderizado (>= 3.1).
+1. kubectl o kustomize.
 
-## Advanced Helm Chart Customization
+## Personalización avanzada de charts de Helm {#advanced-helm-chart-customization}
 
-Istio's helm chart tries to incorporate most of the attributes needed by users for their specific requirements. However, it does not
-contain every possible Kubernetes value you may want to tweak. While it is not practical to have such a mechanism in place, in this
-document we will demonstrate a method which would allow you to do some advanced helm chart customization without the need to directly
-modify Istio's helm chart.
+El chart de Helm de Istio intenta incorporar la mayoría de los atributos que los usuarios necesitan para sus requisitos específicos. Sin embargo, no
+contiene todos los valores de Kubernetes que quizás quieras ajustar. Como no es práctico contar con un mecanismo así, en este
+documento mostraremos un método que te permite hacer una personalización avanzada del chart de Helm sin necesidad de
+modificar directamente el chart de Helm de Istio.
 
-### Using Helm with kustomize to post-render Istio charts
+### Usar Helm con kustomize para post-renderizar los charts de Istio {#using-helm-with-kustomize-to-post-render-istio-charts}
 
-Using the Helm `post-renderer` capability, you can tweak the installation manifests to meet your requirements easily.
-`Post-rendering` gives the flexibility to manipulate, configure, and/or validate rendered manifests before they are installed by Helm.
-This enables users with advanced configuration needs to use tools like Kustomize to apply configuration changes without the need
-for any additional support from the original chart maintainers.
+Con la capacidad `post-renderer` de Helm, puedes ajustar fácilmente los manifiestos de instalación para que cumplan tus requisitos.
+El `Post-rendering` ofrece la flexibilidad de manipular, configurar o validar los manifiestos renderizados antes de que Helm los instale.
+Esto permite que los usuarios con necesidades de configuración avanzadas usen herramientas como Kustomize para aplicar cambios de configuración sin necesidad
+de ningún soporte adicional por parte de los mantenedores del chart original.
 
-### Adding a value to an already existing chart
+### Agregar un valor a un chart existente {#adding-a-value-to-an-already-existing-chart}
 
-In this example, we will add a `sysctl` value to Istio’s `ingress-gateway` deployment. We are going to:
+En este ejemplo, agregaremos un valor `sysctl` al despliegue `ingress-gateway` de Istio. Vamos a:
 
-1. Create a `sysctl` deployment customization patch template.
-1. Apply the patch using Helm `post-rendering`.
-1. Verify that the `sysctl` patch was correctly applied to the pods.
+1. Crear una plantilla de parche de personalización del despliegue para `sysctl`.
+1. Aplicar el parche con el `post-rendering` de Helm.
+1. Verificar que el parche `sysctl` se haya aplicado correctamente a los pods.
 
-## Create the Kustomization
+## Crear la Kustomization {#create-the-kustomization}
 
-First, we create a `sysctl` patch file, adding a `securityContext` to the `ingress-gateway` pod with the additional attribute:
+Primero, creamos un archivo de parche `sysctl` que agrega un `securityContext` al pod `ingress-gateway` con el atributo adicional:
 
 {{< text bash >}}
 $ cat > sysctl-ingress-gw-customization.yaml <<EOF
@@ -61,8 +61,8 @@ spec:
 EOF
 {{< /text >}}
 
-The below shell script helps to bridge the gap between Helm `post-renderer` and Kustomize, as the former works with `stdin/stdout`
-and the latter works with files.
+El siguiente script de shell ayuda a salvar la diferencia entre el `post-renderer` de Helm y Kustomize, ya que el primero trabaja con `stdin/stdout`
+y el segundo, con archivos.
 
 {{< text bash >}}
 $ cat > kustomize.sh <<EOF
@@ -73,8 +73,8 @@ EOF
 $ chmod +x ./kustomize.sh
 {{< /text >}}
 
-Finally, let us create the `kustomization` yaml file, which is the input for `kustomize`
-with the set of resources and associated customization details.
+Por último, creemos el archivo yaml `kustomization`, que es la entrada para `kustomize`
+con el conjunto de recursos y los detalles de personalización asociados.
 
 {{< text bash >}}
 $ cat > kustomization.yaml <<EOF
@@ -85,26 +85,26 @@ patchesStrategicMerge:
 EOF
 {{< /text >}}
 
-## Apply the Kustomization
+## Aplicar la Kustomization {#apply-the-kustomization}
 
-Now that the Kustomization file is ready, let us use Helm to make sure this gets applied properly.
+Ahora que el archivo de Kustomization está listo, usemos Helm para asegurarnos de que se aplique correctamente.
 
-### Add the Helm repository for Istio
+### Agregar el repositorio de Helm de Istio {#add-the-helm-repository-for-istio}
 
 {{< text bash >}}
 $ helm repo add istio https://blob.istio.io/istio-release/charts
 $ helm repo update
 {{< /text >}}
 
-### Render and Verify using Helm Template
+### Renderizar y verificar con Helm Template {#render-and-verify-using-helm-template}
 
-We can use Helm `post-renderer` to validate rendered manifests before they are installed by Helm
+Podemos usar el `post-renderer` de Helm para validar los manifiestos renderizados antes de que Helm los instale
 
 {{< text bash >}}
 $ helm template istio-ingress istio/gateway --namespace istio-ingress --post-renderer ./kustomize.sh | grep -B 2 -A 1 netfilter.nf_conntrack_tcp_timeout_close_wait
 {{< /text >}}
 
-In the output, check for the newly added `sysctl` attribute for `ingress-gateway` pod:
+En la salida, busca el atributo `sysctl` recién agregado para el pod `ingress-gateway`:
 
 {{< text yaml >}}
     securityContext:
@@ -113,18 +113,18 @@ In the output, check for the newly added `sysctl` attribute for `ingress-gateway
         value: "10"
 {{< /text >}}
 
-### Apply the patch using Helm `Post-Renderer`
+### Aplicar el parche con el `Post-Renderer` de Helm {#apply-the-patch-using-helm-post-renderer}
 
-Use the below command to install an Istio ingress-gateway, applying our customization using Helm `post-renderer`:
+Usa el siguiente comando para instalar un ingress gateway de Istio y aplicar nuestra personalización con el `post-renderer` de Helm:
 
 {{< text bash >}}
 $ kubectl create ns istio-ingress
 $ helm upgrade -i istio-ingress istio/gateway --namespace istio-ingress --wait --post-renderer ./kustomize.sh
 {{< /text >}}
 
-## Verify the Kustomization
+## Verificar la Kustomization {#verify-the-kustomization}
 
-Examine the ingress-gateway deployment, you will see the newly manipulated `sysctl` value:
+Examina el despliegue de ingress-gateway; verás el valor `sysctl` recién modificado:
 
 {{< text bash >}}
 $ kubectl -n istio-ingress get deployment istio-ingress -o yaml
@@ -148,10 +148,10 @@ spec:
           value: "10"
 {{< /text >}}
 
-## Additional Information
+## Información adicional {#additional-information}
 
-For further detailed information about the concepts and techniques described in this document, please refer to:
+Para obtener información más detallada sobre los conceptos y las técnicas que se describen en este documento, consulta:
 
-1. [IstioOperator - Customize Installation](/es/docs/setup/additional-setup/customize-installation)
-1. [Advanced Helm Techniques](https://helm.sh/docs/topics/advanced/)
+1. [IstioOperator - Personalizar la instalación](/es/docs/setup/additional-setup/customize-installation)
+1. [Técnicas avanzadas de Helm](https://helm.sh/docs/topics/advanced/)
 1. [Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)

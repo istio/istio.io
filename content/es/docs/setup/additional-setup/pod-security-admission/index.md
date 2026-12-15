@@ -1,6 +1,6 @@
 ---
-title: Install Istio with Pod Security Admission
-description: Install and use Istio with the Pod Security admission controller.
+title: Instalar Istio con Pod Security Admission
+description: Instala y usa Istio con el controlador de admisión Pod Security.
 weight: 70
 aliases:
     - /docs/setup/kubernetes/install/pod-security-admission
@@ -10,23 +10,23 @@ owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-Follow this guide to install, configure, and use an Istio mesh with the Pod Security admission controller
-([PSA](https://kubernetes.io/docs/concepts/security/pod-security-admission/)) enforcing the `baseline` [policy](https://kubernetes.io/docs/concepts/security/pod-security-standards/) on namespaces in the mesh.
+Sigue esta guía para instalar, configurar y usar un mesh de Istio con el controlador de admisión Pod Security
+([PSA](https://kubernetes.io/docs/concepts/security/pod-security-admission/)) aplicando la [política](https://kubernetes.io/docs/concepts/security/pod-security-standards/) `baseline` en los namespaces del mesh.
 
-By default Istio injects an init container, `istio-init`, in pods deployed in
-the mesh. The `istio-init` requires the user or
-service-account deploying pods to the mesh to have sufficient Kubernetes RBAC
-permissions to deploy [containers with the `NET_ADMIN` and `NET_RAW` capabilities](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-capabilities-for-a-container).
+Por defecto, Istio inyecta un init container, `istio-init`, en los pods desplegados en
+el mesh. El `istio-init` requiere que el usuario o la
+service account que despliega pods en el mesh tenga suficientes permisos de RBAC de Kubernetes
+para desplegar [contenedores con las capacidades `NET_ADMIN` y `NET_RAW`](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-capabilities-for-a-container).
 
-However, the `baseline` policy does not include `NET_ADMIN` or `NET_RAW` in its [allowed capabilities](https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline). In order to avoid enforcing the `privileged` policy in all meshed namespaces, it is necessary to use Istio mesh with the [Istio Container Network Interface plugin](/es/docs/setup/additional-setup/cni/). The `istio-cni-node` DaemonSet in the `istio-system` namespace requires `hostPath` volumes to access local CNI directories. Since this is not allowed in the `baseline` policy, the namespace where the CNI DaemonSet will be deployed needs to enforce the `privileged` [policy](https://kubernetes.io/docs/concepts/security/pod-security-standards/#privileged). By default, this namespace is `istio-system`.
+Sin embargo, la política `baseline` no incluye `NET_ADMIN` ni `NET_RAW` entre sus [capacidades permitidas](https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline). Para evitar aplicar la política `privileged` en todos los namespaces incluidos en el mesh, es necesario usar el mesh de Istio con el [plugin Container Network Interface de Istio](/es/docs/setup/additional-setup/cni/). El DaemonSet `istio-cni-node` del namespace `istio-system` requiere volúmenes `hostPath` para acceder a los directorios locales de CNI. Como esto no está permitido en la política `baseline`, el namespace donde se desplegará el DaemonSet de CNI debe aplicar la [política](https://kubernetes.io/docs/concepts/security/pod-security-standards/#privileged) `privileged`. Por defecto, este namespace es `istio-system`.
 
 {{< warning >}}
-Namespaces in the mesh may also use the `restricted` [policy](https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline). You will need to configure the `seccompProfile` for your applications according to the policy specifications.
+Los namespaces del mesh también pueden usar la [política](https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline) `restricted`. Tendrás que configurar el `seccompProfile` de tus aplicaciones según las especificaciones de la política.
 {{< /warning >}}
 
-## Install Istio with PSA
+## Instalar Istio con PSA {#install-istio-with-psa}
 
-1. Create the `istio-system` namespace and label it to enforce the `privileged` policy.
+1. Crea el namespace `istio-system` y etiquétalo para aplicar la política `privileged`.
 
     {{< text bash >}}
     $ kubectl create namespace istio-system
@@ -36,7 +36,7 @@ Namespaces in the mesh may also use the `restricted` [policy](https://kubernetes
     namespace/istio-system labeled
     {{< /text >}}
 
-1. [Install Istio with CNI](/es/docs/setup/additional-setup/cni/#install-cni) on a Kubernetes cluster version 1.25 or later.
+1. [Instala Istio con CNI](/es/docs/setup/additional-setup/cni/#install-cni) en un clúster de Kubernetes versión 1.25 o posterior.
 
     {{< text bash >}}
     $ istioctl install --set components.cni.enabled=true -y
@@ -47,9 +47,9 @@ Namespaces in the mesh may also use the `restricted` [policy](https://kubernetes
     ✔ Installation complete
     {{< /text >}}
 
-## Deploy the sample application
+## Desplegar la aplicación de ejemplo {#deploy-the-sample-application}
 
-1.  Add a namespace label to enforce the `baseline` policy for the default namespace where the demo application will run:
+1.  Agrega una etiqueta al namespace default, donde se ejecutará la aplicación de demostración, para aplicar la política `baseline`:
 
     {{< text bash >}}
     $ kubectl label --overwrite ns default \
@@ -58,7 +58,7 @@ Namespaces in the mesh may also use the `restricted` [policy](https://kubernetes
     namespace/default labeled
     {{< /text >}}
 
-1. Deploy the sample application using the PSA enabled configuration resources:
+1. Despliega la aplicación de ejemplo con los recursos de configuración preparados para PSA:
 
     {{< text bash >}}
     $ kubectl apply -f @samples/bookinfo/platform/kube/bookinfo-psa.yaml@
@@ -78,35 +78,35 @@ Namespaces in the mesh may also use the `restricted` [policy](https://kubernetes
     deployment.apps/productpage-v1 created
     {{< /text >}}
 
-1. Verify that the app is running inside the cluster and serving HTML pages by
-    checking for the page title in the response:
+1. Verifica que la aplicación se esté ejecutando dentro del clúster y sirviendo páginas HTML
+    comprobando el título de la página en la respuesta:
 
     {{< text bash >}}
     $ kubectl exec "$(kubectl get pod -l app=ratings -o jsonpath='{.items[0].metadata.name}')" -c ratings -- curl -sS productpage:9080/productpage | grep -o "<title>.*</title>"
     <title>Simple Bookstore App</title>
     {{< /text >}}
 
-## Uninstall
+## Desinstalar {#uninstall}
 
-1. Delete the sample application
+1. Elimina la aplicación de ejemplo
 
     {{< text bash >}}
     $ kubectl delete -f samples/bookinfo/platform/kube/bookinfo-psa.yaml
     {{< /text >}}
 
-1. Delete the labels on the default namespace
+1. Elimina las etiquetas del namespace default
 
     {{< text bash >}}
     $ kubectl label namespace default pod-security.kubernetes.io/enforce- pod-security.kubernetes.io/enforce-version-
     {{< /text >}}
 
-1. Uninstall Istio
+1. Desinstala Istio
 
     {{< text bash >}}
     $ istioctl uninstall -y --purge
     {{< /text >}}
 
-1. Delete the `istio-system` namespace
+1. Elimina el namespace `istio-system`
 
     {{< text bash >}}
     $ kubectl delete namespace istio-system
