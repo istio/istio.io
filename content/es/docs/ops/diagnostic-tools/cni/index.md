@@ -18,7 +18,7 @@ en función del `PodSpec`.
 El plugin se ejecuta en el espacio de procesos del entorno de ejecución de contenedores, por lo que puedes ver las entradas de registro de CNI en el registro de `kubelet`.
 Para facilitar la depuración, el plugin CNI también envía su registro al DaemonSet `istio-cni-node`.
 
-El nivel de registro por defecto del plugin CNI es `info`. Para obtener una salida de registro más detallada, puedes cambiar el nivel editando la opción de instalación `values.cni.logLevel` y reiniciando el pod del DaemonSet de CNI.
+El nivel de registro por defecto del plugin CNI es `info`. Para obtener una salida de registro más detallada, configura la opción de instalación `values.cni.logging.level` (por ejemplo, con `cni-plugin:debug,cni-agent:debug`), que tiene prioridad sobre `values.global.logging.level` en el DaemonSet de CNI, y reinicia el pod del DaemonSet de CNI. La opción anterior `values.cni.logLevel` está obsoleta y no tiene efecto.
 
 El registro del pod del DaemonSet de CNI de Istio también proporciona información sobre la instalación del plugin CNI
 y sobre la [reparación de condiciones de carrera](/es/docs/setup/additional-setup/cni/#race-condition--mitigation).
