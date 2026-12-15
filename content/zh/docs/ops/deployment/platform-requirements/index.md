@@ -35,10 +35,10 @@ Istio 支持两种流量管理后端：`iptables`（默认）和 `nftables`。
 | `iptable_nat`         |                          |
 | `iptable_raw`         | 仅需要 `DNS` 拦截          |
 | `xt_REDIRECT`         |                          |
-| `xt_connmark`         | Ambient 数据平面模式和带有 `TPROXY` 拦截的 Sidecar 数据平面模式需要（默认）  |
+| `xt_connmark`         | Ambient 数据平面模式需要；Sidecar 数据平面模式在使用 `TPROXY` 而非默认的 `REDIRECT` 拦截时也需要 |
 | `xt_conntrack`        |                          |
 | `xt_CT` | 需要使用 `iptables` 后端进行 `DNS` 拦截 |
-| `xt_mark`             | Ambient 数据平面模式和带有 `TPROXY` 拦截的 Sidecar 数据平面模式需要（默认）  |
+| `xt_mark`             | Ambient 数据平面模式需要；Sidecar 数据平面模式在使用 `TPROXY` 而非默认的 `REDIRECT` 拦截时也需要 |
 | `xt_owner`            |                          |
 | `xt_tcpudp`           |                          |
 | `xt_multiport`        |                          |
