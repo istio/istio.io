@@ -139,7 +139,7 @@ spec:
 HTTPRoute-targeted authorization is experimental and requires `ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true` on `istiod`. Use a control plane version that supports this feature for waypoints, and enable it on each revision managing the affected waypoints before applying these policies.
 {{< /warning >}}
 
-To authorize requests matching a particular route, set `kind: HTTPRoute` and `group: gateway.networking.k8s.io` in the authorization policy's `targetRefs`. The policy and route must be in the same namespace. Only the `ALLOW` and `DENY` actions are supported, and a policy targeting HTTPRoutes cannot also target resources of other kinds.
+To authorize requests matching a particular route, set `kind: HTTPRoute` and `group: gateway.networking.k8s.io` in the authorization policy's `targetRefs`. The policy and route must be in the same namespace. Only the `ALLOW` and `DENY` actions are currently supported, and a policy targeting HTTPRoutes cannot also target resources of other kinds.
 
 The route must be attached to a supported parent and processed by a waypoint. For example, the `reviews` route above attaches to the `reviews` Service; that Service must be enrolled to use a waypoint. Attaching an authorization policy to a route does not deploy a waypoint or enroll a Service.
 
@@ -165,7 +165,7 @@ spec:
 
 If there are no other applicable `ALLOW` policies, requests matching this route from other service accounts are denied. Requests that do not match this route are unaffected by this policy.
 
-The policy applies to all rules and matches within the targeted HTTPRoute, not to an individual rule or backend. In this example, it applies whether the route selects `reviews-v1` or `reviews-v2`. If the route is attached to multiple supported parents, the policy follows the route; it is not limited to one parent.
+The policy attaches to the entire targeted HTTPRoute, not an individual matching rule or backend. Its `spec.rules` further constrain which requests match the policy's action, for example by HTTP method or path. In this example, the `ALLOW` rule applies whether the route selects `reviews-v1` or `reviews-v2`. If the route is attached to multiple supported parents, the policy follows the route; it is not limited to one parent.
 
 #### Combine route policies with service and waypoint policies
 
