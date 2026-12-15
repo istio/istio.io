@@ -51,7 +51,7 @@ spec:
     overrides:
     - match:
         metric: REQUEST_COUNT
-      mode: SERVER
+        mode: SERVER
       tagOverrides:
         destination_port:
           value: "string(destination.port)"

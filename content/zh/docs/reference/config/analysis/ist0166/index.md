@@ -51,10 +51,10 @@ spec:
   rules:
   - from:
     - source:
-      namespaces: ["dev"]
+        namespaces: ["dev"]
     to:
     - operation:
-      methods: ["POST"]
+        methods: ["POST"]
 {{< /text >}}
 
 如果您在策略中同时设置了 `targetRef` 和 `selector`，将不会出现此消息。例如：
