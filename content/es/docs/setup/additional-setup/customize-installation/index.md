@@ -1,61 +1,61 @@
 ---
-title: Customizing the installation configuration
-description: Describes how to customize installation configuration options.
+title: Personalizar la configuración de instalación
+description: Describe cómo personalizar las opciones de configuración de la instalación.
 weight: 50
 keywords: [profiles,install,helm]
 owner: istio/wg-environments-maintainers
 test: n/a
 ---
 
-## Prerequisites
+## Prerrequisitos {#prerequisites}
 
-Before you begin, check the following prerequisites:
+Antes de comenzar, verifica los siguientes prerrequisitos:
 
-1. [Download the Istio release](/es/docs/setup/additional-setup/download-istio-release/).
-1. Perform any necessary [platform-specific setup](/es/docs/setup/platform-setup/).
-1. Check the [Requirements for Pods and Services](/es/docs/ops/deployment/application-requirements/).
+1. [Descarga la versión de Istio](/es/docs/setup/additional-setup/download-istio-release/).
+1. Realiza la [configuración específica de la plataforma](/es/docs/setup/platform-setup/) que sea necesaria.
+1. Verifica los [requisitos para pods y servicios](/es/docs/ops/deployment/application-requirements/).
 
-In addition to installing any of Istio's built-in
-[configuration profiles](/es/docs/setup/additional-setup/config-profiles/),
-`istioctl install` provides a complete API for customizing the configuration.
+Además de instalar cualquiera de los
+[perfiles de configuración](/es/docs/setup/additional-setup/config-profiles/) incorporados de Istio,
+`istioctl install` proporciona una API completa para personalizar la configuración.
 
-- [The `IstioOperator` API](/es/docs/reference/config/istio.operator.v1alpha1/)
+- [La API de `IstioOperator`](/es/docs/reference/config/istio.operator.v1alpha1/)
 
-The configuration parameters in this API can be set individually using `--set` options on the command
-line. For example, to enable debug logging in a default configuration profile, use this command:
+Los parámetros de configuración de esta API se pueden establecer individualmente con opciones `--set` en la línea
+de comandos. Por ejemplo, para habilitar el registro de depuración en un perfil de configuración por defecto, usa este comando:
 
 {{< text bash >}}
 $ istioctl install --set values.global.logging.level=debug
 {{< /text >}}
 
-Alternatively, the `IstioOperator` configuration can be specified in a YAML file and passed to
-`istioctl` using the `-f` option:
+Como alternativa, la configuración de `IstioOperator` se puede especificar en un archivo YAML y pasar a
+`istioctl` con la opción `-f`:
 
 {{< text bash >}}
 $ istioctl install -f samples/operator/pilot-k8s.yaml
 {{< /text >}}
 
 {{< tip >}}
-For backwards compatibility, the previous [Helm installation options](https://archive.istio.io/v1.4/docs/reference/config/installation-options/), with the exception of Kubernetes resource settings,
-are also fully supported. To set them on the command line, prepend the option name with "`values.`".
-For example, the following command overrides the `pilot.traceSampling` Helm configuration option:
+Por compatibilidad con versiones anteriores, las [opciones de instalación de Helm](https://archive.istio.io/v1.4/docs/reference/config/installation-options/) previas, con excepción de la configuración de recursos de Kubernetes,
+también se admiten por completo. Para establecerlas en la línea de comandos, antepón "`values.`" al nombre de la opción.
+Por ejemplo, el siguiente comando sobrescribe la opción de configuración de Helm `pilot.traceSampling`:
 
 {{< text bash >}}
 $ istioctl install --set values.pilot.traceSampling=0.1
 {{< /text >}}
 
-Helm values can also be set in an `IstioOperator` CR (YAML file) as described in
-[Customize Istio settings using the Helm API](/es/docs/setup/additional-setup/customize-installation/#customize-istio-settings-using-the-helm-api), below.
+Los valores de Helm también se pueden establecer en un CR `IstioOperator` (archivo YAML), como se describe más abajo en
+[Personalizar la configuración de Istio con la API de Helm](/es/docs/setup/additional-setup/customize-installation/#customize-istio-settings-using-the-helm-api).
 
-If you want to set Kubernetes resource settings, use the `IstioOperator` API as described in
- [Customize Kubernetes settings](/es/docs/setup/additional-setup/customize-installation/#customize-kubernetes-settings).
+Si quieres establecer la configuración de recursos de Kubernetes, usa la API de `IstioOperator` como se describe en
+ [Personalizar la configuración de Kubernetes](/es/docs/setup/additional-setup/customize-installation/#customize-kubernetes-settings).
 {{< /tip >}}
 
-### Identify an Istio component
+### Identificar un componente de Istio {#identify-an-istio-component}
 
-The `IstioOperator` API defines components as shown in the table below:
+La API de `IstioOperator` define los componentes que se muestran en la siguiente tabla:
 
-| Components |
+| Componentes |
 | ------------|
 `base` |
 `pilot` |
@@ -64,9 +64,9 @@ The `IstioOperator` API defines components as shown in the table below:
 `cni` |
 `istiodRemote` |
 
-The configurable settings for each of these components are available in the API under `components.<component name>`.
-For example, to use the API to change (to false) the `enabled` setting for the `pilot` component, use
-`--set components.pilot.enabled=false` or set it in an `IstioOperator` resource like this:
+Los ajustes configurables de cada uno de estos componentes están disponibles en la API bajo `components.<component name>`.
+Por ejemplo, para usar la API y cambiar (a false) el ajuste `enabled` del componente `pilot`, usa
+`--set components.pilot.enabled=false` o establécelo en un recurso `IstioOperator` así:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -77,38 +77,38 @@ spec:
       enabled: false
 {{< /text >}}
 
-All of the components also share a common API for changing Kubernetes-specific settings, under
-`components.<component name>.k8s`, as described in the following section.
+Todos los componentes comparten además una API común para cambiar los ajustes específicos de Kubernetes, bajo
+`components.<component name>.k8s`, como se describe en la siguiente sección.
 
-### Customize Kubernetes settings
+### Personalizar la configuración de Kubernetes {#customize-kubernetes-settings}
 
-The `IstioOperator` API allows each component's Kubernetes settings to be customized in a consistent way.
+La API de `IstioOperator` permite personalizar los ajustes de Kubernetes de cada componente de forma coherente.
 
-Each component has a [`KubernetesResourceSpec`](/es/docs/reference/config/istio.operator.v1alpha1/#KubernetesResourcesSpec),
-which allows the following settings to be changed. Use this list to identify the setting to customize:
+Cada componente tiene un [`KubernetesResourceSpec`](/es/docs/reference/config/istio.operator.v1alpha1/#KubernetesResourcesSpec),
+que permite cambiar los siguientes ajustes. Usa esta lista para identificar el ajuste que quieres personalizar:
 
-1. [Resources](https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/#resource-requests-and-limits-of-pod-and-container)
-1. [Readiness probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/)
-1. [Replica count](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+1. [Recursos](https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/#resource-requests-and-limits-of-pod-and-container)
+1. [Sondas de readiness](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/)
+1. [Número de réplicas](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
 1. [`HorizontalPodAutoscaler`](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)
 1. [`PodDisruptionBudget`](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/#how-disruption-budgets-work)
-1. [Pod annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/)
-1. [Service annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/)
+1. [Anotaciones de pods](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/)
+1. [Anotaciones de Service](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/)
 1. [`ImagePullPolicy`](https://kubernetes.io/docs/concepts/containers/images/)
-1. [Priority class name](https://kubernetes.io/docs/concepts/configuration/pod-priority-preemption/#priorityclass)
-1. [Node selector](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#nodeselector)
-1. [Affinity and anti-affinity](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity)
+1. [Nombre de la clase de prioridad](https://kubernetes.io/docs/concepts/configuration/pod-priority-preemption/#priorityclass)
+1. [Selector de nodos](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#nodeselector)
+1. [Afinidad y antiafinidad](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity)
 1. [Service](https://kubernetes.io/docs/concepts/services-networking/service/)
-1. [Toleration](https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/)
-1. [Strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+1. [Tolerancia](https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/)
+1. [Estrategia](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
 1. [Env](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/)
-1. [Pod security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod)
-1. [Volumes and volume mounts](https://kubernetes.io/docs/concepts/storage/volumes/)
+1. [Contexto de seguridad del pod](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod)
+1. [Volúmenes y montajes de volúmenes](https://kubernetes.io/docs/concepts/storage/volumes/)
 
-All of these Kubernetes settings use the Kubernetes API definitions, so [Kubernetes documentation](https://kubernetes.io/docs/concepts/) can be used for reference.
+Todos estos ajustes de Kubernetes usan las definiciones de la API de Kubernetes, así que puedes consultar la [documentación de Kubernetes](https://kubernetes.io/docs/concepts/) como referencia.
 
-The following example overlay file adjusts the resources and horizontal pod autoscaling
-settings for Pilot:
+El siguiente archivo overlay de ejemplo ajusta los recursos y la configuración de autoescalado horizontal de pods
+de Pilot:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -126,18 +126,18 @@ spec:
           minReplicas: 2  # ... default 1
 {{< /text >}}
 
-Use `istioctl install` to apply the modified settings to the cluster:
+Usa `istioctl install` para aplicar la configuración modificada al clúster:
 
 {{< text syntax="bash" repo="operator" >}}
 $ istioctl install -f samples/operator/pilot-k8s.yaml
 {{< /text >}}
 
-### Customize Istio settings using the Helm API
+### Personalizar la configuración de Istio con la API de Helm {#customize-istio-settings-using-the-helm-api}
 
-The `IstioOperator` API includes a pass-through interface to the [Helm API](https://archive.istio.io/v1.4/docs/reference/config/installation-options/)
-using the `values` field.
+La API de `IstioOperator` incluye una interfaz pass-through hacia la [API de Helm](https://archive.istio.io/v1.4/docs/reference/config/installation-options/)
+mediante el campo `values`.
 
-The following YAML file configures global and Pilot settings through the Helm API:
+El siguiente archivo YAML configura ajustes globales y de Pilot mediante la API de Helm:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -150,23 +150,23 @@ spec:
       monitoringPort: 15014
 {{< /text >}}
 
-Some parameters will temporarily exist in both the Helm and `IstioOperator` APIs, including Kubernetes resources,
-namespaces and enablement settings. The Istio community recommends using the `IstioOperator` API as it is more
-consistent, is validated, and follows the [community graduation process](https://github.com/istio/community/blob/master/FEATURE-LIFECYCLE-CHECKLIST.md#feature-lifecycle-checklist).
+Algunos parámetros existirán temporalmente tanto en la API de Helm como en la de `IstioOperator`, incluidos los recursos de Kubernetes,
+los namespaces y los ajustes de habilitación. La comunidad de Istio recomienda usar la API de `IstioOperator`, ya que es más
+coherente, está validada y sigue el [proceso de graduación de la comunidad](https://github.com/istio/community/blob/master/FEATURE-LIFECYCLE-CHECKLIST.md#feature-lifecycle-checklist).
 
-### Configure gateways
+### Configurar gateways {#configure-gateways}
 
-Gateways are a special type of component, since multiple ingress and egress gateways can be defined. In the
-[`IstioOperator` API](/es/docs/reference/config/istio.operator.v1alpha1/), gateways are defined as a list type.
-The `default` profile installs one ingress gateway, called `istio-ingressgateway`. You can [inspect the default values
-for this gateway]({{< github_tree >}}/manifests/charts/gateways/istio-ingress/values.yaml). The built-in gateways can be customized just like any other component.
+Los gateways son un tipo especial de componente, ya que se pueden definir varios ingress y egress gateways. En la
+[API de `IstioOperator`](/es/docs/reference/config/istio.operator.v1alpha1/), los gateways se definen como un tipo lista.
+El perfil `default` instala un ingress gateway llamado `istio-ingressgateway`. Puedes [inspeccionar los valores por defecto
+de este gateway]({{< github_tree >}}/manifests/charts/gateways/istio-ingress/values.yaml). Los gateways incorporados se pueden personalizar igual que cualquier otro componente.
 
 {{< warning >}}
-From 1.7 onward, the gateway name must always be specified when overlaying. Not specifying any name no longer
-defaults to `istio-ingressgateway` or `istio-egressgateway`.
+A partir de la versión 1.7, siempre se debe especificar el nombre del gateway al aplicar un overlay. Si no se especifica ningún nombre, ya no
+se usa por defecto `istio-ingressgateway` ni `istio-egressgateway`.
 {{< /warning >}}
 
-A new user gateway can be created by adding a new list entry:
+Se puede crear un nuevo gateway de usuario agregando una nueva entrada a la lista:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -194,9 +194,9 @@ spec:
               name: tcp-dns
 {{< /text >}}
 
-Note that Helm values (`spec.values.gateways.istio-ingressgateway/egressgateway`) are shared by all ingress/egress
-gateways. If these must be customized per gateway, it is recommended to use a separate IstioOperator CR to generate
-a manifest for the user gateways, separate from the main Istio installation:
+Ten en cuenta que los valores de Helm (`spec.values.gateways.istio-ingressgateway/egressgateway`) se comparten entre todos los ingress/egress
+gateways. Si deben personalizarse por gateway, se recomienda usar un CR IstioOperator aparte para generar
+un manifiesto para los gateways de usuario, separado de la instalación principal de Istio:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -215,51 +215,51 @@ spec:
         debug: error
 {{< /text >}}
 
-## Advanced install customization
+## Personalización avanzada de la instalación {#advanced-install-customization}
 
-### Customizing external charts and profiles
+### Personalizar charts y perfiles externos {#customizing-external-charts-and-profiles}
 
-The `istioctl` `install`, `manifest generate` and `profile` commands can use any of the following sources for charts and
-profiles:
+Los comandos `install`, `manifest generate` y `profile` de `istioctl` pueden usar cualquiera de las siguientes fuentes para charts y
+perfiles:
 
-- compiled in charts. This is the default if no `--manifests` option is set. The compiled in charts are the same as those
-in the `manifests/` directory of the Istio release `.tgz`.
-- charts in the local file system, e.g., `istioctl install --manifests istio-{{< istio_full_version >}}/manifests`.
+- charts compilados. Es la opción por defecto si no se establece la opción `--manifests`. Los charts compilados son los mismos que
+los del directorio `manifests/` del `.tgz` de la versión de Istio.
+- charts del sistema de archivos local, por ejemplo, `istioctl install --manifests istio-{{< istio_full_version >}}/manifests`.
 
-Local file system charts and profiles can be customized by editing the files in `manifests/`. For extensive changes,
-we recommend making a copy of the `manifests` directory and make changes there. Note, however, that the content layout
-in the `manifests` directory must be preserved.
+Los charts y perfiles del sistema de archivos local se pueden personalizar editando los archivos de `manifests/`. Para cambios extensos,
+recomendamos hacer una copia del directorio `manifests` y realizar los cambios allí. Ten en cuenta, sin embargo, que se debe conservar
+la estructura del contenido del directorio `manifests`.
 
-Profiles, found under `manifests/profiles/`, can be edited and new ones added by creating new files with the
-desired profile name and a `.yaml` extension. `istioctl` scans the `profiles` subdirectory and all profiles found there
-can be referenced by name in the `IstioOperatorSpec` profile field. Built-in profiles are overlaid on the default profile YAML before user
-overlays are applied. For example, you can create a new profile file called `custom1.yaml` which customizes some settings
-from the `default` profile, and then apply a user overlay file on top of that:
+Los perfiles, que se encuentran en `manifests/profiles/`, se pueden editar, y se pueden agregar perfiles nuevos creando archivos con el
+nombre de perfil deseado y la extensión `.yaml`. `istioctl` examina el subdirectorio `profiles`, y todos los perfiles que encuentre allí
+se pueden referenciar por nombre en el campo de perfil de `IstioOperatorSpec`. Los perfiles incorporados se superponen al YAML del perfil por defecto antes de aplicar los
+overlays del usuario. Por ejemplo, puedes crear un nuevo archivo de perfil llamado `custom1.yaml` que personalice algunos ajustes
+del perfil `default` y luego aplicar encima un archivo overlay de usuario:
 
 {{< text bash >}}
 $ istioctl manifest generate --manifests mycharts/ --set profile=custom1 -f path-to-user-overlay.yaml
 {{< /text >}}
 
-In this case, the `custom1.yaml` and `user-overlay.yaml` files will be overlaid on the `default.yaml` file to obtain the
-final values used as the input for manifest generation.
+En este caso, los archivos `custom1.yaml` y `user-overlay.yaml` se superpondrán al archivo `default.yaml` para obtener los
+valores finales que se usan como entrada para la generación del manifiesto.
 
-In general, creating new profiles is not necessary since a similar result can be achieved by passing multiple overlay
-files. For example, the command above is equivalent to passing two user overlay files:
+En general, no es necesario crear perfiles nuevos, ya que se puede lograr un resultado similar pasando varios archivos
+overlay. Por ejemplo, el comando anterior equivale a pasar dos archivos overlay de usuario:
 
 {{< text bash >}}
 $ istioctl manifest generate --manifests mycharts/ -f manifests/profiles/custom1.yaml -f path-to-user-overlay.yaml
 {{< /text >}}
 
-Creating a custom profile is only required if you need to refer to the profile by name through the `IstioOperatorSpec`.
+Crear un perfil personalizado solo es necesario si tienes que referirte al perfil por nombre a través de `IstioOperatorSpec`.
 
-### Patching the output manifest
+### Aplicar parches al manifiesto de salida {#patching-the-output-manifest}
 
-The `IstioOperator` CR, input to `istioctl`, is used to generate the output manifest containing the
-Kubernetes resources to be applied to the cluster. The output manifest can be further customized to add, modify or delete resources
-through the `IstioOperator` [overlays](/es/docs/reference/config/istio.operator.v1alpha1/#K8sObjectOverlay) API, after it is
-generated but before it is applied to the cluster.
+El CR `IstioOperator`, que es la entrada de `istioctl`, se usa para generar el manifiesto de salida que contiene los
+recursos de Kubernetes que se aplicarán al clúster. El manifiesto de salida se puede personalizar aún más para agregar, modificar o eliminar recursos
+mediante la API de [overlays](/es/docs/reference/config/istio.operator.v1alpha1/#K8sObjectOverlay) de `IstioOperator`, después de
+generarlo pero antes de aplicarlo al clúster.
 
-The following example overlay file (`patch.yaml`) demonstrates the type of output manifest patching that can be done:
+El siguiente archivo overlay de ejemplo (`patch.yaml`) muestra el tipo de parches que se pueden aplicar al manifiesto de salida:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -300,9 +300,9 @@ spec:
                 value: 11111 # OVERRIDDEN
 {{< /text >}}
 
-Passing the file to `istioctl manifest generate -f patch.yaml` applies the above patches to the default profile output
-manifest. The two patched resources will be modified as shown below (some parts of the resources are omitted for
-brevity):
+Al pasar el archivo a `istioctl manifest generate -f patch.yaml`, se aplican los parches anteriores al manifiesto de salida
+del perfil por defecto. Los dos recursos parcheados se modificarán como se muestra a continuación (se omiten algunas partes de los recursos por
+brevedad):
 
 {{< text yaml >}}
 apiVersion: apps/v1
@@ -336,10 +336,10 @@ spec:
 ---
 {{< /text >}}
 
-Note that the patches are applied in the given order. Each patch is applied over the output from the
-previous patch. Paths in patches that don't exist in the output manifest will be created.
+Ten en cuenta que los parches se aplican en el orden indicado. Cada parche se aplica sobre la salida del
+parche anterior. Las rutas de los parches que no existan en el manifiesto de salida se crearán.
 
-### List item path selection
+### Selección de elementos de lista en rutas {#list-item-path-selection}
 
-Both the `istioctl --set` flag and the `k8s.overlays` field in `IstioOperator` CR support list item selection by `[index]`, `[value]` or by `[key:value]`.
-The --set flag also creates any intermediate nodes in the path that are missing in the resource.
+Tanto el flag `istioctl --set` como el campo `k8s.overlays` del CR `IstioOperator` admiten la selección de elementos de lista por `[index]`, `[value]` o por `[key:value]`.
+El flag --set también crea los nodos intermedios de la ruta que falten en el recurso.

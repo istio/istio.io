@@ -263,7 +263,7 @@ Para proceder, visita una o más de las [Tareas de Istio](/es/docs/tasks),
 dependiendo de tu interés. [Configurar el enrutamiento de solicitudes](/es/docs/tasks/traffic-management/request-routing/)
 es un buen lugar para empezar para los principiantes.
 
-## Limpieza
+## Limpieza {#cleanup}
 
 Cuando hayas terminado de experimentar con el ejemplo Bookinfo, desinstala y limpia
 usando el siguiente comando:

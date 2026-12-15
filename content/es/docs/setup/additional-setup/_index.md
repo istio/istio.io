@@ -1,6 +1,6 @@
 ---
-title: More Guides
-description: More information on additional setup tasks.
+title: Más guías
+description: Más información sobre tareas de configuración adicionales.
 weight: 100
 aliases:
     - /docs/tasks/installing-istio.html
