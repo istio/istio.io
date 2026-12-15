@@ -30,7 +30,7 @@ Around the time of the v1 release of the API, we intend to make the Gateway API 
 
 Just like Kubernetes intends to support the Ingress API for many years after the Gateway API goes stable, the Istio APIs (Gateway, VirtualService and DestinationRule) will remain supported for the foreseeable future.
 
-Not only that, but you can continue to use the existing Istio traffic APIs alongside the Gateway API, for example, using an [HTTPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/) with an Istio [VirtualService](/docs/reference/config/networking/virtual-service/).
+Not only that, but you can continue to use the existing Istio traffic APIs alongside the Gateway API, for example, using an [HTTPRoute](https://gateway-api.sigs.k8s.io/v1beta1/api-types/httproute/) with an Istio [VirtualService](/docs/reference/config/networking/virtual-service/).
 
 The similarity between the APIs means that we will be able to offer a tool to easily convert Istio API objects to Gateway API objects, and we will release this alongside the v1 version of the API.
 
@@ -42,6 +42,6 @@ Throughout its design and implementation, members of the Istio team have been wo
 
 We are delighted to be [formally joined in this effort](https://smi-spec.io/blog/announcing-smi-gateway-api-gamma) by members of the Service Mesh Interface (SMI) community, including leaders from Linkerd, Consul and Open Service Mesh, who have collectively decided to standardize their API efforts on the Gateway API. To that end, we have set up a [Gateway API Mesh Management and Administration (GAMMA) workstream](https://gateway-api.sigs.k8s.io/contributing/gamma/) within the Gateway API project. John Howard, a member of the Istio Technical Oversight Committee and a lead of our Networking WG, will be a lead of this group.
 
-Our combined next steps are to provide [enhancement proposals](https://gateway-api.sigs.k8s.io/geps/overview/) to the Gateway API project to support mesh use cases. We have [started looking at API semantics](https://docs.google.com/document/d/1T_DtMQoq2tccLAtJTpo3c0ohjm25vRS35MsestSL9QU/edit) for mesh traffic management, and will work with vendors and communities implementing Gateway API in their projects to build on a standard implementation. After that, we intend to build a representation for authorization and authentication policy.
+Our combined next steps are to provide [enhancement proposals](https://gateway-api.sigs.k8s.io/v1alpha2/contributing/gep/) to the Gateway API project to support mesh use cases. We have [started looking at API semantics](https://docs.google.com/document/d/1T_DtMQoq2tccLAtJTpo3c0ohjm25vRS35MsestSL9QU/edit) for mesh traffic management, and will work with vendors and communities implementing Gateway API in their projects to build on a standard implementation. After that, we intend to build a representation for authorization and authentication policy.
 
 With SIG Network as a vendor neutral forum for ensuring the service mesh community implements the Gateway API using the same semantics, we look forward to having a standard API which works with all projects, regardless of their technology stack or proxy.
