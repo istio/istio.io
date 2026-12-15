@@ -616,7 +616,7 @@ For example, a user could enable min TLS version for ISTIO_MUTUAL traffic and sp
       - P-512
 </code></pre>
 <p>Configuration of mTLS for traffic between workloads with ISTIO_MUTUAL TLS traffic.</p>
-<p>Note: Mesh mTLS does not respect ECDH curves.</p>
+<p>Note: Mesh mTLS does not respect ECDH curves or signature algorithms.</p>
 
 </td>
 </tr>
@@ -3061,6 +3061,19 @@ ECDHE-RSA-AES128-GCM-SHA256
 AES256-GCM-SHA384
 AES128-GCM-SHA256
 </code></pre>
+
+</td>
+</tr>
+<tr id="MeshConfig-TLSConfig-signature_algorithms">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-TLSConfig-signature_algorithms">signatureAlgorithms</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>Optional: If specified, the TLS connection will only support the specified signature algorithms,
+in order of preference. This list replaces the default list, so it must contain every algorithm needed.
+If not specified, the default signature algorithms enforced by Envoy will be used. For the default and
+supported values, refer to
+<a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms">Signature Algorithms</a>.</p>
 
 </td>
 </tr>
