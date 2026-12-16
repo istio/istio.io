@@ -114,6 +114,7 @@ the docs most often get wrong.
 | istiod | Istiod (mid-sentence) | **Settled here.** Lowercase. Rephrase so the sentence does not start with it. If you cannot, "Istiod" is fine at the start of a sentence. Always `istiod` in code. |
 | ztunnel | Ztunnel (mid-sentence) | Same rule as istiod. |
 | Envoy | envoy | Capitalize in prose. Use `envoy` only in code. |
+| xDS | XDS, Xds | **Settled here.** Envoy's name for its discovery service APIs. The lowercase "x" stands for any of them (LDS, CDS, RDS, EDS, and so on). Matches the Envoy docs. |
 | Kubernetes | kubernetes, k8s, K8s | |
 | Gateway API | gateway API, Gateway Api | The Kubernetes Gateway API project. |
 | ambient mode, sidecar mode | Ambient mode, Ambient Mode, Sidecar mode | Lowercase unless at the start of a sentence. |
