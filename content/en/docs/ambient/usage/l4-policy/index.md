@@ -69,7 +69,7 @@ The ztunnel cannot enforce L7 policies. If a policy with rules matching L7 attri
 |--------|---------------------|--------|
 | `ALLOW` with L7 attributes | Rules matching L7 attributes are omitted | Traffic is allowed only if another rule without L7 attributes matches it |
 | `DENY` with only L7 attributes | The L7 attributes are treated as matching all traffic, so the rule matches everything | All traffic in the scope of the policy is denied |
-| `DENY` with L4 and L7 attributes | The L7 attributes are treated as matching all traffic; the L4 attributes are enforced | Traffic matching the remaining L4 attributes is denied, which is broader than intended |
+| `DENY` with L4 and L7 attributes | The L7 attributes are treated as matching all traffic; the L4 attributes are enforced | Traffic matching the remaining L4 attributes is denied, which is more restrictive than the policy as written |
 
 {{< warning >}}
 A `DENY` policy whose rules contain only L7 attributes, such as the common "require authentication" policy using `notRequestPrincipals: ["*"]`, denies all traffic in its scope when it is enforced by ztunnel. To enforce L7 `DENY` policies as written, [deploy a waypoint proxy](/docs/ambient/usage/waypoint/) and attach the policy to it.
