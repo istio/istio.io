@@ -1327,6 +1327,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>If enabled, for headless service in Kubernetes, pilot will send endpoints over EDS, allowing the sidecar to load balance among pods in the headless service. This feature should be enabled if applications access all services explicitly via a HTTP proxy port in the sidecar.</td>
 </tr>
+<tr id='pilot-enable-extended-spiffe-ids'>
+<td><a href='#pilot-enable-extended-spiffe-ids'><code>PILOT_ENABLE_EXTENDED_SPIFFE_IDS</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, sidecars and gateways accept a destination whose SPIFFE ID has extra path segments, such as spiffe://td/tenant/t1/ns/foo/sa/bar, when they expect spiffe://td/ns/foo/sa/bar. If disabled, the SPIFFE ID must match exactly. DestinationRule subjectAltNames are always matched exactly. ztunnel has its own setting, ENABLE_EXTENDED_SPIFFE_IDS.</td>
+</tr>
 <tr id='pilot-enable-gateway-api'>
 <td><a href='#pilot-enable-gateway-api'><code>PILOT_ENABLE_GATEWAY_API</code></a></td>
 <td>Boolean</td>
