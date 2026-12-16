@@ -446,7 +446,7 @@ Use `--set values.global.proxy.includeIPRanges="10.4.0.0/14\,10.7.240.0/20"`
 
 ##### Azure CNI Overlay
 
-For clusters using [Azure CNI Overlay](https://learn.microsoft.com/azure/aks/azure-cni-overlay) (including Azure CNI Powered by Cilium in overlay mode and retired Kubenet clusters), use `az aks show` to inspect `podCidr` and `serviceCidr`:
+For clusters using [Azure CNI Overlay](https://learn.microsoft.com/azure/aks/azure-cni-overlay) (including Azure CNI Powered by Cilium in overlay mode and deprecated Kubenet clusters), use `az aks show` to inspect `podCidr` and `serviceCidr`:
 
 {{< text bash >}}
 $ az aks show --resource-group "${RESOURCE_GROUP}" --name "${CLUSTER}" | grep Cidr

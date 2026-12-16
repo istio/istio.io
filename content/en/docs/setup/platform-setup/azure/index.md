@@ -24,7 +24,7 @@ You can deploy a Kubernetes cluster to Azure with [AKS](https://azure.microsoft.
 
 ## AKS
 
-You can create an AKS cluster with [the Azure CLI](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-cli), [the Azure portal](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-portal), [Bicep](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-bicep?tabs=azure-cli), or [Terraform](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-terraform?tabs=bash). You can also use [AKS Automatic](https://learn.microsoft.com/azure/aks/intro-aks-automatic) for preconfigured defaults, including Azure CNI Overlay powered by Cilium and managed Gateway API CRDs.
+You can create an AKS cluster with [the Azure CLI](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-cli), [the Azure portal](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-portal), [Bicep](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-bicep?tabs=azure-cli), or [Terraform](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-terraform?tabs=bash). You can also use [AKS Automatic](https://learn.microsoft.com/azure/aks/intro-aks-automatic) for preconfigured defaults, including Azure CNI Overlay powered by Cilium and managed Gateway API CRDs (AKS 1.36+).
 
 For the Azure CLI option, complete `az login` authentication or use Azure Cloud Shell, then run the following commands.
 
@@ -53,14 +53,14 @@ For the Azure CLI option, complete `az login` authentication or use Azure Cloud 
     $ az aks create --resource-group myResourceGroup --name myAKSCluster --node-count 3 --kubernetes-version "<kubernetes-version>" --network-plugin azure --network-plugin-mode overlay
     {{< /text >}}
 
-    To deploy an [AKS Automatic](https://learn.microsoft.com/azure/aks/intro-aks-automatic) cluster instead (with Azure CNI Overlay powered by Cilium and managed Gateway API CRDs preconfigured), run:
+    To deploy an [AKS Automatic](https://learn.microsoft.com/azure/aks/intro-aks-automatic) cluster instead (with Azure CNI Overlay powered by Cilium and managed Gateway API CRDs preconfigured on AKS 1.36+), run:
 
     {{< text bash >}}
     $ az aks create --resource-group myResourceGroup --name myAKSCluster --sku automatic
     {{< /text >}}
 
     {{< warning >}}
-    **AKS Deployment Safeguards:** Clusters with [AKS Deployment Safeguards](https://learn.microsoft.com/azure/aks/deployment-safeguards-overview) enabled in `Enforce` mode (the default on AKS Automatic, and optional on AKS Standard) block the privileged host access or elevated capabilities required by Istio across both sidecar mode (`istio-init` and `istio-cni`) and ambient mode (`ztunnel` and `istio-cni`). Before installing Istio, exclude `istio-system` (and any sidecar-injected application namespaces when using `istio-init` instead of `istio-cni`) with `--safeguards-excluded-ns` (for example, `--safeguards-excluded-ns istio-system`), or set Deployment Safeguards to `Warn` mode.
+    **AKS Deployment Safeguards and admission policies:** Clusters with [AKS Deployment Safeguards](https://learn.microsoft.com/azure/aks/deployment-safeguards) enabled in `Enforce` mode (locked to `Enforce` on AKS Automatic, and optional on AKS Standard) block the privileged host access or elevated capabilities required by Istio across both sidecar mode (`istio-init` and `istio-cni`) and ambient mode (`ztunnel` and `istio-cni`). Before installing Istio, exclude `istio-system` (and any sidecar-injected application namespaces when using `istio-init` instead of `istio-cni`) with `az aks safeguards update --resource-group myResourceGroup --name myAKSCluster --level Enforce --excluded-ns istio-system`. On AKS Standard clusters, you can alternatively set Deployment Safeguards to `Warn` mode. On AKS Automatic, excluding `istio-system` from Deployment Safeguards alone is not sufficient for the default upstream `istio-cni` and `ztunnel` Helm charts because AKS Automatic also enforces the `aks-managed-critical-addons-only` admission policy cluster-wide with no namespace exclusions, denying both `CriticalAddonsOnly` and wildcard (`operator: Exists` without a `key`) tolerations. Override the default `tolerations` on both charts with explicit keyed tolerations when installing those upstream charts on AKS Automatic.
     {{< /warning >}}
 
     {{< tip >}}
@@ -80,8 +80,8 @@ For the Azure CLI option, complete `az login` authentication or use Azure Cloud 
 When installing Istio in ambient mode (`ztunnel` and `istio-cni`) on AKS, account for the following platform requirements:
 
 - **Networking and Cilium:** Azure CNI Overlay is supported for ambient mode. When using Azure CNI Powered by Cilium (including on AKS Automatic), review the [Cilium platform prerequisites](/docs/ambient/install/platform-prerequisites/#cilium).
-- **Linux nodes and virtual nodes:** Both `ztunnel` and `istio-cni` run only on Linux nodes and do not schedule onto `virtual-kubelet` nodes. Istio's default charts include Linux node selection and `virtual-kubelet` anti-affinity rules; keep those constraints intact if you override `nodeSelector` or `affinity` values.
-- **Deployment Safeguards:** Ensure `istio-system` is excluded from AKS Deployment Safeguards (or set Deployment Safeguards to `Warn` mode) as described in the Deployment Safeguards note under [AKS](#aks) above.
+- **Linux nodes and virtual nodes:** Both `ztunnel` and `istio-cni` run only on Linux nodes. Their default charts only set `nodeSelector` (`kubernetes.io/os: linux`) and tolerate `NoSchedule` and `NoExecute` taints by default. If your cluster uses AKS virtual nodes (`virtual-kubelet`), configure custom `nodeAffinity` on both charts to exclude `type=virtual-kubelet` nodes.
+- **Deployment Safeguards and admission policies:** Exclude `istio-system` from AKS Deployment Safeguards (or set Deployment Safeguards to `Warn` mode on AKS Standard clusters) as described in the Deployment Safeguards note under [AKS](#aks) above. On AKS Automatic, also override the default `tolerations` on the upstream `istio-cni` and `ztunnel` Helm charts with explicit keyed tolerations to satisfy the cluster-wide `aks-managed-critical-addons-only` admission policy.
 
 ### Using Gateway API with Azure
 
