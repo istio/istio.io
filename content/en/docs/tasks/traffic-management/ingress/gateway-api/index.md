@@ -53,7 +53,7 @@ with a few key differences:
 * In the Istio `VirtualService`, all protocols are configured within a single resource.
   In the Gateway APIs, each protocol type has its own resource, such as `HTTPRoute` and `TCPRoute`.
 * While the Gateway APIs offer a lot of rich routing functionality, it does not yet cover 100% of Istio's feature set.
-  Work is ongoing to extend the API to cover these use cases, as well as utilizing the APIs [extensibility](https://gateway-api.sigs.k8s.io/#gateway-api-concepts)
+  Work is ongoing to extend the API to cover these use cases, as well as utilizing the APIs [extensibility](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/#extension-points)
   to better expose Istio functionality.
 
 ## Configuring a Gateway
