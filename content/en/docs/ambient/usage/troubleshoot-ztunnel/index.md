@@ -77,6 +77,24 @@ $ export ISTIOD=$(kubectl get pods -n istio-system -l app=istiod -o=jsonpath='{.
 $ kubectl debug -it $ISTIOD -n istio-system --image=curlimages/curl -- curl localhost:15014/debug/config_dump?proxyID="$ZTUNNEL".istio-system
 {{< /text >}}
 
+## Checking xDS updates with ztunnel metrics
+
+To check whether a ztunnel proxy is receiving configuration updates from istiod, compare
+the xDS counters for that proxy over time. By default, ztunnel exposes these counters
+at `/metrics` on port `15020`. The counters are experimental and may change.
+
+| Counter | Label | What it counts |
+|---------|-------|----------------|
+| `istio_xds_connection_terminations_total` | `reason` | Connections that ended and attempts that failed to connect |
+| `istio_xds_message_total` | `url` | xDS responses received, regardless of how many resources each contains |
+| `istio_xds_message_bytes_total` | `url` | Bytes in the resource payloads in those responses |
+
+The `url` label identifies the xDS resource type. For example, if a response only removes
+resources, the message count increases by one and the byte count stays the same.
+
+The proxy counts each response before it validates the update. If the message count rises
+but the expected configuration is missing, [check the proxy state](#viewing-ztunnel-proxy-state).
+
 ## Verifying ztunnel traffic through logs
 
 ztunnel's traffic logs can be queried using the standard Kubernetes log facilities.
