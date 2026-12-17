@@ -34,13 +34,13 @@ function install_istio_on_cluster1_helm {
     snip_configure_cluster1_as_a_primary_4
 
     echo "Creating the east-west gateway"
-    snip_install_the_eastwest_gateway_in_cluster1_2
+    snip_install_eastwest_gateway_helm_cluster1
 
     echo "Waiting for the east-west gateway to have an external IP"
-    _verify_like snip_install_the_eastwest_gateway_in_cluster1_3 "$snip_install_the_eastwest_gateway_in_cluster1_3_out"
+    _verify_like snip_wait_eastwest_gateway_helm_cluster1 "$snip_wait_eastwest_gateway_helm_cluster1_out"
 
     echo "Exposing services via the east-west gateway"
-    snip_expose_services_in_cluster1_1
+    snip_expose_services_helm_cluster1
 }
 
 function install_istio_on_cluster2_helm {
@@ -52,13 +52,13 @@ function install_istio_on_cluster2_helm {
     snip_configure_cluster2_as_a_primary_4
 
     echo "Creating the east-west gateway"
-    snip_install_the_eastwest_gateway_in_cluster2_2
+    snip_install_eastwest_gateway_helm_cluster2
 
     echo "Waiting for the east-west gateway to have an external IP"
-    _verify_like snip_install_the_eastwest_gateway_in_cluster2_3 "$snip_install_the_eastwest_gateway_in_cluster2_3_out"
+    _verify_like snip_wait_eastwest_gateway_helm_cluster2 "$snip_wait_eastwest_gateway_helm_cluster2_out"
 
     echo "Exposing services via the east-west gateway"
-    snip_expose_services_in_cluster2_1
+    snip_expose_services_helm_cluster2
 }
 
 function install_istio_helm {
@@ -89,14 +89,14 @@ source content/en/docs/setup/install/multicluster/common.sh
 set_multi_network_vars
 
 function cleanup_cluster1_helm {
-  snip_cleanup_3
-  snip_cleanup_4
+  snip_cleanup_helm_cluster1
+  snip_delete_istio_system_cluster1
   snip_delete_sample_ns_cluster_1
 }
 
 function cleanup_cluster2_helm {
-  snip_cleanup_5
-  snip_cleanup_6
+  snip_cleanup_helm_cluster2
+  snip_delete_istio_system_cluster2
   snip_delete_sample_ns_cluster_2
 }
 
