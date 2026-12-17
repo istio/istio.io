@@ -23,9 +23,9 @@
   testedK8sVersions: ["1.27", "1.28", "1.29", "1.30", "1.31"]
   gatewayAPIVersion: "v1.6.0"
 - version: "1.30"
-  supported: "Yes"
+  supported: "No"
   releaseDate: "May 14, 2026"
-  eolDate: "16 Dec 2026 (Expected)"
+  eolDate: "17 Dec 2026"
   k8sVersions: ["1.32", "1.33", "1.34", "1.35", "1.36"]
   testedK8sVersions: ["1.27", "1.28", "1.29", "1.30", "1.31"]
   gatewayAPIVersion: "v1.5.1"
