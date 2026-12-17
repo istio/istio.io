@@ -75,7 +75,7 @@ The ztunnel cannot enforce L7 policies. If a policy with rules matching L7 attri
 A `DENY` policy whose rules contain only L7 attributes, such as the common "require authentication" policy using `notRequestPrincipals: ["*"]`, denies all traffic in its scope when it is enforced by ztunnel. To enforce L7 `DENY` policies as written, [deploy a waypoint proxy](/docs/ambient/usage/waypoint/) and attach the policy to it.
 {{< /warning >}}
 
-Earlier patch releases of ztunnel skipped `DENY` rules whose match became empty after the L7 attributes were removed, which could leave such policies partially or entirely unenforced. Upgrade ztunnel to get the fail closed behavior described here.
+Versions of ztunnel before 1.31.6 and 1.32.2 skipped `DENY` rules whose match became empty after the L7 attributes were removed, which could leave such policies partially or entirely unenforced. Istio 1.30 does not include the fail closed change. Upgrade ztunnel to get the behavior described here.
 
 This example adds a check for the HTTP GET method to an `ALLOW` policy:
 
