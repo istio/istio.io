@@ -58,7 +58,9 @@ Gateway API 根据**附件**来定义对象（例如路由和网关）之间的�
 ### 鉴权策略注意事项 {#considerations}
 
 在 Ambient 模式下，鉴权策略可以是**目标**（用于 ztunnel 执行）或**附加**（用于 waypoint 执行）。
-要将鉴权策略附加到 waypoint，它必须具有引用 waypoint 的 `targetRef`，或使用该 waypoint 的服务。
+对于 waypoint 执行，请使用 `targetRefs` 将策略附加到受支持的资源，
+例如定义 waypoint 的 `Gateway`，或使用该 waypoint 的 `Service`。
+启用实验性的 HTTPRoute 鉴权后，您还可以[将策略附加到 HTTPRoute](#attach-to-an-httproute)。
 
 ztunnel 无法强制执行 L7 策略。如果使用工作负载选择器（而不是附加 `targetRef`）
 来定位具有与 L7 属性匹配的规则的策略，从而由 ztunnel 强制执行，
@@ -97,6 +99,7 @@ ztunnel 无法强制执行 L7 策略。如果使用工作负载选择器（而�
 ## 确定路由或策略的范围 {#scoping-routes-or-policies}
 
 路由或策略可以适用于穿越 waypoint 代理的所有流量，或者仅适用于特定服务。
+鉴权策略还可以限定为匹配特定 `HTTPRoute` 的请求。
 
 ### 附加到整个 waypoint 代理 {#attach-to-the-entire-waypoint-proxy}
 
@@ -125,6 +128,104 @@ spec:
     - operation:
         methods: ["GET"]
 {{< /text >}}
+
+### 附加到 HTTPRoute {#attach-to-an-httproute}
+
+{{< warning >}}
+以 HTTPRoute 为目标的鉴权策略是实验性功能，
+需要在 `istiod` 上设置 `ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true`。
+请使用支持 waypoint 此功能的控制平面版本，
+并在应用这些策略之前，在管理受影响 waypoint 的每个修订版本上启用该功能。
+{{< /warning >}}
+
+要对匹配特定路由的请求进行鉴权，请在鉴权策略的 `targetRefs`
+中设置 `kind: HTTPRoute` 和 `group: gateway.networking.k8s.io`。
+策略与路由必须位于同一命名空间。
+目前仅支持 `ALLOW` 和 `DENY` 操作，
+并且以 HTTPRoute 为目标的策略不能同时以其他类型的资源为目标。
+
+该路由必须附加到受支持的父资源并由 waypoint 处理。
+例如，上面的 `reviews` 路由附加到 `reviews` Service；
+该 Service 必须已加入以使用 waypoint。
+将鉴权策略附加到路由不会部署 waypoint，
+也不会将 Service 加入网格。
+
+以下策略允许来自 `default` 命名空间中 `productpage` 服务账户的请求，
+前提是该请求与 `reviews` HTTPRoute 匹配：
+
+{{< text yaml >}}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: reviews-route
+  namespace: default
+spec:
+  targetRefs:
+  - kind: HTTPRoute
+    group: gateway.networking.k8s.io
+    name: reviews
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        serviceAccounts: ["default/productpage"]
+{{< /text >}}
+
+如果没有其他适用的 `ALLOW` 策略，
+则来自其他服务账户且匹配此路由的请求会被拒绝。
+不匹配此路由的请求不受该策略影响。
+
+该策略附加到整个目标 HTTPRoute，而不是单个匹配规则或后端。
+其 `spec.rules` 会进一步约束与策略操作匹配的请求，
+例如通过 HTTP 方法或路径进行约束。在此示例中，
+无论路由选择 `reviews-v1` 还是 `reviews-v2`，`ALLOW` 规则都会应用。
+如果路由附加到多个受支持的父资源，
+该策略会跟随该路由，而不限于某一个父资源。
+
+#### 将路由策略与服务和 waypoint 策略组合 {#combine-route-policies-with-service-and-waypoint-policies}
+
+路由策略使用与其他 Istio 鉴权策略相同的累加式鉴权语义：
+
+* 匹配的 `DENY` 策略会拒绝请求，
+  无论该策略附加到路由，还是以其他方式适用于该请求。
+* 如果存在任何适用的 `ALLOW` 策略，
+  匹配其中任意一个就足以通过 `ALLOW` 检查。
+  路由级 `ALLOW` 策略会与适用的服务级和 waypoint 级 `ALLOW` 策略组合，
+  而不会作为附加要求进行检查。
+* 如果不存在适用的 `ALLOW` 策略，请求将通过 `ALLOW` 检查。
+  现有的 `CUSTOM` 鉴权仍然适用。
+
+例如，上面适用于整个 waypoint 的 `view-only` 策略允许来自
+`default` 和 `istio-system` 命名空间的 `GET` 请求。
+添加 `reviews-route` 策略**不会**将这些请求限制为仅来自
+`productpage` 服务账户。相反，它还会允许该服务账户对 `reviews`
+路由使用其他方法，除非某个适用策略拒绝这些请求。
+
+要在其他 `ALLOW` 策略允许的情况下仍拒绝此路由上的 `POST` 请求，
+请附加单独的 `DENY` 策略：
+
+{{< text yaml >}}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: reviews-route-deny-post
+  namespace: default
+spec:
+  targetRefs:
+  - kind: HTTPRoute
+    group: gateway.networking.k8s.io
+    name: reviews
+  action: DENY
+  rules:
+  - to:
+    - operation:
+        methods: ["POST"]
+{{< /text >}}
+
+以路由为目标的策略不会保护其他路由，
+也不会保护绕过 waypoint 的流量。对于跨路由适用的基线策略，
+请使用服务级或 waypoint 级策略；在实施七层访问控制时，
+请[要求流量经过 waypoint](/zh/docs/ambient/usage/waypoint/#require-waypoint)。
 
 ### 附加到特定服务 {#attach-to-a-specific-service}
 
