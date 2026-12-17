@@ -358,7 +358,7 @@ aliases:
 - **Corregido** un fallo en istiod cuando la dirección de un waypoint con dirección IP era reclamada también por otro servicio
   (por ejemplo, un `ServiceEntry` de otro namespace). Las direcciones en colisión ahora se omiten con una advertencia
   en lugar de provocar un panic, lo que anteriormente permitía a un tenant con pocos privilegios hacer caer el control plane.
-  Consulta [GHSA-7p2q-4xvg-vxc6](https://github.com/istio/istio/security/advisories/GHSA-7p2q-4xvg-vxc6).
+  Consulta [CVE-2026-144420](https://nvd.nist.gov/vuln/detail/CVE-2026-144420) / [GHSA-7p2q-4xvg-vxc6](https://github.com/istio/istio/security/advisories/GHSA-7p2q-4xvg-vxc6).
   Reportado por [@yshch](https://github.com/yshch).
 
 - **Corregida** la propagación de endpoints no saludables cuando `PILOT_AUTO_SEND_UNHEALTHY_ENDPOINTS` o
@@ -474,7 +474,7 @@ aliases:
 
 - **Corregida** la elusión de las reglas de método de `AuthorizationPolicy` sobre HTTP/2 cambiando
   las mayúsculas/minúsculas del método (p. ej., `post` en lugar de `POST`). Ahora la coincidencia de métodos no distingue mayúsculas de minúsculas.
-  Consulta [GHSA-w44g-8m76-8gc5](https://github.com/istio/istio/security/advisories/GHSA-w44g-8m76-8gc5).
+  Consulta [CVE-2026-144419](https://nvd.nist.gov/vuln/detail/CVE-2026-144419) / [GHSA-w44g-8m76-8gc5](https://github.com/istio/istio/security/advisories/GHSA-w44g-8m76-8gc5).
   Reportado por [@izzysec](https://github.com/izzysec).
 
 - **Corregido** un fail-open en `BackendTLSPolicy` por el que los proxies sidecar enviaban tráfico upstream en texto plano en lugar de fallar de forma segura cuando los `caCertificateRefs` de una política no podían resolverse.
