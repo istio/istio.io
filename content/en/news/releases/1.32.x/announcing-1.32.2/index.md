@@ -26,10 +26,11 @@ For more information, see [ISTIO-SECURITY-2026-011](/news/security/istio-securit
 
 ### Other Istio Security Fixes
 
-- **Fixed** a gap in [GHSA-2crx-44xc-8wq7](https://github.com/istio/istio/security/advisories/GHSA-2crx-44xc-8wq7) / CVE-2026-145367, published in [ISTIO-SECURITY-2026-010](/news/security/istio-security-2026-010): a `DENY` `AuthorizationPolicy` using the `source.trustDomains` condition was still silently unenforced by ztunnel in the previous patch releases. This release completes the fix.
+- **Fixed** a gap in [GHSA-2crx-44xc-8wq7](https://github.com/istio/istio/security/advisories/GHSA-2crx-44xc-8wq7) / CVE-2026-145367, published in [ISTIO-SECURITY-2026-010](/news/security/istio-security-2026-010): a `DENY` `AuthorizationPolicy` using the `source.trustDomain` condition was still silently unenforced by ztunnel in the previous patch releases. This release completes the fix.
 
 - **Fixed** istiod fetching `RequestAuthentication` `jwksUri` targets that resolve to a loopback address. istiod fetches JWKS server-side, so a loopback `jwksUri` could reach endpoints on the istiod pod that trust localhost callers, such as istiod's own debug endpoints. Loopback addresses are now blocked at the dial level by default; set `BLOCK_LOOPBACK_IN_JWKS_URIS=false` to restore the previous behavior. Private ranges remain reachable and can be blocked with `BLOCKED_CIDRS_IN_JWKS_URIS`. **Credit**: This issue was reported by Kai Martin (`kg3n`).
 - **Fixed** the size declared by a tar entry in a fetched WASM module being used as an allocation size without being bounded, which let a module server crash or exhaust the memory of `istio-agent`.
+- **Fixed** an issue in ambient mode where a workload could lose `STRICT` mTLS on all ports when its `PeerAuthentication` had an unset top-level mode and a `PERMISSIVE` or `DISABLE` port, and the namespace `PeerAuthentication` also had an unset mode, under a mesh-wide `STRICT` policy.
 
 ## Upgrade Notice
 
@@ -38,6 +39,7 @@ Before upgrading to 1.32.2:
 - **Ambient mode policies:** `PeerAuthentication` and `AuthorizationPolicy` resources written with an empty `selector: {}` were previously ignored and are now enforced. Review such policies before upgrading.
 - **ztunnel `DENY` policies:** ztunnel now enforces `DENY` `AuthorizationPolicy` rules that include HTTP attributes on their L4 attributes alone, which is more restrictive than requested, so traffic allowed before the upgrade may be denied after it. The change takes effect on each node when its ztunnel is upgraded. To enforce HTTP attributes as written, bind the policy to a waypoint proxy.
 - **JWKS:** `jwksUri` targets resolving to a loopback address are now blocked by default; set `BLOCK_LOOPBACK_IN_JWKS_URIS=false` to restore the previous behavior.
+- **ztunnel certificates:** ztunnel now rejects peer certificates that do not contain exactly one valid URI SAN. If you use an external signer, check the certificates it issues before upgrading.
 
 ## Changes
 
@@ -47,28 +49,28 @@ Before upgrading to 1.32.2:
 
 - **Improved** ztunnel to prefer the hybrid post-quantum key exchange `X25519MLKEM768` by default. Before, ztunnel to ztunnel connections still picked `X25519` unless `COMPLIANCE_POLICY=pqc` was set.
 
-- **Fixed** the managed gateway deployment controller stalling on Kubernetes 1.36: a failed controller-version annotation write no longer blocks rendering and applying the gateway Deployment and Service. ([Issue #61940](https://github.com/istio/istio/issues/61940))
+- **Fixed** the managed gateway deployment controller stalling on Kubernetes 1.36: a failed controller-version annotation write no longer blocks rendering and applying the gateway `Deployment` and `Service`. ([Issue #61940](https://github.com/istio/istio/issues/61940))
 
 - **Fixed** an issue in the ambient nftables backend where re-adding a pod IP to the host probe set did not update the pod UID associated with the entry. When a pod IP was reused by a new pod, removing the old pod could delete the new pod's entry, causing its health probes to fail.
 
-- **Fixed** `hostPort` traffic being dropped for ambient mesh pods on AWS EKS with Security Groups for Pods when `AMBIENT_ENABLE_AWS_BRANCH_ENI_PROBE` is enabled. The ip rule istio-cni adds for branch ENI pods now only matches host-originated traffic, and rules left by older versions are replaced.
+- **Fixed** `hostPort` traffic being dropped for ambient mesh pods on AWS EKS with Security Groups for Pods when `AMBIENT_ENABLE_AWS_BRANCH_ENI_PROBE` is enabled. The ip rule `istio-cni` adds for branch ENI pods now only matches host-originated traffic, and rules left by older versions are replaced.
 
 - **Fixed** an issue where istiod could stop pushing configuration to proxies during heavy endpoint or address churn when `PILOT_ENABLE_EDS_DEBOUNCE` or `PILOT_ENABLE_WDS_DEBOUNCE` is set to `false`. Each such update started its own push, and under sustained churn these pushes piled up on the push queue, driving istiod CPU and memory up and blocking regular pushes, so proxies kept stale configuration. Updates that arrive while a push is running are now merged into the next push. The new `pilot_debounce_bypass_events` metric reports how many updates each such push carried.
 
 - **Fixed** an issue where a variant was appended after a digest in an image tag, producing an invalid reference. ([Issue #63078](https://github.com/istio/istio/issues/63078))
 
-- **Fixed** an issue where istiod kept an empty endpoint index entry for a deleted Service.
+- **Fixed** an issue where istiod kept an empty endpoint index entry for a deleted `Service`.
 
-- **Fixed** an issue where a `BackendTLSPolicy` with an unresolved `sectionName` reported `Accepted=False` for the targeted Service, but not for the Gateways that route to it. The Gateways now get the same status condition.
+- **Fixed** an issue where a `BackendTLSPolicy` with an unresolved `sectionName` reported `Accepted=False` for the targeted `Service`, but not for the `Gateway` resources that route to it. Those `Gateway` resources now get the same status condition.
 
 - **Fixed** an issue where gateways with the DNS proxy enabled (`ISTIO_META_ENABLE_DNS_SERVER`) received an empty DNS name table. The name table is built from the proxy's egress listeners, and the default gateway scope has none, so no services were included. Gateways now get every service visible to them, as a sidecar with the default scope does.
 
-- **Fixed** an issue where istiod could keep an out-of-date list of Gateway API Gateways after a Gateway changed or istiod started. Gateways connecting to that istiod could get no listeners, with their TLS secrets refused as "cross namespace secret reference requires ReferenceGrant", until the Gateway changed again or istiod restarted. ([Issue #63181](https://github.com/istio/istio/issues/63181))
+- **Fixed** an issue where istiod could keep an out-of-date list of Gateway API `Gateway` resources after a `Gateway` changed or istiod started. Gateways connecting to that istiod could get no listeners, with their TLS secrets refused as "cross namespace secret reference requires ReferenceGrant", until the `Gateway` changed again or istiod restarted. ([Issue #63181](https://github.com/istio/istio/issues/63181))
 
-- **Fixed** stale Gateway and ListenerSet status after a revision tag moves to a different istiod revision. ([Issue #62969](https://github.com/istio/istio/issues/62969))
+- **Fixed** stale `Gateway` and `ListenerSet` status after a revision tag moves to a different istiod revision. ([Issue #62969](https://github.com/istio/istio/issues/62969))
 
-- **Fixed** an issue where a mesh `TCPRoute` or `TLSRoute` attached to a Service in a different namespace was applied to sidecars in all namespaces, which could black-hole traffic to that Service for unrelated clients. Such consumer routes now only apply to sidecars in the route's own namespace, consistent with `HTTPRoute`. ([Issue #63251](https://github.com/istio/istio/issues/63251))
+- **Fixed** an issue where a mesh `TCPRoute` or `TLSRoute` attached to a `Service` in a different namespace was applied to sidecars in all namespaces, which could black-hole traffic to that `Service` for unrelated clients. Such consumer routes now only apply to sidecars in the route's own namespace, consistent with `HTTPRoute`. ([Issue #63251](https://github.com/istio/istio/issues/63251))
 
 - **Fixed** an istiod crash (nil pointer dereference) when a remote cluster is added, updated or removed while `PILOT_ENABLE_REMOTE_CREDENTIALS_CONTROLLER=false`.
 
-- **Fixed** ztunnel enforcement of `DENY` `AuthorizationPolicies` that include HTTP attributes. ztunnel cannot evaluate HTTP attributes, so it now enforces these rules on their L4 attributes alone, which is more restrictive than requested. Previously, some of these rules were not applied. The policy status message has been updated to describe this behavior. ([Issue #61126](https://github.com/istio/istio/issues/61126))
+- **Fixed** ztunnel enforcement of `DENY` `AuthorizationPolicy` resources that include HTTP attributes. ztunnel cannot evaluate HTTP attributes, so it now enforces these rules on their L4 attributes alone, which is more restrictive than requested. Previously, some of these rules were not applied. The policy status message has been updated to describe this behavior. ([Issue #61126](https://github.com/istio/istio/issues/61126))
