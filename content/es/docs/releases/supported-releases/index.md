@@ -72,9 +72,9 @@ Mantente actualizado y usa una versión soportada.
 
 | Versiones menores | Versiones con parches sin CVEs conocidas |
 |----------------|-------------------------------------|
-| 1.32.x         | 1.32.1+                             |
-| 1.31.x         | 1.31.5+                             |
-| 1.30.x         | 1.30.9+                             |
+| 1.32.x         | 1.32.2+                             |
+| 1.31.x         | 1.31.6+                             |
+| 1.30.x         | 1.30.10+                            |
 
 ## Versiones de Envoy soportadas {#supported-envoy-versions}
 
