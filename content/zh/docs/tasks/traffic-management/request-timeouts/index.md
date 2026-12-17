@@ -13,6 +13,11 @@ test: yes
 
 {{< boilerplate gateway-api-support >}}
 
+从 Gateway API `v1.2.0` 开始，
+[HTTPRoute 超时](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/#timeouts-optional)
+已在 Standard 通道中提供。如果集群中已安装受支持的 Standard Bundle，
+即可使用超时示例。
+
 ## 开始之前 {#before-you-begin}
 
 * 按照[安装指南](/zh/docs/setup/)中的说明安装 Istio。
