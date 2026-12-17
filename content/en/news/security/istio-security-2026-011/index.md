@@ -27,10 +27,11 @@ skip_seealso: true
 
 ### Other Istio Security Fixes
 
-- A gap in [GHSA-2crx-44xc-8wq7](https://github.com/istio/istio/security/advisories/GHSA-2crx-44xc-8wq7) / CVE-2026-145367, published in [ISTIO-SECURITY-2026-010](/news/security/istio-security-2026-010): a `DENY` `AuthorizationPolicy` using the `source.trustDomains` condition was still silently unenforced by ztunnel in the previous patch releases. This release completes the fix.
+- A gap in [GHSA-2crx-44xc-8wq7](https://github.com/istio/istio/security/advisories/GHSA-2crx-44xc-8wq7) / CVE-2026-145367, published in [ISTIO-SECURITY-2026-010](/news/security/istio-security-2026-010): a `DENY` `AuthorizationPolicy` using the `source.trustDomain` condition was still silently unenforced by ztunnel in the previous patch releases. This release completes the fix.
 - istiod fetched `RequestAuthentication` `jwksUri` targets that resolve to a loopback address. istiod fetches JWKS server-side, so a loopback `jwksUri` could reach endpoints on the istiod pod that trust localhost callers, such as istiod's own debug endpoints. Loopback addresses are now blocked by default.
   Reported by Kai Martin (`kg3n`).
 - The size declared by a tar entry in a fetched WASM module was used as an allocation size without being bounded, which let a module server crash or exhaust the memory of `istio-agent`.
+- In ambient mode, a workload could lose `STRICT` mTLS on all ports when its `PeerAuthentication` had an unset top-level mode and a `PERMISSIVE` or `DISABLE` port, and the namespace `PeerAuthentication` also had an unset mode, under a mesh-wide `STRICT` policy.
 
 ## Am I Impacted?
 

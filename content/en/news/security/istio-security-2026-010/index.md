@@ -53,4 +53,4 @@ skip_seealso: true
 
 ## Update (December 17, 2026)
 
-The fix for `GHSA-2crx-44xc-8wq7` in these releases was incomplete: a `DENY` `AuthorizationPolicy` using the `source.trustDomains` condition was still silently unenforced by ztunnel. The fix is completed in Istio 1.32.2, 1.31.6 and 1.30.10. See [ISTIO-SECURITY-2026-011](/news/security/istio-security-2026-011).
+The fix for `GHSA-2crx-44xc-8wq7` in these releases was incomplete: a `DENY` `AuthorizationPolicy` using the `source.trustDomain` condition was still silently unenforced by ztunnel. The fix is completed in Istio 1.32.2, 1.31.6 and 1.30.10. See [ISTIO-SECURITY-2026-011](/news/security/istio-security-2026-011).
