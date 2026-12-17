@@ -54,7 +54,7 @@ Gateway API 与 Istio API（如 Gateway 和 VirtualService）有很多相似之�
   而在 Gateway API 中，每种协议类型都有自己的资源，例如 `HTTPRoute` 和 `TCPRoute`。
 * 虽然 Gateway API 提供了大量丰富的路由功能，但它还没有涵盖 Istio 的全部特性。
   因此，正在进行的工作是扩展 API 以覆盖这些用例，以及利用 API
-  的[可拓展性](https://gateway-api.sigs.k8s.io/#gateway-api-concepts)
+  的[可拓展性](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/#extension-points)
   来更好地暴露 Istio 的功能。
 
 ## 配置网关 {#configuring-a-gateway}
