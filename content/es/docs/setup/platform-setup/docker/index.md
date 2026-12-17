@@ -1,6 +1,6 @@
 ---
 title: Docker Desktop
-description: Instructions to set up Docker Desktop for Istio.
+description: Instrucciones para configurar Docker Desktop para Istio.
 weight: 15
 skip_seealso: true
 aliases:
@@ -12,25 +12,25 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-1. To run Istio with Docker Desktop, install a version which contains a [supported Kubernetes version](/es/docs/releases/supported-releases#support-status-of-istio-releases)
+1. Para ejecutar Istio con Docker Desktop, instala una versión que incluya una [versión de Kubernetes soportada](/es/docs/releases/supported-releases#support-status-of-istio-releases)
     ({{< supported_kubernetes_versions >}}).
 
-1. If you want to run Istio under Docker Desktop's built-in Kubernetes, you need to increase Docker's memory limit
-    under the *Resources->Advanced* pane of Docker Desktop's *Settings...*. Set the resources to at least 8.0 `GB` of memory and 4 `CPUs`.
+1. Si quieres ejecutar Istio en el Kubernetes integrado de Docker Desktop, debes aumentar el límite de memoria de Docker
+    en el panel *Resources->Advanced* de *Settings...* de Docker Desktop. Asigna al menos 8.0 `GB` de memoria y 4 `CPUs`.
 
-    {{< image width="60%" link="./dockerprefs.png"  caption="Docker Preferences"  >}}
+    {{< image width="60%" link="./dockerprefs.png"  caption="Preferencias de Docker"  >}}
 
     {{< warning >}}
-    Minimum memory requirements vary.  8 `GB` is sufficient to run
-    Istio and Bookinfo.  If you don't have enough memory allocated in Docker Desktop,
-    the following errors could occur:
+    Los requisitos mínimos de memoria varían. 8 `GB` son suficientes para ejecutar
+    Istio y Bookinfo. Si no tienes suficiente memoria asignada en Docker Desktop,
+    podrían producirse los siguientes errores:
 
-    - image pull failures
-    - healthcheck timeout failures
-    - kubectl failures on the host
-    - general network instability of the hypervisor
+    - fallos al descargar imágenes
+    - fallos por tiempo de espera agotado en los healthchecks
+    - fallos de kubectl en el host
+    - inestabilidad general de la red del hipervisor
 
-    Additional Docker Desktop resources may be freed up using:
+    Puedes liberar recursos adicionales de Docker Desktop con:
 
     {{< text bash >}}
     $ docker system prune

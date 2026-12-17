@@ -1,6 +1,6 @@
 ---
 title: Alibaba Cloud
-description: Instructions to set up an Alibaba Cloud Kubernetes cluster for Istio.
+description: Instrucciones para configurar un clúster de Kubernetes de Alibaba Cloud para Istio.
 weight: 5
 skip_seealso: true
 aliases:
@@ -13,47 +13,47 @@ test: n/a
 
 {{< boilerplate untested-document >}}
 
-Follow these instructions to prepare an
+Sigue estas instrucciones para preparar un clúster de
 [Alibaba Cloud Kubernetes Container Service](https://www.alibabacloud.com/product/kubernetes)
-cluster for Istio.
-You can deploy a Kubernetes cluster to Alibaba Cloud quickly and easily in the
-`Container Service console`, which fully supports Istio.
+para Istio.
+Puedes desplegar un clúster de Kubernetes en Alibaba Cloud de forma rápida y sencilla desde la
+`Container Service console`, que es totalmente compatible con Istio.
 
 {{< tip >}}
-Alibaba Cloud offers a fully managed service mesh platform named Alibaba Cloud Service Mesh (ASM),
- which is fully compatible with Istio. Refer to
- [Alibaba Cloud Service Mesh](https://www.alibabacloud.com/help/doc-detail/147513.htm) for
- details and instructions.
+Alibaba Cloud ofrece una plataforma de service mesh totalmente gestionada llamada Alibaba Cloud Service Mesh (ASM),
+ que es totalmente compatible con Istio. Consulta
+ [Alibaba Cloud Service Mesh](https://www.alibabacloud.com/help/doc-detail/147513.htm) para ver
+ detalles e instrucciones.
 {{< /tip >}}
 
-## Prerequisites
+## Prerrequisitos {#prerequisites}
 
-1. [Follow the Alibaba Cloud instructions](https://www.alibabacloud.com/help/doc-detail/95108.htm)
-to activate the following services: Container Service, Resource Orchestration
- Service (ROS), and RAM.
+1. [Sigue las instrucciones de Alibaba Cloud](https://www.alibabacloud.com/help/doc-detail/95108.htm)
+para activar los siguientes servicios: Container Service, Resource Orchestration
+ Service (ROS) y RAM.
 
-## Procedure
+## Procedimiento {#procedure}
 
-1. Log on to the `Container Service console`, and click **Clusters** under
-**Kubernetes** in the left-side navigation pane to enter the **Cluster List** page.
+1. Inicia sesión en la `Container Service console` y haz clic en **Clusters** dentro de
+**Kubernetes** en el panel de navegación de la izquierda para entrar en la página **Cluster List**.
 
-1. Click the **Create Kubernetes Cluster** button in the upper-right corner.
+1. Haz clic en el botón **Create Kubernetes Cluster** en la esquina superior derecha.
 
-1. Enter the cluster name. The cluster name can be 1–63 characters long and
-it can contain numbers, Chinese characters, English letters, and hyphens (-).
+1. Introduce el nombre del clúster. El nombre del clúster puede tener entre 1 y 63 caracteres y
+puede contener números, caracteres chinos, letras del alfabeto inglés y guiones (-).
 
-1. Select the **region** and **zone** in which the cluster resides.
+1. Selecciona la **región** y la **zona** en las que se encuentra el clúster.
 
-1. Set the cluster network type. Kubernetes clusters only support the VPC
-network type now.
+1. Configura el tipo de red del clúster. Por ahora, los clústeres de Kubernetes solo admiten el tipo de red
+VPC.
 
-1. Configure the node type, Pay-As-You-Go and Subscription types are supported.
+1. Configura el tipo de nodo; se admiten los tipos Pay-As-You-Go y Subscription.
 
-1. Configure the master nodes. Select the generation, family, and type for the
-master nodes.
+1. Configura los nodos master. Selecciona la generación, la familia y el tipo de los
+nodos master.
 
-1. Configure the worker nodes. Select whether to create a worker node or add an
- existing ECS instance as the worker node.
+1. Configura los nodos worker. Elige si quieres crear un nodo worker o agregar una
+ instancia ECS existente como nodo worker.
 
-1. Configure the logon mode, and configure the Pod Network CIDR and Service
+1. Configura el modo de inicio de sesión, así como el Pod Network CIDR y el Service
 CIDR.

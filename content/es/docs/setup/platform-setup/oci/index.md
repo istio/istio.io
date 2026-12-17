@@ -1,6 +1,6 @@
 ---
 title: Oracle Cloud Infrastructure
-description: Instructions to prepare a cluster for Istio using Oracle Container Engine for Kubernetes (OKE).
+description: Instrucciones para preparar un clúster para Istio usando Oracle Container Engine for Kubernetes (OKE).
 weight: 60
 skip_seealso: true
 aliases:
@@ -11,25 +11,25 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-This page was last updated September 20, 2021.
+Esta página se actualizó por última vez el 20 de septiembre de 2021.
 
 {{< boilerplate untested-document >}}
 
-Follow these instructions to prepare an Oracle Container Engine for Kubernetes
-(OKE) cluster for Istio.
+Sigue estas instrucciones para preparar un clúster de Oracle Container Engine for Kubernetes
+(OKE) para Istio.
 
-## Create an OKE cluster
+## Crear un clúster de OKE {#create-an-oke-cluster}
 
-To create an OKE cluster, you must either belong to the tenancy's Administrator's
-group or a group to which a policy grants the `CLUSTER_MANAGE` permission.
+Para crear un clúster de OKE, debes pertenecer al grupo de administradores del tenancy
+o a un grupo al que una política le otorgue el permiso `CLUSTER_MANAGE`.
 
-The simplest way to [create an OKE cluster][CREATE] is to use the
-[Quick Create Workflow][QUICK] available in the
-[Oracle Cloud Infrastructure (OCI) console][CONSOLE]. Other methods include the
-[Custom Create Workflow][CUSTOM] and the [Oracle Cloud Infrastructure (OCI) API][API].
+La forma más sencilla de [crear un clúster de OKE][CREATE] es usar el
+[Quick Create Workflow][QUICK] disponible en la
+[consola de Oracle Cloud Infrastructure (OCI)][CONSOLE]. Otros métodos son el
+[Custom Create Workflow][CUSTOM] y la [API de Oracle Cloud Infrastructure (OCI)][API].
 
-You can also create a cluster using the [OCI CLI][OCICLI] using the
-following example:
+También puedes crear un clúster con la [CLI de OCI][OCICLI], como en el
+siguiente ejemplo:
 
 {{< text bash >}}
 $ oci ce cluster create \
@@ -39,21 +39,21 @@ $ oci ce cluster create \
       --vcn-id <vcn-ocid>
 {{< /text >}}
 
-| Parameter             | Expected value                                              |
+| Parámetro             | Valor esperado                                              |
 |-----------------------|------------------------------------------------------------ |
-| `oke-cluster-name`    | A name to assign to your new OKE cluster                    |
-| `kubernetes-version`  | A [supported version of Kubernetes][K8S] to deploy          |
-| `compartment-ocid`    | The [OCID][CONCEPTS] of an existing [compartment][CONCEPTS] |
-| `vcn-ocid`            | The [OCID][CONCEPTS] of an existing [virtual cloud network][CONCEPTS] (VCN) |
+| `oke-cluster-name`    | Un nombre para asignar a tu nuevo clúster de OKE            |
+| `kubernetes-version`  | Una [versión soportada de Kubernetes][K8S] para desplegar   |
+| `compartment-ocid`    | El [OCID][CONCEPTS] de un [compartimento][CONCEPTS] existente |
+| `vcn-ocid`            | El [OCID][CONCEPTS] de una [red virtual en la nube][CONCEPTS] (VCN) existente |
 
-## Setting up local access to an OKE cluster
+## Configurar el acceso local a un clúster de OKE {#setting-up-local-access-to-an-oke-cluster}
 
-[Install `kubectl`][KUBECTL] and the [OCI CLI][OCICLI] (`oci`) to access an OKE
-cluster from your local machine.
+[Instala `kubectl`][KUBECTL] y la [CLI de OCI][OCICLI] (`oci`) para acceder a un clúster
+de OKE desde tu máquina local.
 
-Use the following OCI CLI command to create or update your `kubeconfig` file to
-include an `oci` command that dynamically generates and inserts a short-lived
-authentication token which allows `kubectl` to access the cluster:
+Usa el siguiente comando de la CLI de OCI para crear o actualizar tu archivo `kubeconfig` de modo
+que incluya un comando `oci` que genera e inserta dinámicamente un token de autenticación
+de corta duración que permite a `kubectl` acceder al clúster:
 
 {{< text bash >}}
 $ oci ce cluster create-kubeconfig \
@@ -64,27 +64,27 @@ $ oci ce cluster create-kubeconfig \
 {{< /text >}}
 
 {{< tip >}}
-While an OKE cluster may have multiple endpoints exposed, only one can be targeted
-in the `kubeconfig` file.
+Aunque un clúster de OKE puede tener varios endpoints expuestos, solo uno puede usarse como destino
+en el archivo `kubeconfig`.
 {{< /tip >}}
 
-The supported values for `kube-endpoint` are either `PUBLIC_ENDPOINT` or `PRIVATE_ENDPOINT`.
-You may also need to configure an SSH tunnel via a [bastion host][BASTION] to
-access clusters that only have a private endpoint.
+Los valores soportados para `kube-endpoint` son `PUBLIC_ENDPOINT` o `PRIVATE_ENDPOINT`.
+Es posible que también tengas que configurar un túnel SSH a través de un [host bastión][BASTION] para
+acceder a clústeres que solo tienen un endpoint privado.
 
-Replace `cluster-ocid` with the [OCID][CONCEPTS] of the target OKE cluster.
+Reemplaza `cluster-ocid` por el [OCID][CONCEPTS] del clúster de OKE de destino.
 
-## Verify access to the cluster
+## Verificar el acceso al clúster {#verify-access-to-the-cluster}
 
-Use the `kubectl get nodes` command to verify `kubectl` is able to connect to the
-cluster:
+Usa el comando `kubectl get nodes` para verificar que `kubectl` puede conectarse al
+clúster:
 
 {{< text bash >}}
 $ kubectl get nodes
 {{< /text >}}
 
-You can now install Istio using [`istioctl`](../../install/istioctl/),
-[Helm](../../install/helm/), or manually.
+Ahora puedes instalar Istio usando [`istioctl`](../../install/istioctl/),
+[Helm](../../install/helm/) o de forma manual.
 
 [CREATE]: https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengcreatingclusterusingoke.htm
 [API]: https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengcreatingclusterusingoke_topic-Using_the_API.htm
