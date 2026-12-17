@@ -729,10 +729,13 @@ GenAI
 Geneve
 GEP-91
 Gergely
+GHSA-232f-jhpg-rvj4
 GHSA-2crx-44xc-8wq7
 GHSA-3wvj-j6qm-62mr
 GHSA-47vj-9r25-wv5j
+GHSA-5fmr-m6jq-h632
 GHSA-635j-qv98-9275
+GHSA-6v6w-3mxm-pq9g
 GHSA-77vw-rg85-wx5x
 GHSA-7m6f-j3gp-2r53
 GHSA-7p2q-4xvg-vxc6
@@ -740,6 +743,7 @@ GHSA-7vw6-2xxx-fch6
 GHSA-8jw7-82jp-wr2c
 GHSA-8mq4-c2v5-3h39
 GHSA-8vc2-jrm4-835w
+GHSA-9437-hqf7-89h4
 GHSA-94hp-7c48-x2x3
 GHSA-974c-2wxh-g4ww
 GHSA-9gcg-w975-3rjh
@@ -828,6 +832,7 @@ Huayuan
 hyperkube
 hypervisor
 Hystrix
+Hüseyin
 i.e.
 idempotency
 Idit
@@ -925,6 +930,7 @@ ISTIO-SECURITY-2026-007
 ISTIO-SECURITY-2026-008
 ISTIO-SECURITY-2026-009
 ISTIO-SECURITY-2026-010
+ISTIO-SECURITY-2026-011
 istio-system
 istio.io
 istio.io.
@@ -976,6 +982,7 @@ k8s
 Kadirhan
 Kafka
 kagent
+Kai
 Kaizhe
 Kanibor
 Karim
@@ -1120,6 +1127,7 @@ MetaProtocol
 metaprotocol
 metaresources
 MiB
+Micah
 MicroK8s
 microk8s
 microservice
@@ -1160,6 +1168,7 @@ myapp
 MySQL
 mysql
 mysqldb
+Nagel
 Nambiar
 nameservers
 namespace
@@ -1627,6 +1636,7 @@ Trulia
 trunked
 trustability
 trustDomains
+Tunay
 tunneling
 U.S.
 UID
@@ -1872,3 +1882,4 @@ _V2_
 _v2_
 _v3_
 _WITH_AES_
+Çelik
