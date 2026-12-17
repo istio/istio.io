@@ -74,11 +74,11 @@ function enable_endpoint_discovery {
   snip_enable_endpoint_discovery_2
 }
 
-function delete_crds_cluster_1() {
-kubectl get crd -oname --context "${CTX_CLUSTER1}" | grep --color=never 'istio.io' | xargs kubectl delete --context "${CTX_CLUSTER1}"
-}
+# The istioctl-based tests leave the Istio CRDs behind in both clusters. The `base`
+# chart manages the CRDs as regular templates, so `helm install istio-base` fails on
+# CRDs that exist without Helm ownership metadata. Remove them before installing.
+snip_delete_crds || true
 
-time delete_crds_cluster_1
 time configure_trust
 time install_istio_helm
 time enable_endpoint_discovery
