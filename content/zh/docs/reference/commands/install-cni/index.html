@@ -587,6 +587,12 @@ These environment variables affect the behavior of the <code>install-cni</code> 
 <td><code></code></td>
 <td>Deprecated: Use BLOCKED_CIDRS_IN_TRAFFIC_EXTENSION_FETCH instead. Comma separated list of CIDR ranges that are blocked when fetching Wasm modules (e.g., 10.0.0.0/8,192.168.1.0/24).</td>
 </tr>
+<tr id='block-loopback-in-jwks-uris'>
+<td><a href='#block-loopback-in-jwks-uris'><code>BLOCK_LOOPBACK_IN_JWKS_URIS</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If true, jwksUri hosts that resolve to a loopback address are blocked.</td>
+</tr>
 <tr id='ca-trusted-node-accounts'>
 <td><a href='#ca-trusted-node-accounts'><code>CA_TRUSTED_NODE_ACCOUNTS</code></a></td>
 <td>String</td>
@@ -1446,6 +1452,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>Boolean</td>
 <td><code>true</code></td>
 <td>If true, Pilot will merge virtual hosts with the same routes into a single virtual host, as an optimization.</td>
+</tr>
+<tr id='pilot-enable-sds-cluster-check'>
+<td><a href='#pilot-enable-sds-cluster-check'><code>PILOT_ENABLE_SDS_CLUSTER_CHECK</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, pilot will not serve secrets resolved in a cluster other than the config cluster to proxies whose credential does not identify a cluster (certificate, XFCC or OIDC authenticated).</td>
 </tr>
 <tr id='pilot-enable-sending-hbone'>
 <td><a href='#pilot-enable-sending-hbone'><code>PILOT_ENABLE_SENDING_HBONE</code></a></td>
