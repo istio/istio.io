@@ -20,7 +20,7 @@ This guide requires that you have two Kubernetes clusters with any of the
 [supported Kubernetes versions:](/docs/releases/supported-releases#support-status-of-istio-releases) {{< supported_kubernetes_versions >}}.
 
 {{< tip >}}
-If you are testing multicluster setup on `kind`, you can use the script `samples/kind-lb/setupkind.sh` to quickly set up clusters with load balancer support:
+If you are testing a multicluster setup on `kind`, you can use the script `samples/kind-lb/setupkind.sh` to quickly set up clusters with load balancer support:
 
 {{< text bash >}}
 $ @samples/kind-lb/setupkind.sh@ --cluster-name cluster1 --ip-space 254
