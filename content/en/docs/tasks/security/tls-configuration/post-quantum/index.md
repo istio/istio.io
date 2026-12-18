@@ -10,14 +10,16 @@ status: Experimental
 
 {{< boilerplate experimental >}}
 
-This task shows how to make Istio use only the hybrid post-quantum key exchange `X25519MLKEM768`
-for TLS. To do this, set the `COMPLIANCE_POLICY` environment variable to `pqc`.
+This task shows how to make Istio use only the hybrid post-quantum key exchange
+[`X25519MLKEM768`](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/) for TLS in the data
+plane and the control plane. To do this, set the `COMPLIANCE_POLICY` environment variable to `pqc`.
 
 When you set `COMPLIANCE_POLICY=pqc` on istiod:
 
 - The Envoy proxies that istiod configures (sidecars, gateways, and waypoints) use TLS 1.3 and accept
   only `X25519MLKEM768`, for both incoming and outgoing TLS. This overrides any `ecdhCurves` value
-  in `meshConfig.tlsDefaults` or in an Istio `Gateway` server.
+  in [`meshConfig.tlsDefaults`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves)
+  or in the [TLS settings of an Istio `Gateway` server](/docs/reference/config/networking/gateway/#ServerTLSSettings-ecdh_curves).
 - The TLS servers in istiod (xDS on port 15012 and the webhooks) accept only TLS 1.3 with
   `X25519MLKEM768`.
 - Sidecars, and gateways that use the gateway injection template, get the same variable when istiod
@@ -31,6 +33,8 @@ the certificate steps, see the [Istio PQC update](/blog/2026/pqc-update/).
 
 {{< warning >}}
 The `pqc` policy has no fallback. A TLS peer that does not support `X25519MLKEM768` cannot connect.
+The policy also applies to outgoing TLS, so TLS origination from a sidecar or an egress gateway to
+an external server fails if that server does not support `X25519MLKEM768`.
 To offer `X25519MLKEM768` on gateways and still accept classical clients, set
 `meshConfig.tlsDefaults.ecdhCurves` instead and do not use this policy.
 {{< /warning >}}
@@ -125,7 +129,7 @@ command for the `istiod` chart and, in ambient mode, for the `ztunnel` chart:
 ## Check the key exchange on istiod
 
 From the `probe` pod, connect to the xDS port of istiod with `X25519MLKEM768`. The TLS handshake
-succeeds. The server returns HTTP status 415, because the request is not a gRPC request:
+succeeds. The server returns HTTP status 415 as expected, because the request is not a gRPC request:
 
 {{< text syntax=bash snip_id=istiod_pqc >}}
 $ kubectl exec -n probe deploy/curl -- curl -sk -o /dev/null -w "%{http_code}\n" --curves X25519MLKEM768 https://istiod.istio-system:15012/
