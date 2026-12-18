@@ -29,7 +29,9 @@ Para más información, consulta [ISTIO-SECURITY-2026-011](/es/news/security/ist
 - **Corregida** una brecha en [GHSA-2crx-44xc-8wq7](https://github.com/istio/istio/security/advisories/GHSA-2crx-44xc-8wq7) / CVE-2026-145367, publicada en [ISTIO-SECURITY-2026-010](/es/news/security/istio-security-2026-010): en las versiones de parche anteriores, ztunnel seguía sin aplicar, silenciosamente, una `AuthorizationPolicy` `DENY` que usara la condición `source.trustDomain`. Esta versión completa la corrección.
 
 - **Corregido** que istiod obtuviera destinos `jwksUri` de `RequestAuthentication` que se resuelven a una dirección de loopback. istiod obtiene los JWKS del lado del servidor, por lo que un `jwksUri` de loopback podía alcanzar endpoints del pod de istiod que confían en los clientes de localhost, como los propios endpoints de depuración de istiod. Ahora las direcciones de loopback se bloquean a nivel de dial por defecto; define `BLOCK_LOOPBACK_IN_JWKS_URIS=false` para restaurar el comportamiento anterior. Los rangos privados siguen siendo accesibles y pueden bloquearse con `BLOCKED_CIDRS_IN_JWKS_URIS`. **Crédito**: Este problema fue reportado por Kai Martin (`kg3n`).
+
 - **Corregido** que el tamaño declarado por una entrada tar en un módulo WASM descargado se usara como tamaño de asignación de memoria sin ningún límite, lo que permitía que un servidor de módulos hiciera fallar `istio-agent` o agotara su memoria.
+
 - **Corregido** un problema en modo ambient por el que un workload podía perder mTLS `STRICT` en todos los puertos cuando su `PeerAuthentication` tenía el modo de nivel superior sin definir y un puerto en `PERMISSIVE` o `DISABLE`, y la `PeerAuthentication` del namespace también tenía el modo sin definir, bajo una política `STRICT` de todo el mesh.
 
 ## Aviso de actualización
