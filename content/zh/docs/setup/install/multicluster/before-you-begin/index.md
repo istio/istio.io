@@ -25,8 +25,8 @@ owner: istio/wg-environments-maintainers
 `samples/kind-lb/setupkind.sh` 快速设置具有负载均衡器支持的集群：
 
 {{< text bash >}}
-$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-1 --ip-space 254
-$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-2 --ip-space 255
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster1 --ip-space 254
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster2 --ip-space 255
 {{< /text >}}
 
 对于单网络部署，您必须配置互不重叠的 Pod 和 Service CIDR，并设置跨集群路由：
@@ -79,8 +79,8 @@ $ export CTX_CLUSTER2=<your cluster2 context>
 如果您使用 `kind`，请设置以下上下文：
 
 {{< text bash >}}
-$ export CTX_CLUSTER1=$(kubectl config get-contexts -o name | grep kind-cluster-1)
-$ export CTX_CLUSTER2=$(kubectl config get-contexts -o name | grep kind-cluster-2)
+$ export CTX_CLUSTER1=kind-cluster1
+$ export CTX_CLUSTER2=kind-cluster2
 {{< /text >}}
 
 {{< /tip >}}
@@ -112,20 +112,15 @@ Istio 的安装说明可能略有变化。
 {{< /tip >}}
 
 {{< tip >}}
-如果您使用 `kind`，则可以使用提供的 Makefile
+对于测试用途，您可以使用提供的 Makefile
 为您的集群快速生成自签名 CA 证书：
 
 {{< text bash >}}
+$ make -f @tools/certs/Makefile.selfsigned.mk@ root-ca
 $ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    ROOTCA_CN="Root CA" \
-    ROOTCA_ORG=istio.io \
-    root-ca
-$ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    INTERMEDIATE_CN="Cluster 1 Intermediate CA" \
     INTERMEDIATE_ORG=istio.io \
     cluster1-cacerts
 $ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    INTERMEDIATE_CN="Cluster 2 Intermediate CA" \
     INTERMEDIATE_ORG=istio.io \
     cluster2-cacerts
 {{< /text >}}
