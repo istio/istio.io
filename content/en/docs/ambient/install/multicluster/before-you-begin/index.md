@@ -98,16 +98,11 @@ If you're using `kind`, you can quickly generate self-signed CA certificates
 for your clusters using the provided Makefile:
 
 {{< text bash >}}
+$ make -f @tools/certs/Makefile.selfsigned.mk@ root-ca
 $ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    ROOTCA_CN="Root CA" \
-    ROOTCA_ORG=istio.io \
-    root-ca
-$ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    INTERMEDIATE_CN="Cluster 1 Intermediate CA" \
     INTERMEDIATE_ORG=istio.io \
     cluster1-cacerts
 $ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    INTERMEDIATE_CN="Cluster 2 Intermediate CA" \
     INTERMEDIATE_ORG=istio.io \
     cluster2-cacerts
 {{< /text >}}
