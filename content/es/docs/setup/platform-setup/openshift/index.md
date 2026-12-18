@@ -1,6 +1,6 @@
 ---
 title: OpenShift
-description: Instructions to set up an OpenShift cluster for Istio.
+description: Instrucciones para configurar un clúster de OpenShift para Istio.
 weight: 55
 skip_seealso: true
 aliases:
@@ -11,15 +11,15 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-Follow these instructions to prepare an OpenShift cluster for Istio.
+Sigue estas instrucciones para preparar un clúster de OpenShift para Istio.
 
-Install Istio using the OpenShift profile:
+Instala Istio con el perfil de OpenShift:
 
 {{< text bash >}}
 $ istioctl install --set profile=openshift
 {{< /text >}}
 
-After installation is complete, expose an OpenShift route for the ingress gateway.
+Una vez completada la instalación, expón una ruta de OpenShift para el ingress gateway.
 
 {{< text bash >}}
 $ oc -n istio-system expose svc/istio-ingressgateway --port=http2
