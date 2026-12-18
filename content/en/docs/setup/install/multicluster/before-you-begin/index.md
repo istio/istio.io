@@ -100,7 +100,7 @@ below may have to be altered based on your choice of CA.
 {{< /tip >}}
 
 {{< tip >}}
-If you're using `kind`, you can quickly generate self-signed CA certificates
+For testing purposes, you can quickly generate self-signed CA certificates
 for your clusters using the provided Makefile:
 
 {{< text bash >}}
