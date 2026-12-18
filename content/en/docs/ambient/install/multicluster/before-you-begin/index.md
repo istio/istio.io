@@ -26,8 +26,8 @@ This guide requires that you have two Kubernetes clusters with support for LoadB
 If you are testing multicluster setup on `kind`, you can use the script `samples/kind-lb/setupkind.sh` to quickly set up clusters with load balancer support:
 
 {{< text bash >}}
-$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-1 --ip-space 254
-$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-2 --ip-space 255
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster1 --ip-space 254
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster2 --ip-space 255
 {{< /text >}}
 
 {{< /tip >}}
@@ -62,8 +62,8 @@ $ export CTX_CLUSTER2=<your cluster2 context>
 If you're using `kind`, set the following contexts:
 
 {{< text bash >}}
-$ export CTX_CLUSTER1=$(kubectl config get-contexts -o name | grep kind-cluster-1)
-$ export CTX_CLUSTER2=$(kubectl config get-contexts -o name | grep kind-cluster-2)
+$ export CTX_CLUSTER1=$(kubectl config get-contexts -o name | grep kind-cluster1)
+$ export CTX_CLUSTER2=$(kubectl config get-contexts -o name | grep kind-cluster2)
 {{< /text >}}
 
 {{< /tip >}}
