@@ -31,10 +31,10 @@ Al usar el backend `iptables` (el backend por defecto), se requieren los siguien
 | `iptable_nat` |  |
 | `iptable_raw` | Solo necesario para la interceptación de `DNS` en modo sidecar |
 | `xt_REDIRECT` |  |
-| `xt_connmark` | Necesario para el modo de data plane ambient y para el modo de data plane sidecar con interceptación `TPROXY` (por defecto) |
+| `xt_connmark` | Necesario para el modo de data plane ambient y para el modo de data plane sidecar cuando se usa la interceptación `TPROXY` en lugar de `REDIRECT`, que es el valor por defecto |
 | `xt_conntrack` |  |
 | `xt_CT` | Necesario para la interceptación de `DNS` con el backend `iptables` |
-| `xt_mark` | Necesario para el modo de data plane ambient y para el modo de data plane sidecar con interceptación `TPROXY` (por defecto) |
+| `xt_mark` | Necesario para el modo de data plane ambient y para el modo de data plane sidecar cuando se usa la interceptación `TPROXY` en lugar de `REDIRECT`, que es el valor por defecto |
 | `xt_owner` |  |
 | `xt_tcpudp` |  |
 | `xt_multiport` |  |

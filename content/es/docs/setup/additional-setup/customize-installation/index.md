@@ -35,6 +35,9 @@ Como alternativa, la configuración de `IstioOperator` se puede especificar en u
 $ istioctl install -f samples/operator/pilot-k8s.yaml
 {{< /text >}}
 
+El archivo de este ejemplo no está incluido en el paquete de Istio. Créalo con el contenido
+del overlay que quieras, como se muestra más abajo en [Personalizar la configuración de Kubernetes](#customize-kubernetes-settings).
+
 {{< tip >}}
 Por compatibilidad con versiones anteriores, las [opciones de instalación de Helm](https://archive.istio.io/v1.4/docs/reference/config/installation-options/) previas, con excepción de la configuración de recursos de Kubernetes,
 también se admiten por completo. Para establecerlas en la línea de comandos, antepón "`values.`" al nombre de la opción.
@@ -107,8 +110,8 @@ que permite cambiar los siguientes ajustes. Usa esta lista para identificar el a
 
 Todos estos ajustes de Kubernetes usan las definiciones de la API de Kubernetes, así que puedes consultar la [documentación de Kubernetes](https://kubernetes.io/docs/concepts/) como referencia.
 
-El siguiente archivo overlay de ejemplo ajusta los recursos y la configuración de autoescalado horizontal de pods
-de Pilot:
+El siguiente archivo overlay de ejemplo, guardado como `samples/operator/pilot-k8s.yaml`, ajusta los
+recursos y la configuración de autoescalado horizontal de pods de Pilot:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
