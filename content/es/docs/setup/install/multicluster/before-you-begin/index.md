@@ -1,111 +1,191 @@
 ---
-title: Before you begin
-description: Initial steps before installing Istio on multiple clusters.
+title: Antes de empezar
+description: Pasos iniciales antes de instalar Istio en varios clústeres.
 weight: 1
 keywords: [kubernetes,multicluster]
 test: n/a
 owner: istio/wg-environments-maintainers
 ---
-Before you begin a multicluster installation, review the
-[deployment models guide](/es/docs/ops/deployment/deployment-models)
-which describes the foundational concepts used throughout this guide.
+Antes de empezar una instalación multiclúster, revisa la
+[guía de modelos de despliegue](/es/docs/ops/deployment/deployment-models),
+que describe los conceptos fundamentales que se usan a lo largo de esta guía.
 
-In addition, review the requirements and perform the initial steps below.
+Además, revisa los requisitos y realiza los pasos iniciales que se indican a continuación.
 
-## Requirements
+## Requisitos {#requirements}
 
-### Cluster
+### Clúster {#cluster}
 
-This guide requires that you have two Kubernetes clusters with any of the
-[supported Kubernetes versions:](/es/docs/releases/supported-releases#support-status-of-istio-releases) {{< supported_kubernetes_versions >}}.
+Esta guía requiere que tengas dos clústeres de Kubernetes con cualquiera de las
+[versiones de Kubernetes soportadas:](/es/docs/releases/supported-releases#support-status-of-istio-releases) {{< supported_kubernetes_versions >}}.
 
-### API Server Access
+{{< tip >}}
+Si estás probando una configuración multiclúster en `kind`, puedes usar el script `samples/kind-lb/setupkind.sh` para crear rápidamente clústeres con soporte de balanceador de carga:
 
-The API Server in each cluster must be accessible to the other clusters in the
-mesh. Many cloud providers make API Servers publicly accessible via network
-load balancers (NLB). If the API Server is not directly accessible, you will
-have to modify the installation procedure to enable access. For example, the
-[east-west](https://en.wikipedia.org/wiki/East-west_traffic) gateway used in
-the multi-network and primary-remote configurations could also be used
-to enable access to the API Server.
+{{< text bash >}}
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-1 --ip-space 254
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-2 --ip-space 255
+{{< /text >}}
 
-## Environment Variables
+Para despliegues de una sola red, debes configurar CIDR de pods y de servicios que no se solapen, y configurar el enrutamiento entre clústeres:
 
-This guide will refer to two clusters: `cluster1` and `cluster2`. The following
-environment variables will be used throughout to simplify the instructions:
+{{< text bash >}}
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-1 --ip-space 254 --pod-subnet 10.10.0.0/16 --service-subnet 10.96.0.0/20
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-2 --ip-space 255 --pod-subnet 10.20.0.0/16 --service-subnet 10.96.16.0/20
+{{< /text >}}
 
-Variable | Description
+Luego configura las rutas para la conectividad de pod a pod y de pod a servicio:
+
+{{< text bash >}}
+$ CLUSTER1_NODE_IP=$(docker inspect cluster-1-control-plane --format '{{.NetworkSettings.Networks.kind.IPAddress}}')
+$ CLUSTER2_NODE_IP=$(docker inspect cluster-2-control-plane --format '{{.NetworkSettings.Networks.kind.IPAddress}}')
+$ docker exec cluster-1-control-plane ip route add 10.20.0.0/16 via $CLUSTER2_NODE_IP
+$ docker exec cluster-1-control-plane ip route add 10.96.16.0/20 via $CLUSTER2_NODE_IP
+$ docker exec cluster-2-control-plane ip route add 10.10.0.0/16 via $CLUSTER1_NODE_IP
+$ docker exec cluster-2-control-plane ip route add 10.96.0.0/20 via $CLUSTER1_NODE_IP
+{{< /text >}}
+
+{{< /tip >}}
+
+### Acceso al API Server {#api-server-access}
+
+El API Server de cada clúster debe ser accesible para los demás clústeres del
+mesh. Muchos proveedores de nube hacen que los API Servers sean accesibles públicamente mediante
+network load balancers (NLB). Si el API Server no es directamente accesible, tendrás
+que modificar el procedimiento de instalación para habilitar el acceso. Por ejemplo, el
+[east-west](https://en.wikipedia.org/wiki/East-west_traffic) gateway que se usa en
+las configuraciones multi-network y primary-remote también podría usarse
+para habilitar el acceso al API Server.
+
+## Variables de entorno {#environment-variables}
+
+Esta guía hará referencia a dos clústeres: `cluster1` y `cluster2`. Las siguientes
+variables de entorno se usarán a lo largo de la guía para simplificar las instrucciones:
+
+Variable | Descripción
 -------- | -----------
-`CTX_CLUSTER1` | The context name in the default [Kubernetes configuration file](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) used for accessing the `cluster1` cluster.
-`CTX_CLUSTER2` | The context name in the default [Kubernetes configuration file](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) used for accessing the `cluster2` cluster.
+`CTX_CLUSTER1` | El nombre del contexto en el [archivo de configuración de Kubernetes](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) por defecto que se usa para acceder al clúster `cluster1`.
+`CTX_CLUSTER2` | El nombre del contexto en el [archivo de configuración de Kubernetes](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) por defecto que se usa para acceder al clúster `cluster2`.
 
-Set the two variables before proceeding:
+Establece las dos variables antes de continuar:
 
 {{< text syntax=bash snip_id=none >}}
 $ export CTX_CLUSTER1=<your cluster1 context>
 $ export CTX_CLUSTER2=<your cluster2 context>
 {{< /text >}}
 
-## Configure Trust
-
-A multicluster service mesh deployment requires that you establish trust
-between all clusters in the mesh. Depending on the requirements for your
-system, there may be multiple options available for establishing trust.
-See [certificate management](/es/docs/tasks/security/cert-management/) for
-detailed descriptions and instructions for all available options.
-Depending on which option you choose, the installation instructions for
-Istio may change slightly.
-
 {{< tip >}}
-If you are planning to deploy only one primary cluster (i.e., one of the
-Primary-Remote installations, below), you will only have a single CA
-(i.e., `istiod` on `cluster1`) issuing certificates for both clusters.
-In that case, you can skip the following CA certificate generation step
-and simply use the default self-signed CA for the installation.
+Si usas `kind`, establece los siguientes contextos:
+
+{{< text bash >}}
+$ export CTX_CLUSTER1=$(kubectl config get-contexts -o name | grep kind-cluster-1)
+$ export CTX_CLUSTER2=$(kubectl config get-contexts -o name | grep kind-cluster-2)
+{{< /text >}}
+
 {{< /tip >}}
 
-This guide will assume that you use a common root to generate intermediate
-certificates for each primary cluster.
-Follow the [instructions](/es/docs/tasks/security/cert-management/plugin-ca-cert/)
-to generate and push a CA certificate secret to both the `cluster1` and `cluster2`
-clusters.
+## Configurar la confianza {#configure-trust}
+
+Un despliegue multiclúster de un service mesh requiere que establezcas confianza
+entre todos los clústeres del mesh. Según los requisitos de tu
+sistema, puede haber varias opciones disponibles para establecer la confianza.
+Consulta [gestión de certificados](/es/docs/tasks/security/cert-management/) para ver
+descripciones detalladas e instrucciones de todas las opciones disponibles.
+Según la opción que elijas, las instrucciones de instalación de
+Istio pueden cambiar ligeramente.
 
 {{< tip >}}
-If you currently have a single cluster with a self-signed CA (as described
-in [Getting Started](/es/docs/setup/getting-started/)), you need to
-change the CA using one of the methods described in
-[certificate management](/es/docs/tasks/security/cert-management/). Changing the
-CA typically requires reinstalling Istio. The installation instructions
-below may have to be altered based on your choice of CA.
+Si planeas desplegar un solo clúster primario (es decir, una de las
+instalaciones Primary-Remote que se describen más abajo), solo tendrás una CA
+(es decir, `istiod` en `cluster1`) que emite certificados para ambos clústeres.
+En ese caso, puedes omitir el siguiente paso de generación de certificados de CA
+y simplemente usar la CA autofirmada por defecto para la instalación.
 {{< /tip >}}
 
-## Next steps
-
-You're now ready to install an Istio mesh across multiple clusters. The
-particular steps will depend on your requirements for network and
-control plane topology.
-
-Choose the installation that best fits your needs:
-
-- [Install Multi-Primary](/es/docs/setup/install/multicluster/multi-primary)
-
-- [Install Primary-Remote](/es/docs/setup/install/multicluster/primary-remote)
-
-- [Install Multi-Primary on Different Networks](/es/docs/setup/install/multicluster/multi-primary_multi-network)
-
-- [Install Primary-Remote on Different Networks](/es/docs/setup/install/multicluster/primary-remote_multi-network)
+Esta guía asume que usas una raíz común para generar certificados
+intermedios para cada clúster primario.
+Sigue las [instrucciones](/es/docs/tasks/security/cert-management/plugin-ca-cert/)
+para generar y enviar un secret con el certificado de CA a los clústeres `cluster1` y
+`cluster2`.
 
 {{< tip >}}
-If you plan on installing Istio multi-cluster using Helm, follow the
-[Helm prerequisites](/es/docs/setup/install/helm/#prerequisites) in the Helm install guide first.
+Si actualmente tienes un solo clúster con una CA autofirmada (como se describe
+en [Comenzando](/es/docs/setup/getting-started/)), necesitas
+cambiar la CA usando uno de los métodos descritos en
+[gestión de certificados](/es/docs/tasks/security/cert-management/). Cambiar la
+CA normalmente requiere reinstalar Istio. Es posible que tengas que modificar las instrucciones
+de instalación que aparecen más abajo según la CA que elijas.
 {{< /tip >}}
 
 {{< tip >}}
-For meshes that span more than two clusters, you may need to use more than
-one of these options. For example, you may have a primary cluster per region
-(i.e. multi-primary) where each zone has a remote cluster that uses the
-control plane in the regional primary (i.e. primary-remote).
+Si usas `kind`, puedes generar rápidamente certificados de CA autofirmados
+para tus clústeres con el Makefile incluido:
 
-See [deployment models](/es/docs/ops/deployment/deployment-models) for more
-information.
+{{< text bash >}}
+$ make -f @tools/certs/Makefile.selfsigned.mk@ \
+    ROOTCA_CN="Root CA" \
+    ROOTCA_ORG=istio.io \
+    root-ca
+$ make -f @tools/certs/Makefile.selfsigned.mk@ \
+    INTERMEDIATE_CN="Cluster 1 Intermediate CA" \
+    INTERMEDIATE_ORG=istio.io \
+    cluster1-cacerts
+$ make -f @tools/certs/Makefile.selfsigned.mk@ \
+    INTERMEDIATE_CN="Cluster 2 Intermediate CA" \
+    INTERMEDIATE_ORG=istio.io \
+    cluster2-cacerts
+{{< /text >}}
+
+Esto creará una CA raíz y certificados de CA intermedios para cada clúster, que luego puedes usar para establecer la confianza entre tus clústeres.
+
+Para crear el secret `cacerts` en cada clúster, usa el siguiente comando después de generar los certificados:
+
+{{< text bash >}}
+$ kubectl --context="${CTX_CLUSTER1}" create namespace istio-system
+$ kubectl --context="${CTX_CLUSTER1}" create secret generic cacerts -n istio-system \
+    --from-file=ca-cert.pem=cluster1/ca-cert.pem \
+    --from-file=ca-key.pem=cluster1/ca-key.pem \
+    --from-file=root-cert.pem=cluster1/root-cert.pem \
+    --from-file=cert-chain.pem=cluster1/cert-chain.pem
+$ kubectl --context="${CTX_CLUSTER2}" create namespace istio-system
+$ kubectl --context="${CTX_CLUSTER2}" create secret generic cacerts -n istio-system \
+    --from-file=ca-cert.pem=cluster2/ca-cert.pem \
+    --from-file=ca-key.pem=cluster2/ca-key.pem \
+    --from-file=root-cert.pem=cluster2/root-cert.pem \
+    --from-file=cert-chain.pem=cluster2/cert-chain.pem
+{{< /text >}}
+
+Esto creará el secret `cacerts` en el namespace `istio-system` de cada clúster, lo que permite que Istio use tus certificados de CA personalizados.
+
+{{< /tip >}}
+
+## Próximos pasos {#next-steps}
+
+Ya puedes instalar un mesh de Istio en varios clústeres. Los
+pasos concretos dependerán de tus requisitos de topología de red y
+del control plane.
+
+Elige la instalación que mejor se adapte a tus necesidades:
+
+- [Instalar Multi-Primary](/es/docs/setup/install/multicluster/multi-primary)
+
+- [Instalar Primary-Remote](/es/docs/setup/install/multicluster/primary-remote)
+
+- [Instalar Multi-Primary en redes diferentes](/es/docs/setup/install/multicluster/multi-primary_multi-network)
+
+- [Instalar Primary-Remote en redes diferentes](/es/docs/setup/install/multicluster/primary-remote_multi-network)
+
+{{< tip >}}
+Si planeas instalar Istio multiclúster con Helm, sigue primero los
+[prerrequisitos de Helm](/es/docs/setup/install/helm/#prerequisites) de la guía de instalación con Helm.
+{{< /tip >}}
+
+{{< tip >}}
+Para meshes que abarcan más de dos clústeres, es posible que necesites usar más de
+una de estas opciones. Por ejemplo, puedes tener un clúster primario por región
+(es decir, multi-primary) donde cada zona tiene un clúster remoto que usa el
+control plane del clúster primario regional (es decir, primary-remote).
+
+Consulta [modelos de despliegue](/es/docs/ops/deployment/deployment-models) para obtener más
+información.
 {{< /tip >}}
