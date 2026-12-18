@@ -12,7 +12,6 @@ aliases:
 此版本包含安全修复和错误修复，以提升健壮性。
 本发行说明描述了 Istio 1.31.5 和 Istio 1.31.6 之间的区别。
 
-
 {{< relnote >}}
 
 ## 安全更新 {#security-update}
