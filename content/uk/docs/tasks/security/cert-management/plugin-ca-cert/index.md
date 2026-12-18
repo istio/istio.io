@@ -162,6 +162,30 @@ test: yes
     ./proxy-cert-1.pem: OK
     {{< /text >}}
 
+## Відкликання сертифікатів за допомогою CRL {#revoking-certificates-with-a-crl}
+
+Istio може поширювати список відкликаних сертифікатів (CRL) підключеного центру сертифікації до проксі в mesh. Щоб скористатися цією можливістю, додайте необовʼязковий файл `ca-crl.pem` до secret `cacerts`:
+
+{{< text bash >}}
+$ kubectl create secret generic cacerts -n istio-system \
+      --from-file=cluster1/ca-cert.pem \
+      --from-file=cluster1/ca-key.pem \
+      --from-file=cluster1/root-cert.pem \
+      --from-file=cluster1/cert-chain.pem \
+      --from-file=cluster1/ca-crl.pem \
+      --dry-run=client -o yaml | kubectl apply -f -
+{{< /text >}}
+
+istiod відстежує цей файл і поширює його вміст до кожного простору імен у ConfigMap з назвою `istio-ca-crl`. Sidecar-, gateway- та waypoint-проксі автоматично монтують цю ConfigMap і відхиляють зʼєднання від вузлів, які надають відкликаний сертифікат. Щоб вимкнути цю функцію, встановіть для змінної середовища `PILOT_ENABLE_CA_CRL` значення `false` у istiod.
+
+{{< warning >}}
+Файл `ca-crl.pem` має містити CRL для кожного центру сертифікації в ланцюжку підпису: кореневого та кожного проміжного. Envoy вважає ланцюжок із неповним покриттям CRL помилковим і не перевіряє жоден сертифікат, відкликаний чи ні. Тому istiod відхиляє оновлення `cacerts`, якщо CRL не охоплює весь ланцюжок.
+{{< /warning >}}
+
+Стандартно ztunnel не використовує CRL. Щоб увімкнути перевірку відкликання в ambient-режимі, установіть значення `peerCaCrl.enabled` у `true` під час встановлення чарту Helm `ztunnel`. На відміну від Envoy, ztunnel вважає сертифікати з невідомим статусом відкликання дійсними.
+
+Щоб скасувати всі відкликання, оновіть secret `cacerts`, додавши порожній файл `ca-crl.pem`.
+
 ## Очищення {#cleanup}
 
 *   Видаліть сертифікати, ключі та проміжні файли з локального диска:

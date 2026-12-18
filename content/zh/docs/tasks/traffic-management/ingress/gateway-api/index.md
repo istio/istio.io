@@ -54,7 +54,7 @@ Gateway API 与 Istio API（如 Gateway 和 VirtualService）有很多相似之�
   而在 Gateway API 中，每种协议类型都有自己的资源，例如 `HTTPRoute` 和 `TCPRoute`。
 * 虽然 Gateway API 提供了大量丰富的路由功能，但它还没有涵盖 Istio 的全部特性。
   因此，正在进行的工作是扩展 API 以覆盖这些用例，以及利用 API
-  的[可拓展性](https://gateway-api.sigs.k8s.io/#gateway-api-concepts)
+  的[可拓展性](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/#extension-points)
   来更好地暴露 Istio 的功能。
 
 ## 配置网关 {#configuring-a-gateway}
@@ -367,7 +367,10 @@ spec:
 您还需要通过向网关 Pod 添加以下标签来引用 `Gateway` 的名称：
 `gateway.networking.k8s.io/gateway-name: <gateway name>`。
 
-要将 `Gateway` 链接到 `Service`，需要将 `addresses` 字段配置为指向**单个** `Hostname`。
+使用 `gatewayClassName: istio` 让 Istio 协调 `Gateway`。
+将 `addresses` 设置为一个 `Hostname`，其内容是现有网关 `Service` 的 DNS 名称。
+`Service` 类型决定客户端如何访问它：集群内访问使用 `ClusterIP`，
+如果环境可以分配外部负载均衡器，则使用 `LoadBalancer`。
 
 {{< tip >}}
 如果 `Service` 与 `Gateway` 位于不同的命名空间中，Istio 的控制器将不会配置 `Service`。
@@ -378,11 +381,24 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: gateway
+  namespace: istio-gateways
 spec:
+  gatewayClassName: istio
   addresses:
   - value: ingress.istio-gateways.svc.cluster.local
     type: Hostname
-...
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+{{< /text >}}
+
+在网关 Deployment 就绪且 `ingress` Service 暴露了端口 80 后，
+检查 Gateway 的状态条件和 Service 地址：
+
+{{< text bash >}}
+$ kubectl wait -n istio-gateways --for=condition=Programmed gateway.gateway.networking.k8s.io/gateway --timeout=90s
+$ kubectl get service ingress -n istio-gateways
 {{< /text >}}
 
 ## 网格流量 {#mesh-traffic}

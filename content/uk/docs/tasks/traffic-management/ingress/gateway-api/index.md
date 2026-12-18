@@ -330,7 +330,7 @@ spec:
 
 Для підтримки Policy Attachment, наприклад, коли ви використовуєте поле [`targetRef`](/docs/reference/config/type/workload-selector/#PolicyTargetReference) в AuthorizationPolicy, вам також потрібно вказати імʼя вашого `Gateway`, додавши наступну мітку до вашого podʼа шлюзу: `gateway.networking.k8s.io/gateway-name: <імʼя шлюзу>`.
 
-Щоб зв’язати `Gateway` з `Service`, налаштуйте поле `addresses`, щоб воно вказувало на **один** `Hostname`.
+Вкажіть `gatewayClassName: istio`, щоб Istio керував `Gateway`. Установіть у полі `addresses` один `Hostname` зі значенням DNS-імені наявного `Service` шлюзу. Тип `Service` визначає, як клієнти зможуть підключитися: використовуйте `ClusterIP` для доступу всередині кластера або `LoadBalancer`, якщо ваше середовище надає зовнішній балансувальник навантаження.
 
 {{< tip >}}
 Контролер Istio не буде конфігурувати `Service`, якщо він знаходиться в іншому просторі імен, ніж `Gateway`.
@@ -341,11 +341,23 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: gateway
+  namespace: istio-gateways
 spec:
+  gatewayClassName: istio
   addresses:
   - value: ingress.istio-gateways.svc.cluster.local
     type: Hostname
-...
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+{{< /text >}}
+
+Коли Deployment шлюзу буде готовий, а `Service` `ingress` надаватиме порт 80, перевірте умову `Gateway` і адресу `Service`:
+
+{{< text bash >}}
+$ kubectl wait -n istio-gateways --for=condition=Programmed gateway.gateway.networking.k8s.io/gateway --timeout=90s
+$ kubectl get service ingress -n istio-gateways
 {{< /text >}}
 
 ## Трафік mesh-мережі {#mesh-traffic}

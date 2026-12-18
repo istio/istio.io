@@ -54,31 +54,15 @@ spec:
   rules:
   - from:
     - source:
-      namespaces: ["dev"]
+        namespaces: ["dev"]
     to:
     - operation:
-      methods: ["POST"]
+        methods: ["POST"]
 {{< /text >}}
 
-If you have both `targetRef` and `selector` in the policy, this message will not occur. For example:
-
-{{< text yaml >}}
-apiVersion: telemetry.istio.io/v1
-kind: Telemetry
-metadata:
-  name: telemetry-example
-  namespace: default
-spec:
-  tracing:
-  - randomSamplingPercentage: 10.00
-  selector:
-    matchLabels:
-      gateway.networking.k8s.io/gateway-name: bookinfo-gateway
-  targetRef:
-    group: gateway.networking.k8s.io
-    kind: Gateway
-    name: bookinfo-gateway
-{{< /text >}}
+A policy can't set both `selector` and `targetRef`: the API server rejects it with
+`only one of targetRefs or selector can be set`. To clear this message, replace `selector`
+with `targetRef`, as shown below.
 
 ## How to resolve
 

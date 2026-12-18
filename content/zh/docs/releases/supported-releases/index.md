@@ -62,17 +62,20 @@ Istio 控制面可以比数据面高一个版本。但数据面的版本不能�
 
 {{< support_status_table >}}
 
+Gateway API 版本是指每个 Istio 版本构建和测试时所基于的
+[Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) 版本。
+
 ## 没有已知的 CVE 和常见漏洞的受支持版本 {#supported-releases-without-known-common-vulnerabilities-and-exposures-cves}
 
 {{< warning >}}
 Istio 不保证超出支持窗口期的次要版本都有已知的 CVE 补丁。请使用最新和受支持的版本。
 {{< /warning >}}
 
-| 次要版本          | 没有已知 CVE 的补丁版本               |
-|------------------|------------------------------------|
-| 1.29.x        | 1.29.0+              |
-| 1.28.x        | 1.28.4+              |
-| 1.27.x        | 1.27.7+              |
+| 次要版本          | 没有已知 CVE 的补丁版本 |
+|----------------|----------------|
+| 1.32.x         | 1.32.2+          |
+| 1.31.x         | 1.31.6+          |
+| 1.30.x         | 1.30.10+         |
 
 ## 支持的 Envoy 版本 {#supported-envoy-versions}
 
@@ -82,9 +85,9 @@ Istio 的数据面基于 [Envoy](https://github.com/envoyproxy/envoy)。
 
 | Istio 版本     | Envoy 发布分支        |
 |---------------|----------------------|
-| 1.29.x        | release/v1.37        |
-| 1.28.x        | release/v1.36        |
-| 1.27.x        | release/v1.35        |
+| 1.32.x        | release/v1.40        |
+| 1.31.x        | release/v1.39        |
+| 1.30.x        | release/v1.38        |
 
 您可以在 [`istio/proxy` 仓库](https://github.com/istio/proxy/blob/{{< source_branch_name >}}/WORKSPACE#L26)中找到
 Istio 使用的具体 Envoy 提交：查找 `ENVOY_SHA` 变量。

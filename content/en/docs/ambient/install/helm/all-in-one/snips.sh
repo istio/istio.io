@@ -22,7 +22,7 @@
 source "content/en/boilerplates/snips/gateway-api-install-crds.sh"
 
 snip_configure_helm() {
-helm repo add istio https://istio-release.storage.googleapis.com/charts
+helm repo add istio https://blob.istio.io/istio-release/charts
 helm repo update
 }
 
@@ -44,7 +44,7 @@ helm ls -n istio-system
 
 ! IFS=$'\n' read -r -d '' snip_show_components_out <<\ENDSNIP
 NAME            NAMESPACE       REVISION    UPDATED                                 STATUS      CHART           APP VERSION
-istio-ambient      istio-system    1           2024-04-17 22:14:45.964722028 +0000 UTC deployed    ambient-1.30.0     1.30.0
+istio-ambient      istio-system    1           2024-04-17 22:14:45.964722028 +0000 UTC deployed    ambient-1.33.0     1.33.0
 ENDSNIP
 
 snip_check_pods() {

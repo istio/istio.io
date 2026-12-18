@@ -27,7 +27,7 @@ kubectl --context="${CTX_CLUSTER1}" label namespace istio-system topology.istio.
 
 snip_configure_cluster1_as_a_primary_1() {
 cat <<EOF > cluster1.yaml
-apiVersion: insall.istio.io/v1alpha1
+apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
   profile: ambient
@@ -117,7 +117,7 @@ kubectl --context="${CTX_CLUSTER2}" get namespace istio-system && \
 
 snip_configure_cluster2_as_a_primary_1() {
 cat <<EOF > cluster2.yaml
-apiVersion: insall.istio.io/v1alpha1
+apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
   profile: ambient
@@ -200,14 +200,14 @@ NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AG
 istio-eastwestgateway   LoadBalancer   10.0.12.121   34.122.91.98   ...       51s
 ENDSNIP
 
-snip_enable_endpoint_discovery_1() {
+snip_enable_crosscluster_service_discovery_1() {
 istioctl create-remote-secret \
   --context="${CTX_CLUSTER1}" \
   --name=cluster1 | \
   kubectl apply -f - --context="${CTX_CLUSTER2}"
 }
 
-snip_enable_endpoint_discovery_2() {
+snip_enable_crosscluster_service_discovery_2() {
 istioctl create-remote-secret \
   --context="${CTX_CLUSTER2}" \
   --name=cluster2 | \

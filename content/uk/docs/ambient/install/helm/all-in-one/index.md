@@ -22,7 +22,7 @@ draft: true
 1. Налаштуйте репозиторій Helm:
 
     {{< text syntax=bash snip_id=configure_helm >}}
-    $ helm repo add istio https://istio-release.storage.googleapis.com/charts
+    $ helm repo add istio https://blob.istio.io/istio-release/charts
     $ helm repo update
     {{< /text >}}
 
@@ -39,7 +39,7 @@ draft: true
 
 {{< boilerplate gateway-api-install-crds >}}
 
-### Встановлення панелі управління та панелі даних для Istio ambient {#install-the-isito-ambient-control-plane-and-data-plane}
+### Встановлення панелі управління та панелі даних для Istio ambient {#install-the-istio-ambient-control-plane-and-data-plane}
 
 Чарт `ambient` встановлює всі компоненти панелі даних та панелі управління Istio, необхідні для ambient, використовуючи Helm wrapper chart, який складається з чартів окремих компонентів.
 
@@ -82,13 +82,13 @@ Wrapper chart ambient складається з наступних чартів 
 Приклад:
 
 {{< text syntax=bash snip_id=none >}}
-$ helm install istiod istio/istiod --set hub=gcr.io/istio-testing
+$ helm install istiod istio/istiod --set hub=registry.istio.io/testing
 {{< /text >}}
 
 Стає:
 
 {{< text syntax=bash snip_id=none >}}
-$ helm install istio-ambient istio/ambient --set istiod.hub=gcr.io/istio-testing
+$ helm install istio-ambient istio/ambient --set istiod.hub=registry.istio.io/testing
 {{< /text >}}
 
 при встановленні через wrapper chart.
@@ -130,6 +130,10 @@ ztunnel-c2z4s                    1/1     Running   0          10m
 Після встановлення ambient mode за допомогою Helm, ви можете слідувати [керівництву з розгортання демонстраційного застосунку](/docs/ambient/getting-started/deploy-sample-app/), щоб розгорнути демонстраційний застосунок та вхідні шлюзи, а потім ви можете [додати ваш застосунок до ambient mesh](/docs/ambient/getting-started/secure-and-visualize/#add-bookinfo-to-the-mesh).
 
 ## Видалення {#uninstall}
+
+{{< warning >}}
+Перш ніж видаляти Istio, вилучіть усі робочі навантаження з панелі даних ambient, поки ztunnel та CNI Istio ще працюють. Приберіть мітку `istio.io/dataplane-mode=ambient` із залучених просторів імен та окремо позначених podʼів. Приклад наведено в розділі [Вилучення простору імен із панелі даних ambient](/docs/ambient/getting-started/cleanup/#remove-the-namespace-from-the-ambient-data-plane). Видалення ztunnel або CNI Istio не прибирає наявні правила перенаправлення трафіку з залучених podʼів, що може порушити їхнє мережеве зʼєднання.
+{{< /warning >}}
 
 Ви можете видалити Istio та його компоненти, видаливши чарт встановлений вище.
 

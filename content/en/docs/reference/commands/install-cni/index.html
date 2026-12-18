@@ -85,15 +85,15 @@ remove_toc_prefix: 'install-cni '
 </tr>
 <tr>
 <td><code>--log_caller &lt;string&gt;</code></td>
-<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation]  (default ``)</td>
+<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_output_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
+<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_stacktrace_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
+<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
 </tr>
 <tr>
 <td><code>--log_target &lt;stringArray&gt;</code></td>
@@ -191,15 +191,15 @@ See each sub-command&#39;s help for details on how to use the generated script.
 </tr>
 <tr>
 <td><code>--log_caller &lt;string&gt;</code></td>
-<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation]  (default ``)</td>
+<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_output_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
+<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_stacktrace_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
+<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
 </tr>
 <tr>
 <td><code>--log_target &lt;stringArray&gt;</code></td>
@@ -243,15 +243,15 @@ If it is not installed already, you can install it via your OS&#39;s package man
 </tr>
 <tr>
 <td><code>--log_caller &lt;string&gt;</code></td>
-<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation]  (default ``)</td>
+<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_output_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
+<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_stacktrace_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
+<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
 </tr>
 <tr>
 <td><code>--log_target &lt;stringArray&gt;</code></td>
@@ -294,15 +294,15 @@ If it is not installed already, you can install it via your OS&#39;s package man
 </tr>
 <tr>
 <td><code>--log_caller &lt;string&gt;</code></td>
-<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation]  (default ``)</td>
+<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_output_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
+<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_stacktrace_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
+<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
 </tr>
 <tr>
 <td><code>--log_target &lt;stringArray&gt;</code></td>
@@ -343,15 +343,15 @@ If it is not installed already, you can install it via your OS&#39;s package man
 </tr>
 <tr>
 <td><code>--log_caller &lt;string&gt;</code></td>
-<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation]  (default ``)</td>
+<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_output_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
+<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_stacktrace_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
+<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
 </tr>
 <tr>
 <td><code>--log_target &lt;stringArray&gt;</code></td>
@@ -399,15 +399,15 @@ If it is not installed already, you can install it via your OS&#39;s package man
 </tr>
 <tr>
 <td><code>--log_caller &lt;string&gt;</code></td>
-<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation]  (default ``)</td>
+<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_output_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
+<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_stacktrace_level &lt;string&gt;</code></td>
-<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
+<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
 </tr>
 <tr>
 <td><code>--log_target &lt;stringArray&gt;</code></td>
@@ -450,17 +450,17 @@ If it is not installed already, you can install it via your OS&#39;s package man
 <tr>
 <td><code>--log_caller &lt;string&gt;</code></td>
 <td></td>
-<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation]  (default ``)</td>
+<td>Comma-separated list of scopes for which to include caller information, scopes can be any of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_output_level &lt;string&gt;</code></td>
 <td></td>
-<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
+<td>Comma-separated minimum per-scope logging level of messages to output, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope&gt;:&lt;level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default ``)</td>
 </tr>
 <tr>
 <td><code>--log_stacktrace_level &lt;string&gt;</code></td>
 <td></td>
-<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
+<td>Comma-separated minimum per-scope logging level at which stack traces are captured, in the form of &lt;scope&gt;:&lt;level&gt;,&lt;scope:level&gt;,... where scope can be one of [ads, all, ca, cni-agent, cni-plugin, controllers, default, grpc, klog, krt, model, monitoring, security, spiffe, trustBundle, validation] and level can be one of [debug, info, warn, error, fatal, none]  (default `default:none`)</td>
 </tr>
 <tr>
 <td><code>--log_target &lt;stringArray&gt;</code></td>
@@ -497,6 +497,12 @@ These environment variables affect the behavior of the <code>install-cni</code> 
 <td><code>false</code></td>
 <td>Whether ambient controller is enabled</td>
 </tr>
+<tr id='ambient-enable-aws-branch-eni-probe'>
+<td><a href='#ambient-enable-aws-branch-eni-probe'><code>AMBIENT_ENABLE_AWS_BRANCH_ENI_PROBE</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If true, detect AWS VPC CNI branch ENI pods and add ip rules to route probe traffic via veth</td>
+</tr>
 <tr id='ambient-enable-baggage'>
 <td><a href='#ambient-enable-baggage'><code>AMBIENT_ENABLE_BAGGAGE</code></a></td>
 <td>Boolean</td>
@@ -508,6 +514,12 @@ These environment variables affect the behavior of the <code>install-cni</code> 
 <td>Boolean</td>
 <td><code>false</code></td>
 <td>If enabled, ztunnel will be configured with dry-run authorizationPolicies. Ensure ztunnel is 1.29 or above before enabling this feature. Older ztunnel will accept dry-run policies, but enforce them instead of only logging.</td>
+</tr>
+<tr id='ambient-enable-host-probe-local-route'>
+<td><a href='#ambient-enable-host-probe-local-route'><code>AMBIENT_ENABLE_HOST_PROBE_LOCAL_ROUTE</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If true, install local host probe SNAT routes for CNIs that return local destinations to host netfilter</td>
 </tr>
 <tr id='ambient-enable-multi-network'>
 <td><a href='#ambient-enable-multi-network'><code>AMBIENT_ENABLE_MULTI_NETWORK</code></a></td>
@@ -533,6 +545,24 @@ These environment variables affect the behavior of the <code>install-cni</code> 
 <td><code>false</code></td>
 <td>If enabled, status messages for ambient mode will be written to resources. Currently, this does not do leader election, so may be unsafe to enable with multiple replicas.</td>
 </tr>
+<tr id='ambient-enable-tls-proxy-http-metrics'>
+<td><a href='#ambient-enable-tls-proxy-http-metrics'><code>AMBIENT_ENABLE_TLS_PROXY_HTTP_METRICS</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If true, enables waypoints to register HTTP metrics for cross-cluster requests when using protocols like TLS or PROXY.</td>
+</tr>
+<tr id='ambient-reconcile-enrollment-interval'>
+<td><a href='#ambient-reconcile-enrollment-interval'><code>AMBIENT_RECONCILE_ENROLLMENT_INTERVAL</code></a></td>
+<td>Time Duration</td>
+<td><code>0s</code></td>
+<td>If greater than 0, periodically check that pods enrolled in ambient mesh still run in the network namespace this agent enrolled, and re-enroll the ones that do not. Disabled by default</td>
+</tr>
+<tr id='ambient-scoped-address-pushes'>
+<td><a href='#ambient-scoped-address-pushes'><code>AMBIENT_SCOPED_ADDRESS_PUSHES</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, ambient Address updates only trigger pushes for waypoints whose attached services or workloads changed, and are skipped entirely for sidecar and gateway proxies. If disabled, every Address update triggers a full LDS/CDS/EDS push to all waypoints and an RDS push to all proxies.</td>
+</tr>
 <tr id='ambient-use-scoped-xtables-locking'>
 <td><a href='#ambient-use-scoped-xtables-locking'><code>AMBIENT_USE_SCOPED_XTABLES_LOCKING</code></a></td>
 <td>Boolean</td>
@@ -544,6 +574,24 @@ These environment variables affect the behavior of the <code>install-cni</code> 
 <td>String</td>
 <td><code></code></td>
 <td>Comma separated list of CIDR ranges that are blocked in JWKS URIs (e.g., 10.0.0.0/8,192.168.1.0/24).</td>
+</tr>
+<tr id='blocked-cidrs-in-traffic-extension-fetch'>
+<td><a href='#blocked-cidrs-in-traffic-extension-fetch'><code>BLOCKED_CIDRS_IN_TRAFFIC_EXTENSION_FETCH</code></a></td>
+<td>String</td>
+<td><code></code></td>
+<td>Comma separated list of CIDR ranges that are blocked when fetching traffic extension modules (e.g., 10.0.0.0/8,192.168.1.0/24). Defaults to BLOCKED_CIDRS_IN_WASM_FETCH.</td>
+</tr>
+<tr id='blocked-cidrs-in-wasm-fetch'>
+<td><a href='#blocked-cidrs-in-wasm-fetch'><code>BLOCKED_CIDRS_IN_WASM_FETCH</code></a></td>
+<td>String</td>
+<td><code></code></td>
+<td>Deprecated: Use BLOCKED_CIDRS_IN_TRAFFIC_EXTENSION_FETCH instead. Comma separated list of CIDR ranges that are blocked when fetching Wasm modules (e.g., 10.0.0.0/8,192.168.1.0/24).</td>
+</tr>
+<tr id='block-loopback-in-jwks-uris'>
+<td><a href='#block-loopback-in-jwks-uris'><code>BLOCK_LOOPBACK_IN_JWKS_URIS</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If true, jwksUri hosts that resolve to a loopback address are blocked.</td>
 </tr>
 <tr id='ca-trusted-node-accounts'>
 <td><a href='#ca-trusted-node-accounts'><code>CA_TRUSTED_NODE_ACCOUNTS</code></a></td>
@@ -607,9 +655,15 @@ These environment variables affect the behavior of the <code>install-cni</code> 
 settings, including in-mesh mTLS and external TLS. Valid values are:
 
 * &#39;&#39; or unset places no additional restrictions.
-* &#39;fips-140-2&#39; which enforces a version of the TLS protocol and a subset
-of cipher suites overriding any user preferences or defaults for all runtime
-components, including Envoy, gRPC Go SDK, and gRPC C++ SDK.
+* &#39;fips-140-2&#39; which enforces TLS v1.2 and a subset of cipher suites
+overriding any user preferences or defaults for all runtime components,
+including Envoy, gRPC Go SDK, and gRPC C++ SDK.
+* &#39;fips-140-3&#39; which enforces TLS v1.2 or v1.3, FIPS-compliant cipher
+suites (ECDHE_[RSA|ECDSA]_WITH_AES_*_GCM_SHA* for TLS 1.2, AES-GCM for
+TLS 1.3), and P-256 or P-384 curves. On the Envoy proxy side, this uses
+the native FIPS_202205 compliance policy. Overrides any user preferences
+or defaults for all runtime components, including Envoy, gRPC Go SDK,
+and gRPC C++ SDK.
 * &#39;pqc&#39; which enforces post-quantum-safe key exchange X25519MLKEM768, TLS v1.3
 and cipher suites TLS_AES_128_GCM_SHA256 and TLS_AES_256_GCM_SHA384 overriding
 any user preferences or defaults for all runtime components, including Envoy,
@@ -625,7 +679,7 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td><a href='#debug-endpoint-auth-allowed-namespaces'><code>DEBUG_ENDPOINT_AUTH_ALLOWED_NAMESPACES</code></a></td>
 <td>String</td>
 <td><code></code></td>
-<td>Comma separated list of namespaces to allow access to debug endpoints. Only used if ENABLE_DEBUG_ENDPOINT_AUTH is enabled. The system namespaceis always authorized.</td>
+<td>Comma separated list of namespaces to allow access to debug endpoints. Only used if ENABLE_DEBUG_ENDPOINT_AUTH is enabled. The system namespace is always authorized.</td>
 </tr>
 <tr id='disable-shadow-host-suffix'>
 <td><a href='#disable-shadow-host-suffix'><code>DISABLE_SHADOW_HOST_SUFFIX</code></a></td>
@@ -687,6 +741,12 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td><code>true</code></td>
 <td>If enabled, Istio merge destinationrules considering their exportTo fields, they will be kept as independent rules if the exportTos are not equal.</td>
 </tr>
+<tr id='enable-gateway-api-httproute-auth'>
+<td><a href='#enable-gateway-api-httproute-auth'><code>ENABLE_GATEWAY_API_HTTPROUTE_AUTH</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If true, support targeting Gateway API HTTPRoute resources with AuthorizationPolicy</td>
+</tr>
 <tr id='enable-gateway-api-inference-extension'>
 <td><a href='#enable-gateway-api-inference-extension'><code>ENABLE_GATEWAY_API_INFERENCE_EXTENSION</code></a></td>
 <td>Boolean</td>
@@ -698,6 +758,12 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td>Boolean</td>
 <td><code>true</code></td>
 <td>If true, allows users to bind Gateway API resources to existing gateway deployments.</td>
+</tr>
+<tr id='enable-gateway-api-tls-hostname-validation'>
+<td><a href='#enable-gateway-api-tls-hostname-validation'><code>ENABLE_GATEWAY_API_TLS_HOSTNAME_VALIDATION</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, verify the backend certificate against validation.hostname for BackendTLSPolicy and XBackend when no subjectAltNames are specified.</td>
 </tr>
 <tr id='enable-hcm-internal-networks'>
 <td><a href='#enable-hcm-internal-networks'><code>ENABLE_HCM_INTERNAL_NETWORKS</code></a></td>
@@ -801,6 +867,12 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td><code>false</code></td>
 <td>If enabled, ServiceEntries with wildcard hosts and dynamic dns resolution will be allowed for TLS traffic. This is a security risk, susceptible to SNI spoofing, and should be used with caution. Only consider using this feature if the client is trusted and you understand the risks.</td>
 </tr>
+<tr id='enable-xds-api-generator-auth'>
+<td><a href='#enable-xds-api-generator-auth'><code>ENABLE_XDS_API_GENERATOR_AUTH</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, the XDS &#39;api&#39; generator (MCP-over-xDS config serving) is restricted to callers with a verified control-plane (root namespace) identity. Prevents an unauthenticated client on the plaintext xDS port, or a workload in an unrelated namespace on the mTLS port, from reading cluster-wide Istio config.</td>
+</tr>
 <tr id='envoy-status-port-enable-proxy-protocol'>
 <td><a href='#envoy-status-port-enable-proxy-protocol'><code>ENVOY_STATUS_PORT_ENABLE_PROXY_PROTOCOL</code></a></td>
 <td>Boolean</td>
@@ -812,6 +884,12 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td>String</td>
 <td><code>istio-proxy</code></td>
 <td>Envoy proxy username</td>
+</tr>
+<tr id='experimental-kata-runtimeclass-names'>
+<td><a href='#experimental-kata-runtimeclass-names'><code>EXPERIMENTAL_KATA_RUNTIMECLASS_NAMES</code></a></td>
+<td>String</td>
+<td><code></code></td>
+<td>Comma-separated list of RuntimeClass names that should be treated as kata-containers pods. These pods MUST be running with `l3forwarding` as their internetworking model.</td>
 </tr>
 <tr id='external-istiod'>
 <td><a href='#external-istiod'><code>EXTERNAL_ISTIOD</code></a></td>
@@ -914,6 +992,18 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td>String</td>
 <td><code>protobuf</code></td>
 <td>The content type to use for Kubernetes clients. Defaults to protobuf. Valid options: [protobuf, json]</td>
+</tr>
+<tr id='istio-kube-header-timeout'>
+<td><a href='#istio-kube-header-timeout'><code>ISTIO_KUBE_HEADER_TIMEOUT</code></a></td>
+<td>Time Duration</td>
+<td><code>1m30s</code></td>
+<td>How long a Kubernetes API request may wait for its response headers. Must exceed the API server&#39;s --request-timeout (60s by default). 0 disables the timeout.</td>
+</tr>
+<tr id='istio-kube-request-timeout'>
+<td><a href='#istio-kube-request-timeout'><code>ISTIO_KUBE_REQUEST_TIMEOUT</code></a></td>
+<td>Time Duration</td>
+<td><code>15m0s</code></td>
+<td>Default time limit for a Kubernetes API request that does not set its own deadline. 0 disables the limit.</td>
 </tr>
 <tr id='istio-multiroot-mesh'>
 <td><a href='#istio-multiroot-mesh'><code>ISTIO_MULTIROOT_MESH</code></a></td>
@@ -1057,6 +1147,18 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code></code></td>
 <td></td>
 </tr>
+<tr id='pilot-agent-merge-envoy-stats'>
+<td><a href='#pilot-agent-merge-envoy-stats'><code>PILOT_AGENT_MERGE_ENVOY_STATS</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If false, pilot agent will not merge Envoy stats in the agent stats endpoint.</td>
+</tr>
+<tr id='pilot-allow-any-dynamic-dns-max-hosts'>
+<td><a href='#pilot-allow-any-dynamic-dns-max-hosts'><code>PILOT_ALLOW_ANY_DYNAMIC_DNS_MAX_HOSTS</code></a></td>
+<td>Integer</td>
+<td><code>1024</code></td>
+<td>Maximum number of hosts kept in the dynamic forward proxy DNS cache for ALLOW_ANY_DYNAMIC_DNS outbound traffic mode.</td>
+</tr>
 <tr id='pilot-allow-sidecar-service-inbound-listener-merge'>
 <td><a href='#pilot-allow-sidecar-service-inbound-listener-merge'><code>PILOT_ALLOW_SIDECAR_SERVICE_INBOUND_LISTENER_MERGE</code></a></td>
 <td>Boolean</td>
@@ -1075,6 +1177,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>If enabled, zTunnel will receive synthetic authorization policies for each workload ALLOW the Waypoint&#39;s identity. Unless other ALLOW policies are created, this effectively denies traffic that doesn&#39;t go through the waypoint.</td>
 </tr>
+<tr id='pilot-auto-send-unhealthy-endpoints'>
+<td><a href='#pilot-auto-send-unhealthy-endpoints'><code>PILOT_AUTO_SEND_UNHEALTHY_ENDPOINTS</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, Pilot will include unhealthy endpoints in EDS pushes by default. Unhealthy endpoints are excluded only when OutlierDetection is configured with minHealthPercent &gt; 0, to prevent Envoy from routing traffic to non-ready endpoints when the panic threshold is triggered.</td>
+</tr>
 <tr id='pilot-ca-cert-configmap'>
 <td><a href='#pilot-ca-cert-configmap'><code>PILOT_CA_CERT_CONFIGMAP</code></a></td>
 <td>String</td>
@@ -1086,6 +1194,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>String</td>
 <td><code>istiod</code></td>
 <td>The provider of Pilot DNS certificate. K8S RA will be used for k8s.io/NAME. &#39;istiod&#39; value will sign using Istio build in CA. Other values will not not generate TLS certs, but still  distribute ./etc/certs/root-cert.pem. Only used if custom certificates are not mounted.</td>
+</tr>
+<tr id='pilot-cluster-trust-bundle-name'>
+<td><a href='#pilot-cluster-trust-bundle-name'><code>PILOT_CLUSTER_TRUST_BUNDLE_NAME</code></a></td>
+<td>String</td>
+<td><code>istio.io:istiod-ca:root-cert</code></td>
+<td>The name of the ClusterTrustBundle resource that stores Istio&#39;s root certificate. Derived from global.trustBundleName and should not be set directly; it must match the name referenced by injected workloads.</td>
 </tr>
 <tr id='pilot-convert-sidecar-scope-concurrency'>
 <td><a href='#pilot-convert-sidecar-scope-concurrency'><code>PILOT_CONVERT_SIDECAR_SCOPE_CONCURRENCY</code></a></td>
@@ -1116,6 +1230,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>Boolean</td>
 <td><code>false</code></td>
 <td>If true, pilot will not put istio-peer-exchange ALPN into TLS handshake configuration.</td>
+</tr>
+<tr id='pilot-disable-self-signed-ca'>
+<td><a href='#pilot-disable-self-signed-ca'><code>PILOT_DISABLE_SELF_SIGNED_CA</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If true, disable the self-signed Istio CA and error if no external CA is configured.</td>
 </tr>
 <tr id='pilot-dns-cares-udp-max-queries'>
 <td><a href='#pilot-dns-cares-udp-max-queries'><code>PILOT_DNS_CARES_UDP_MAX_QUERIES</code></a></td>
@@ -1195,17 +1315,29 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>true</code></td>
 <td>If enabled, pilot will read WorkloadEntry from other clusters, selectable by Services in that cluster.</td>
 </tr>
+<tr id='pilot-enable-delta-rds'>
+<td><a href='#pilot-enable-delta-rds'><code>PILOT_ENABLE_DELTA_RDS</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If enabled, RDS will use delta xDS to push only the route configurations affected by a config change, instead of rebuilding every route configuration currently watched by the proxy.</td>
+</tr>
 <tr id='pilot-enable-eds-debounce'>
 <td><a href='#pilot-enable-eds-debounce'><code>PILOT_ENABLE_EDS_DEBOUNCE</code></a></td>
 <td>Boolean</td>
 <td><code>true</code></td>
-<td>If enabled, Pilot will include EDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. EDS pushes may be delayed, but there will be fewer pushes. By default this is enabled</td>
+<td>If enabled, Pilot will include EDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. EDS pushes may be delayed, but there will be fewer pushes. By default this is enabled. If disabled, EDS pushes are sent immediately; EDS updates that arrive while an EDS push is in progress are merged into a single push that is sent as soon as the in-progress push completes.</td>
 </tr>
 <tr id='pilot-enable-eds-for-headless-services'>
 <td><a href='#pilot-enable-eds-for-headless-services'><code>PILOT_ENABLE_EDS_FOR_HEADLESS_SERVICES</code></a></td>
 <td>Boolean</td>
 <td><code>false</code></td>
 <td>If enabled, for headless service in Kubernetes, pilot will send endpoints over EDS, allowing the sidecar to load balance among pods in the headless service. This feature should be enabled if applications access all services explicitly via a HTTP proxy port in the sidecar.</td>
+</tr>
+<tr id='pilot-enable-extended-spiffe-ids'>
+<td><a href='#pilot-enable-extended-spiffe-ids'><code>PILOT_ENABLE_EXTENDED_SPIFFE_IDS</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, sidecars and gateways accept a destination whose SPIFFE ID has extra path segments, such as spiffe://td/tenant/t1/ns/foo/sa/bar, when they expect spiffe://td/ns/foo/sa/bar. If disabled, the SPIFFE ID must match exactly. DestinationRule subjectAltNames are always matched exactly. ztunnel has its own setting, ENABLE_EXTENDED_SPIFFE_IDS.</td>
 </tr>
 <tr id='pilot-enable-gateway-api'>
 <td><a href='#pilot-enable-gateway-api'><code>PILOT_ENABLE_GATEWAY_API</code></a></td>
@@ -1236,6 +1368,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>Boolean</td>
 <td><code>true</code></td>
 <td>If this is set to true, gateway-api resources will have status written to them</td>
+</tr>
+<tr id='pilot-enable-headless-filter-chain-listener'>
+<td><a href='#pilot-enable-headless-filter-chain-listener'><code>PILOT_ENABLE_HEADLESS_FILTER_CHAIN_LISTENER</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If true, headless TCP services use a single wildcard listener with per-pod /32 CIDR filter chain matches instead of one listener per pod IP. Reduces xDS size and listener count for large headless services.</td>
 </tr>
 <tr id='pilot-enable-ip-autoallocate'>
 <td><a href='#pilot-enable-ip-autoallocate'><code>PILOT_ENABLE_IP_AUTOALLOCATE</code></a></td>
@@ -1303,11 +1441,23 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>EnableRedisFilter enables injection of `envoy.filters.network.redis_proxy` in the filter chain.</td>
 </tr>
+<tr id='pilot-enable-remote-credentials-controller'>
+<td><a href='#pilot-enable-remote-credentials-controller'><code>PILOT_ENABLE_REMOTE_CREDENTIALS_CONTROLLER</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, pilot will start the credentials controller for remote clusters. Default is true.</td>
+</tr>
 <tr id='pilot-enable-route-collapse-optimization'>
 <td><a href='#pilot-enable-route-collapse-optimization'><code>PILOT_ENABLE_ROUTE_COLLAPSE_OPTIMIZATION</code></a></td>
 <td>Boolean</td>
 <td><code>true</code></td>
 <td>If true, Pilot will merge virtual hosts with the same routes into a single virtual host, as an optimization.</td>
+</tr>
+<tr id='pilot-enable-sds-cluster-check'>
+<td><a href='#pilot-enable-sds-cluster-check'><code>PILOT_ENABLE_SDS_CLUSTER_CHECK</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, pilot will not serve secrets resolved in a cluster other than the config cluster to proxies whose credential does not identify a cluster (certificate, XFCC or OIDC authenticated).</td>
 </tr>
 <tr id='pilot-enable-sending-hbone'>
 <td><a href='#pilot-enable-sending-hbone'><code>PILOT_ENABLE_SENDING_HBONE</code></a></td>
@@ -1327,11 +1477,23 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>If enabled, HBONE support can be configured for proxies.</td>
 </tr>
+<tr id='pilot-enable-strict-gateway-merging'>
+<td><a href='#pilot-enable-strict-gateway-merging'><code>PILOT_ENABLE_STRICT_GATEWAY_MERGING</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, managed GatewayAPI Gateways will not be merged with Istio Gateways from different namespaces.</td>
+</tr>
 <tr id='pilot-enable-telemetry-label'>
 <td><a href='#pilot-enable-telemetry-label'><code>PILOT_ENABLE_TELEMETRY_LABEL</code></a></td>
 <td>Boolean</td>
 <td><code>true</code></td>
 <td>If true, pilot will add telemetry related metadata to cluster and endpoint resources, which will be consumed by telemetry filter.</td>
+</tr>
+<tr id='pilot-enable-wds-debounce'>
+<td><a href='#pilot-enable-wds-debounce'><code>PILOT_ENABLE_WDS_DEBOUNCE</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, Pilot will include WDS pushes in the push debouncing, configured by PILOT_DEBOUNCE_AFTER and PILOT_DEBOUNCE_MAX. WDS pushes may be delayed, but there will be fewer pushes. By default this is enabled. If disabled, WDS pushes are sent immediately; WDS updates that arrive while a WDS push is in progress are merged into a single push that is sent as soon as the in-progress push completes.</td>
 </tr>
 <tr id='pilot-enable-workload-entry-autoregistration'>
 <td><a href='#pilot-enable-workload-entry-autoregistration'><code>PILOT_ENABLE_WORKLOAD_ENTRY_AUTOREGISTRATION</code></a></td>
@@ -1375,6 +1537,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>If enabled, Pilot will send only clusters that referenced in gateway virtual services attached to gateway</td>
 </tr>
+<tr id='pilot-filter-waypoint-config'>
+<td><a href='#pilot-filter-waypoint-config'><code>PILOT_FILTER_WAYPOINT_CONFIG</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, a waypoint&#39;s config scope holds only its attached services and the services they reference, and updates for other services are not pushed to it. If disabled, a waypoint sees every service visible to its namespace and receives every update.</td>
+</tr>
 <tr id='pilot-gateway-api-controller-name'>
 <td><a href='#pilot-gateway-api-controller-name'><code>PILOT_GATEWAY_API_CONTROLLER_NAME</code></a></td>
 <td>String</td>
@@ -1392,6 +1560,18 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>Time Duration</td>
 <td><code>15s</code></td>
 <td>The timeout for transport socket (e.g., TLS handshake) connections on gateway listeners. This helps protect against slow TLS handshake attacks. Set to 0s to disable.</td>
+</tr>
+<tr id='pilot-hbone-initial-connection-window-size'>
+<td><a href='#pilot-hbone-initial-connection-window-size'><code>PILOT_HBONE_INITIAL_CONNECTION_WINDOW_SIZE</code></a></td>
+<td>String</td>
+<td><code>0</code></td>
+<td>Sets the HTTP/2 initial_connection_window_size on HBONE CONNECT upstream clusters generated for waypoints and east-west gateways. If 0 (the default), the field is left unset so Envoy&#39;s built-in default applies.</td>
+</tr>
+<tr id='pilot-hbone-initial-stream-window-size'>
+<td><a href='#pilot-hbone-initial-stream-window-size'><code>PILOT_HBONE_INITIAL_STREAM_WINDOW_SIZE</code></a></td>
+<td>String</td>
+<td><code>0</code></td>
+<td>Sets the HTTP/2 initial_stream_window_size on HBONE CONNECT upstream clusters generated for waypoints and east-west gateways. If 0 (the default), the field is left unset so Envoy&#39;s built-in default applies.</td>
 </tr>
 <tr id='pilot-http10'>
 <td><a href='#pilot-http10'><code>PILOT_HTTP10</code></a></td>
@@ -1429,6 +1609,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>2001:2::/48</code></td>
 <td>The CIDR range/prefix to use for auto-allocated IPv6 addresses. This should be a private range, and not conflict with any other IPs in the cluster.</td>
 </tr>
+<tr id='pilot-jwks-resolver-max-response-bytes'>
+<td><a href='#pilot-jwks-resolver-max-response-bytes'><code>PILOT_JWKS_RESOLVER_MAX_RESPONSE_BYTES</code></a></td>
+<td>String</td>
+<td><code>1048576</code></td>
+<td>Maximum size in bytes of a JWKS or OpenID discovery HTTP response that istiod will read into memory. Responses larger than this are rejected. Real JWKS documents are only a few KB; this bound prevents a malicious or compromised JWKS endpoint (referenced by a RequestAuthentication) from exhausting control-plane memory.</td>
+</tr>
 <tr id='pilot-jwt-enable-remote-jwks'>
 <td><a href='#pilot-jwt-enable-remote-jwks'><code>PILOT_JWT_ENABLE_REMOTE_JWKS</code></a></td>
 <td>String</td>
@@ -1447,6 +1633,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>0</code></td>
 <td>Limits the number of incoming XDS requests per second. On larger machines this can be increased to handle more proxies concurrently. If set to 0 or unset, the max will be automatically determined based on the machine size</td>
 </tr>
+<tr id='pilot-multicluster-kubeconfig-path'>
+<td><a href='#pilot-multicluster-kubeconfig-path'><code>PILOT_MULTICLUSTER_KUBECONFIG_PATH</code></a></td>
+<td>String</td>
+<td><code></code></td>
+<td>If set, istiod reads remote cluster kubeconfigs from this local directory. If both `PILOT_MULTICLUSTER_KUBECONFIG_PATH` and `LOCAL_CLUSTER_SECRET_WATCHER` are set, `PILOT_MULTICLUSTER_KUBECONFIG_PATH` takes precedence.</td>
+</tr>
 <tr id='pilot-multi-network-discover-gateway-api'>
 <td><a href='#pilot-multi-network-discover-gateway-api'><code>PILOT_MULTI_NETWORK_DISCOVER_GATEWAY_API</code></a></td>
 <td>Boolean</td>
@@ -1458,6 +1650,18 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>String</td>
 <td><code></code></td>
 <td>Comma separated list of additional labels to be added to metadata exchange filter.</td>
+</tr>
+<tr id='pilot-node-untaint-check-ztunnel'>
+<td><a href='#pilot-node-untaint-check-ztunnel'><code>PILOT_NODE_UNTAINT_CHECK_ZTUNNEL</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If enabled, the node-untaint controller also requires ztunnel to be ready on a node before removing the readiness taint. Only applies when ambient is enabled.</td>
+</tr>
+<tr id='pilot-node-untaint-controllers-taint-name'>
+<td><a href='#pilot-node-untaint-controllers-taint-name'><code>PILOT_NODE_UNTAINT_CONTROLLERS_TAINT_NAME</code></a></td>
+<td>String</td>
+<td><code>cni.istio.io/not-ready</code></td>
+<td>The taint key used by the node-untaint controller to identify nodes that should be untainted.</td>
 </tr>
 <tr id='pilot-persistent-session-header-label'>
 <td><a href='#pilot-persistent-session-header-label'><code>PILOT_PERSISTENT_SESSION_HEADER_LABEL</code></a></td>
@@ -1501,6 +1705,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>If enabled, Pilot will include unhealthy endpoints in EDS pushes and even if they are sent Envoy does not use them for load balancing.  To avoid, sending traffic to non ready endpoints, enabling this flag, disables panic threshold in Envoy i.e. Envoy does not load balance requests to unhealthy/non-ready hosts even if the percentage of healthy hosts fall below minimum health percentage(panic threshold).</td>
 </tr>
+<tr id='pilot-sidecar-pick-best-service-namespace'>
+<td><a href='#pilot-sidecar-pick-best-service-namespace'><code>PILOT_SIDECAR_PICK_BEST_SERVICE_NAMESPACE</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, when a sidecar needs to pick a service namespace for a hostname, it will prefer Kubernetes services and fall back to the oldest non-Kubernetes service. When disabled, the first visible namespace alphabetically is used.</td>
+</tr>
 <tr id='pilot-sidecar-use-remote-address'>
 <td><a href='#pilot-sidecar-use-remote-address'><code>PILOT_SIDECAR_USE_REMOTE_ADDRESS</code></a></td>
 <td>Boolean</td>
@@ -1512,12 +1722,6 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>Boolean</td>
 <td><code>false</code></td>
 <td>Skip validating the peer is from the same trust domain when mTLS is enabled in authentication policy</td>
-</tr>
-<tr id='pilot-spawn-upstream-span-for-gateway'>
-<td><a href='#pilot-spawn-upstream-span-for-gateway'><code>PILOT_SPAWN_UPSTREAM_SPAN_FOR_GATEWAY</code></a></td>
-<td>Boolean</td>
-<td><code>true</code></td>
-<td>If true, separate tracing span for each upstream request for gateway. This is only available when using Telemetry API.</td>
 </tr>
 <tr id='pilot-status-max-workers'>
 <td><a href='#pilot-status-max-workers'><code>PILOT_STATUS_MAX_WORKERS</code></a></td>
@@ -1681,6 +1885,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>istio-system</code></td>
 <td>istio system namespace</td>
 </tr>
+<tr id='token-audiences'>
+<td><a href='#token-audiences'><code>TOKEN_AUDIENCES</code></a></td>
+<td>String</td>
+<td><code>istio-ca</code></td>
+<td>A list of comma separated audiences to check in the JWT token before issuing a certificate. The token is accepted if it matches with one of the audiences</td>
+</tr>
 <tr id='trusted-gateway-cidr'>
 <td><a href='#trusted-gateway-cidr'><code>TRUSTED_GATEWAY_CIDR</code></a></td>
 <td>String</td>
@@ -1692,12 +1902,6 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>Boolean</td>
 <td><code>false</code></td>
 <td>If this is set to true, dangerous admin endpoints will be exposed on the debug interface. Not recommended for production.</td>
-</tr>
-<tr id='unsafe-pilot-enable-delta-test'>
-<td><a href='#unsafe-pilot-enable-delta-test'><code>UNSAFE_PILOT_ENABLE_DELTA_TEST</code></a></td>
-<td>Boolean</td>
-<td><code>false</code></td>
-<td>If enabled, addition runtime tests for Delta XDS efficiency are added. These checks are extremely expensive, so this should be used only for testing, not production.</td>
 </tr>
 <tr id='unsafe-pilot-enable-runtime-assertions'>
 <td><a href='#unsafe-pilot-enable-runtime-assertions'><code>UNSAFE_PILOT_ENABLE_RUNTIME_ASSERTIONS</code></a></td>
@@ -1723,6 +1927,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>true</code></td>
 <td>If true, will authenticate XDS clients.</td>
 </tr>
+<tr id='xds-auth-plaintext'>
+<td><a href='#xds-auth-plaintext'><code>XDS_AUTH_PLAINTEXT</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>authenticate plain text requests - used if Istiod is running on a secure/trusted network</td>
+</tr>
 <tr id='ztunnel-uds-address'>
 <td><a href='#ztunnel-uds-address'><code>ZTUNNEL_UDS_ADDRESS</code></a></td>
 <td>String</td>
@@ -1742,8 +1952,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <tr><td><code>istio_build</code></td><td><code>LastValue</code></td><td>Istio component build info</td></tr>
 <tr><td><code>istio_cni_install_ready</code></td><td><code>LastValue</code></td><td>Whether the CNI plugin installation is ready or not</td></tr>
 <tr><td><code>istio_cni_installs_total</code></td><td><code>Sum</code></td><td>Total number of CNI plugins installed by the Istio CNI installer</td></tr>
+<tr><td><code>istio_cni_plugin_requests_total</code></td><td><code>Sum</code></td><td>The total number of CNI plugin requests handled by the node agent.</td></tr>
 <tr><td><code>istio_cni_repair_pods_repaired_total</code></td><td><code>Sum</code></td><td>Total number of pods repaired by repair controller</td></tr>
+<tr><td><code>istiod_mesh_config_load_errors_total</code></td><td><code>Sum</code></td><td>Total number of errors encountered while loading mesh configuration sources.</td></tr>
+<tr><td><code>kube_client_deadline_fired_total</code></td><td><code>Sum</code></td><td>Number of Kubernetes API requests canceled by a client-side timeout. The window label is header (no response headers arrived) or total (the request did not finish). The host label is the API server.</td></tr>
 <tr><td><code>nodeagent_reconcile_events_total</code></td><td><code>Sum</code></td><td>The total number of node agent reconcile events.</td></tr>
+<tr><td><code>num_outgoing_retries</code></td><td><code>Sum</code></td><td>Number of outgoing retry requests (e.g. to a token exchange server, CA, etc.)</td></tr>
 <tr><td><code>pilot_conflict_inbound_listener</code></td><td><code>LastValue</code></td><td>Number of conflicting inbound listeners.</td></tr>
 <tr><td><code>pilot_conflict_outbound_listener_tcp_over_current_tcp</code></td><td><code>LastValue</code></td><td>Number of conflicting tcp listeners with current tcp listener.</td></tr>
 <tr><td><code>pilot_destrule_subsets</code></td><td><code>LastValue</code></td><td>Duplicate subsets across destination rules for same host</td></tr>

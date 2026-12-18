@@ -543,9 +543,7 @@ This is mainly used for specifying RSA and ECDSA certificates for the same serve
 <td>
 <p>A list of alternate names to verify the subject identity in the
 certificate presented by the client.
-Requires TLS mode to be set to <code>MUTUAL</code>.
-When multiple certificates are provided via <code>credential_names</code> or <code>tls_certificates</code>,
-the subject alternate names are validated against the selected certificate.</p>
+Requires TLS mode to be set to <code>MUTUAL</code>.</p>
 
 </td>
 </tr>
@@ -623,6 +621,60 @@ The supported list of ciphers are:</p>
 <li><code>AES256-SHA</code></li>
 <li><code>DES-CBC3-SHA</code></li>
 </ul>
+
+</td>
+</tr>
+<tr id="ServerTLSSettings-insecure_skip_verify">
+<td><div class="field"><div class="name"><code><a href="#ServerTLSSettings-insecure_skip_verify">insecureSkipVerify</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#boolvalue">BoolValue</a></div>
+</div></td>
+<td>
+<p>If set to true, the proxy will try to validate the certificate, but even if the
+validation fails, it will allow the connection through.</p>
+<p>It&rsquo;s needed to implement Gateway API AllowInsecureFallback feature. The different between
+AllowInsecureFallback and not verifying client certificate at all is that Gateway is able
+to pass the client certificate to the backend in the x-forwarded-client-cert HTTP header and
+backend can verify the certificate.</p>
+
+</td>
+</tr>
+<tr id="ServerTLSSettings-ecdh_curves">
+<td><div class="field"><div class="name"><code><a href="#ServerTLSSettings-ecdh_curves">ecdhCurves</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>If specified, only support the specified ecdh curves.
+Otherwise default to the default ecdh list supported by Envoy
+as specified <a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto">here</a>.</p>
+
+</td>
+</tr>
+<tr id="ServerTLSSettings-alpn_protocols">
+<td><div class="field"><div class="name"><code><a href="#ServerTLSSettings-alpn_protocols">alpnProtocols</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>If specified, the ALPN protocols advertised by the proxy during
+the TLS handshake are overridden with this list.</p>
+<p>Note: Setting an ALPN list that is incompatible with the protocol
+configured for the server port may break the traffic served by this port.</p>
+
+</td>
+</tr>
+<tr id="ServerTLSSettings-signature_algorithms">
+<td><div class="field"><div class="name"><code><a href="#ServerTLSSettings-signature_algorithms">signatureAlgorithms</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>If specified, the TLS connection will only support the specified
+signature algorithms, in order of preference. This list replaces the
+default list, so it must contain every algorithm the server needs, for
+its own certificate and for the client certificates it verifies.
+For example, to accept P-521 client certificates over TLS 1.3, add
+<code>ecdsa_secp521r1_sha512</code> to the default algorithms.
+If not specified, the default list supported by Envoy is used.
+For the default and supported values, see
+<a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms">signature_algorithms</a>.</p>
 
 </td>
 </tr>

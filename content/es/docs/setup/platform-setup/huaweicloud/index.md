@@ -1,6 +1,6 @@
 ---
 title: Huawei Cloud
-description: Instructions to set up an Huawei Cloud kubernetes cluster for Istio.
+description: Instrucciones para configurar un clúster de Kubernetes de Huawei Cloud para Istio.
 weight: 23
 skip_seealso: true
 aliases:
@@ -11,56 +11,56 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-Follow these instructions to prepare a cluster for Istio using the
+Sigue estas instrucciones para preparar un clúster para Istio usando
 [Huawei Cloud Container Engine](https://www.huaweicloud.com/intl/product/cce.html).
-You can deploy a Kubernetes cluster to Huawei Cloud quickly and easily in the
-`Cloud Container Engine Console`, which fully supports Istio.
+Puedes desplegar un clúster de Kubernetes en Huawei Cloud de forma rápida y sencilla desde la
+`Cloud Container Engine Console`, que es totalmente compatible con Istio.
 
 {{< tip >}}
-Huawei ofrece un add-on para el {{< gloss >}}control plane gestionado{{< /gloss >}} para el Huawei Cloud Container Engine,
-which you can use instead of installing Istio manually.
-Refer to [Huawei Application Service Mesh](https://support.huaweicloud.com/asm/index.html)
-for details and instructions.
+Huawei ofrece un complemento de {{< gloss >}}control plane gestionado{{< /gloss >}} para Huawei Cloud Container Engine,
+que puedes usar en lugar de instalar Istio manualmente.
+Consulta [Huawei Application Service Mesh](https://support.huaweicloud.com/asm/index.html)
+para ver detalles e instrucciones.
 {{< /tip >}}
 
-Following the [Huawei Cloud Instructions](https://support.huaweicloud.com/en-us/qs-cce/cce_qs_0008.html) to prepare a cluster before manually installing Istio, proceed as follows:
+Siguiendo las [instrucciones de Huawei Cloud](https://support.huaweicloud.com/en-us/qs-cce/cce_qs_0008.html) para preparar un clúster antes de instalar Istio manualmente, procede de la siguiente manera:
 
-1.  Log in to the CCE console. Choose **Dashboard** > **Buy Cluster** to open the **Buy Hybrid Cluster** page. An alternative way to open that page is to choose **Resource Management** > **Clusters** in the navigation pane and click **Buy** next to **Hybrid Cluster**.
+1.  Inicia sesión en la consola de CCE. Elige **Dashboard** > **Buy Cluster** para abrir la página **Buy Hybrid Cluster**. Otra forma de abrir esa página es elegir **Resource Management** > **Clusters** en el panel de navegación y hacer clic en **Buy** junto a **Hybrid Cluster**.
 
-1.  On the **Configure Cluster** page, configure cluster parameters.
-    In this example, a majority of parameters retain default values. After the cluster configuration is complete, click Next: **Create Node** to go to the node creation page.
-
-    {{< tip >}}
-    Istio release has some requirements for the Kubernetes version,
-    select the version according to Istio's [support policy](/es/docs/releases/supported-releases#support-status-of-istio-releases).
-    {{< /tip >}}
-
-    The image below shows the GUI where you create and configure the cluster:
-
-    {{< image link="./create-cluster.png" caption="Configure Cluster" >}}
-
-1.  On the node creation page, configure the following parameters
+1.  En la página **Configure Cluster**, configura los parámetros del clúster.
+    En este ejemplo, la mayoría de los parámetros conservan sus valores por defecto. Una vez completada la configuración del clúster, haz clic en Next: **Create Node** para ir a la página de creación de nodos.
 
     {{< tip >}}
-    Istio adds some additional resource consumption,
-    from our experience, reserve at least 4 vCPU and 8 GB memory to begin playing.
+    Las versiones de Istio tienen algunos requisitos respecto a la versión de Kubernetes;
+    selecciona la versión de acuerdo con la [política de soporte](/es/docs/releases/supported-releases#support-status-of-istio-releases) de Istio.
     {{< /tip >}}
 
-    The image below shows the GUI where you create and configure the node:
+    La siguiente imagen muestra la interfaz gráfica donde creas y configuras el clúster:
 
-    {{< image link="./create-node.png" caption="Configure Node" >}}
+    {{< image link="./create-cluster.png" caption="Configurar el clúster" >}}
 
-1.  [Configure kubectl](https://support.huaweicloud.com/intl/en-us/cce_faq/cce_faq_00041.html)
+1.  En la página de creación de nodos, configura los siguientes parámetros
 
-1.  Now you can install Istio on CCE cluster according to [install guide](/es/docs/setup/install).
+    {{< tip >}}
+    Istio agrega cierto consumo adicional de recursos;
+    según nuestra experiencia, reserva al menos 4 vCPU y 8 GB de memoria para empezar a experimentar.
+    {{< /tip >}}
 
-1.  Configure [ELB](https://support.huaweicloud.com/intl/productdesc-elb/en-us_topic_0015479966.html) to expose Istio ingress gateway if needed.
+    La siguiente imagen muestra la interfaz gráfica donde creas y configuras el nodo:
 
-    - [Create Elastic Load Balancer](https://console.huaweicloud.com/vpc/?region=ap-southeast-1#/elbs/createEnhanceElb)
+    {{< image link="./create-node.png" caption="Configurar el nodo" >}}
 
-    - Bind the ELB instance to `istio-ingressgateway` service
+1.  [Configura kubectl](https://support.huaweicloud.com/intl/en-us/cce_faq/cce_faq_00041.html)
 
-      Set the ELB instance ID and `loadBalancerIP` to `istio-ingressgateway`.
+1.  Ahora puedes instalar Istio en el clúster de CCE siguiendo la [guía de instalación](/es/docs/setup/install).
+
+1.  Configura [ELB](https://support.huaweicloud.com/intl/productdesc-elb/en-us_topic_0015479966.html) para exponer el ingress gateway de Istio si es necesario.
+
+    - [Crea un Elastic Load Balancer](https://console.huaweicloud.com/vpc/?region=ap-southeast-1#/elbs/createEnhanceElb)
+
+    - Vincula la instancia de ELB al servicio `istio-ingressgateway`
+
+      Configura el ID de la instancia de ELB y `loadBalancerIP` en `istio-ingressgateway`.
 
 {{< text bash >}}
 $ kubectl apply -f - <<EOF
@@ -121,4 +121,4 @@ spec:
 EOF
 {{< /text >}}
 
-Start playing with Istio by trying out the various [tasks](/es/docs/tasks).
+Empieza a experimentar con Istio probando las distintas [tareas](/es/docs/tasks).

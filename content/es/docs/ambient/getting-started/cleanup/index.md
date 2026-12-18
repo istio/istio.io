@@ -18,12 +18,12 @@ $ kubectl label namespace default istio.io/use-waypoint-
 $ istioctl waypoint delete --all
 {{< /text >}}
 
-## Eliminar el namespace del data plane ambient
+## Eliminar el namespace del data plane ambient {#remove-the-namespace-from-the-ambient-data-plane}
 
 La etiqueta que indica a Istio que incluya automáticamente las aplicaciones enel namespace `default` en la mesh ambient no se elimina al desinstalar Istio. Utiliza el siguiente comando para eliminarla:
 
 {{< text bash >}}
-$ kubectl label namespace default istio.io/data plane-mode-
+$ kubectl label namespace default istio.io/dataplane-mode-
 {{< /text >}}
 
 Debes eliminar los workloads del data plane ambient antes de desinstalar Istio.

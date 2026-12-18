@@ -98,7 +98,7 @@ example.com.key         httpbin.example.com.csr
 
 {{< /tip >}}
 
-### Configurar un gateway de ingreso de TLS para un solo host
+### Configurar un gateway de ingreso de TLS para un solo host {#configure-a-tls-ingress-gateway-for-a-single-host}
 
 1.  Crea un secreto para el gateway de ingreso:
 

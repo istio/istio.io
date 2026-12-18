@@ -17,30 +17,6 @@ Certain Kubernetes environments require you to set various Istio configuration o
 
 ### Google Kubernetes Engine (GKE)
 
-#### Namespace restrictions
-
-On GKE, any pods with the [system-node-critical](https://kubernetes.io/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/) `priorityClassName` can only be installed in namespaces that have a [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) defined. By default in GKE, only `kube-system` has a defined ResourceQuota for the `node-critical` class. The Istio CNI node agent and `ztunnel` both require the `node-critical` class, and so in GKE, both components must either:
-
-- Be installed into `kube-system` (_not_ `istio-system`)
-- Be installed into another namespace (such as `istio-system`) in which a ResourceQuota has been manually created, for example:
-
-{{< text syntax=yaml >}}
-apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: gcp-critical-pods
-  namespace: istio-system
-spec:
-  hard:
-    pods: 1000
-  scopeSelector:
-    matchExpressions:
-    - operator: In
-      scopeName: PriorityClass
-      values:
-      - system-node-critical
-{{< /text >}}
-
 #### Platform profile
 
 When using GKE you must append the correct `platform` value to your installation commands, as GKE uses nonstandard locations for CNI binaries which requires Helm overrides.
@@ -64,6 +40,31 @@ When using GKE you must append the correct `platform` value to your installation
 {{< /tab >}}
 
 {{< /tabset >}}
+
+#### Namespace restrictions
+
+On GKE, any pods with the [system-node-critical](https://kubernetes.io/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/) `priorityClassName` can only be installed in namespaces that have a [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) defined. The Istio CNI node agent and `ztunnel` both require the `node-critical` class.
+
+By default in GKE, only `kube-system` has a defined ResourceQuota for the `node-critical` class. Installing Istio with the `ambient` profile creates a ResourceQuota in the `istio-system` namespace.
+
+To install Istio in any other namespace, you must manually create a ResourceQuota:
+
+{{< text syntax=yaml >}}
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: gcp-critical-pods
+  namespace: istio-system
+spec:
+  hard:
+    pods: 1000
+  scopeSelector:
+    matchExpressions:
+    - operator: In
+      scopeName: PriorityClass
+      values:
+      - system-node-critical
+{{< /text >}}
 
 ### Amazon Elastic Kubernetes Service (EKS)
 
@@ -151,14 +152,14 @@ When using [K3s](https://k3s.io/) and one of its bundled CNIs, you must append t
 
 {{< /tabset >}}
 
-However, these locations may be overridden in K3s, [according to K3s documentation](https://docs.k3s.io/cli/server#k3s-server-cli-help). If you are using K3s with a custom, non-bundled CNI, you must manually specify the correct paths for those CNIs, e.g. `/etc/cni/net.d` - [see the K3s docs for details](https://docs.k3s.io/networking/basic-network-options#custom-cni). For example:
+However, these locations may be overridden in K3s, [according to K3s documentation](https://docs.k3s.io/cli/server#k3s-server-cli-help). If you are using K3s with a custom, non-bundled CNI, K3s does not set CNI paths for `containerd`, so `containerd` uses its defaults, `/etc/cni/net.d` and `/opt/cni/bin`. Do not set `global.platform=k3s` in that case, and set the paths your CNI uses - [see the K3s docs for details](https://docs.k3s.io/networking/basic-network-options#custom-cni). If `/var/lib/rancher/k3s/agent/etc/containerd/config.toml` on a node sets `bin_dir` (or `bin_dirs`) and `conf_dir`, `containerd` uses those directories instead. For example:
 
 {{< tabset category-name="install-method" >}}
 
 {{< tab name="Helm" category-value="helm" >}}
 
     {{< text syntax=bash >}}
-    $ helm install istio-cni istio/cni -n istio-system --set profile=ambient --wait --set cniConfDir=/var/lib/rancher/k3s/agent/etc/cni/net.d --set cniBinDir=/var/lib/rancher/k3s/data/current/bin/
+    $ helm install istio-cni istio/cni -n istio-system --set profile=ambient --wait --set cniConfDir=/etc/cni/net.d --set cniBinDir=/opt/cni/bin
     {{< /text >}}
 
 {{< /tab >}}
@@ -166,7 +167,7 @@ However, these locations may be overridden in K3s, [according to K3s documentati
 {{< tab name="istioctl" category-value="istioctl" >}}
 
     {{< text syntax=bash >}}
-    $ istioctl install --set profile=ambient --set values.cni.cniConfDir=/var/lib/rancher/k3s/agent/etc/cni/net.d --set values.cni.cniBinDir=/var/lib/rancher/k3s/data/current/bin/
+    $ istioctl install --set profile=ambient --set values.cni.cniConfDir=/etc/cni/net.d --set values.cni.cniBinDir=/opt/cni/bin
     {{< /text >}}
 
 {{< /tab >}}
@@ -209,7 +210,7 @@ For example:
 {{< tab name="Helm" category-value="helm" >}}
 
     {{< text syntax=bash >}}
-    $ helm install istio-cni istio/cni -n istio-system --set profile=ambient --set global.platform=minikube --wait"
+    $ helm install istio-cni istio/cni -n istio-system --set profile=ambient --set global.platform=minikube --wait
     {{< /text >}}
 
 {{< /tab >}}
@@ -217,7 +218,7 @@ For example:
 {{< tab name="istioctl" category-value="istioctl" >}}
 
     {{< text syntax=bash >}}
-    $ istioctl install --set profile=ambient --set values.global.platform=minikube"
+    $ istioctl install --set profile=ambient --set values.global.platform=minikube
     {{< /text >}}
 
 {{< /tab >}}

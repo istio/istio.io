@@ -217,13 +217,12 @@ step2() {
         s/^full_version: .*$/full_version: \"${NEXT_MINOR}.0\"/;
         s/^previous_version: .*$/previous_version: \"${CURR_MINOR}\"/;
         s/^source_branch_name:.*$/source_branch_name: master/;
-        s/^copyright_year: .*$/copyright_year: \"$(date +%Y)\"/;
         s/^doc_branch_name: .*$/doc_branch_name: master/
     " data/args.yml
 
     sed -i "
         s/^export SOURCE_BRANCH_NAME [?]=.*$/export SOURCE_BRANCH_NAME ?= master/;
-        s/^ISTIO_IMAGE_VERSION [?]=.*$/ISTIO_IMAGE_VERSION ?= ${NEXT_MINOR}-alpha/
+        s/^ISTIO_IMAGE_VERSION [?]=.*$/ISTIO_IMAGE_VERSION ?= ${NEXT_MINOR}.0-alpha/
     " Makefile.core.mk
 
     go get istio.io/istio@master

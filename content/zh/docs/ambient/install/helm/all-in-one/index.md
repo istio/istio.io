@@ -26,7 +26,7 @@ ztunnel 和 waypoint，因此升级涉及这些组件的单独步骤。）
 1. 配置 Helm 仓库：
 
     {{< text syntax=bash snip_id=configure_helm >}}
-    $ helm repo add istio https://istio-release.storage.googleapis.com/charts
+    $ helm repo add istio https://blob.istio.io/istio-release/charts
     $ helm repo update
     {{< /text >}}
 
@@ -92,13 +92,13 @@ Ambient 包装器 Chart 由以下组件 Helm Chart 组成
 例如：
 
 {{< text syntax=bash snip_id=none >}}
-$ helm install istiod istio/istiod --set hub=gcr.io/istio-testing
+$ helm install istiod istio/istiod --set hub=registry.istio.io/testing
 {{< /text >}}
 
 变为：
 
 {{< text syntax=bash snip_id=none >}}
-$ helm install istio-ambient istio/ambient --set istiod.hub=gcr.io/istio-testing
+$ helm install istio-ambient istio/ambient --set istiod.hub=registry.istio.io/testing
 {{< /text >}}
 
 当通过包装 Chart 设置时。
@@ -142,6 +142,16 @@ ztunnel-c2z4s                    1/1     Running   0          10m
 然后您可以[将您的应用程序添加到环境网格](/zh/docs/ambient/getting-started/secure-and-visualize/#add-bookinfo-to-the-mesh)。
 
 ## 卸载 {#uninstall}
+
+{{< warning >}}
+在卸载 Istio 之前，请在 ztunnel 和 Istio CNI 仍在运行时，
+从 Ambient 数据平面中移除所有工作负载。
+请从已加入的命名空间以及任何单独标记的 Pod 上移除
+`istio.io/dataplane-mode=ambient` 标签。
+示例请参阅[从 Ambient 数据平面中删除命名空间](/zh/docs/ambient/getting-started/cleanup/#remove-the-namespace-from-the-ambient-data-plane)。
+卸载 ztunnel 或 Istio CNI 不会移除已加入 Ambient 网格的 Pod 上现有的流量重定向规则，
+这可能会中断工作负载的连接。
+{{< /warning >}}
 
 您可以通过卸载上面安装的 Chart 来卸载 Istio 及其组件。
 

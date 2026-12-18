@@ -9,9 +9,9 @@ owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-{{<warning>}}
+{{< warning >}}
 Цей приклад не працює в Minikube.
-{{</warning>}}
+{{< /warning >}}
 
 Задача [Доступ до зовнішніх сервісів](/docs/tasks/traffic-management/egress/egress-control) показує, як налаштувати Istio для дозволу доступу до зовнішніх HTTP і HTTPS сервісів з застосунків всередині мережі. Там зовнішні сервіси викликаються безпосередньо з клієнтського sidecar. Цей приклад також демонструє, як налаштувати Istio для виклику зовнішніх сервісів, хоча цього разу непрямо через спеціалізований _egress gateway_ сервіс.
 
@@ -41,7 +41,7 @@ Istio використовує [ingress та egress gateways](/docs/reference/co
     {{< /text >}}
 
     {{< tip >}}
-    You can use any pod with `curl` installed as a test source.
+    Ви можете використовувати будь-який pod з встановленим `curl` як тестове джерело.
     {{< /tip >}}
 
 *   Встановіть змінну оточення `SOURCE_POD` на імʼя вашого вихідного podʼа:
@@ -56,17 +56,17 @@ Istio використовує [ingress та egress gateways](/docs/reference/co
 
 *   [Увімкніть ведення журналу доступу Envoy](/docs/tasks/observability/logs/access-log/#enable-envoy-s-access-logging) якщо його ще не ввімкнено. Наприклад, за допомогою `istioctl`:
 
-    {{< text bask >}}
+    {{< text bash >}}
     $ istioctl install <flags-you-used-to-install-Istio> --set meshConfig.accessLogFile=/dev/stdout
     {{< /text >}}
 
-## Розгортання egress gateway Istio {#deploy-isito-egress-gateway}
+## Розгортання egress gateway Istio {#deploy-istio-egress-gateway}
 
 {{< tip >}}
 Egress gateways автоматично [розгортаються](/docs/tasks/traffic-management/ingress/gateway-api/#deployment-methods) при використанні Gateway API для їх налаштування. Ви можете пропустити цей розділ, якщо ви користуєтеся інструкціями `Gateway API` в наступних розділах.
 {{< /tip >}}
 
-1.  Перевірте чи розгорнтуо Istio egress gateway:
+1.  Перевірте чи розгорнуто Istio egress gateway:
 
     {{< text bash >}}
     $ kubectl get pod -l istio=egressgateway -n istio-system
@@ -148,7 +148,7 @@ Egress gateways автоматично [розгортаються](/docs/tasks/
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
 {{< tip >}}
-Щоб спрямувати кілька хостів через  egress gateway, ви можете включити список хостів або використовувати `*`, щоб мати збіг зі всім, у полі `Gateway`. Поле `subset` в `DestinationRule` слід використовувати повторно для додаткових хостів.
+Щоб спрямувати кілька хостів через egress gateway, ви можете включити список хостів або використовувати `*`, щоб мати збіг зі всім, у полі `Gateway`. Поле `subset` в `DestinationRule` слід використовувати повторно для додаткових хостів.
 {{< /tip >}}
 
 {{< text bash >}}
@@ -308,7 +308,7 @@ EOF
     ...
     {{< /text >}}
 
-    The output should be the same as in the step 2.
+    Результат має бути таким самим, як на кроці 2.
 
 6)  Перевірте журнал podʼа egress gateway на наявність рядка, що відповідає нашому запиту.
 
@@ -343,7 +343,7 @@ $ istioctl pc secret -n istio-system "$(kubectl get pod -l istio=egressgateway -
 
 {{< tab name="Gateway API" category-value="gateway-api" >}}
 
-Отримайте доступ до журналу, що відповідає egress gateway, використовуючи згенеровану Istio мітку poʼа:
+Отримайте доступ до журналу, що відповідає egress gateway, використовуючи згенеровану Istio мітку podʼа:
 
 {{< text bash >}}
 $ kubectl logs -l gateway.networking.k8s.io/gateway-name=cnn-egress-gateway -c istio-proxy | tail
@@ -356,7 +356,7 @@ $ kubectl logs -l gateway.networking.k8s.io/gateway-name=cnn-egress-gateway -c i
 {{< /text >}}
 
 {{< tip >}}
-Якщо увімкнено [взаємну автентифікацію TLS] (/docs/tasks/security/authentication/authn-policy/), і у вас виникли проблеми з підключенням до egress gateway, виконайте наступну команду, щоб перевірити правильність сертифіката:
+Якщо увімкнено [взаємну автентифікацію TLS](/docs/tasks/security/authentication/authn-policy/), і у вас виникли проблеми з підключенням до egress gateway, виконайте наступну команду, щоб перевірити правильність сертифіката:
 
 {{< text bash >}}
 $ istioctl pc secret "$(kubectl get pod -l gateway.networking.k8s.io/gateway-name=cnn-egress-gateway -o jsonpath='{.items[0].metadata.name}')" -ojson | jq '[.dynamicActiveSecrets[] | select(.name == "default")][0].secret.tlsCertificate.certificateChain.inlineBytes' -r | base64 -d | openssl x509 -text -noout | grep 'Subject Alternative Name' -A 1
@@ -443,7 +443,7 @@ $ kubectl delete httproute forward-cnn-from-egress-gateway
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
 {{< tip >}}
-Щоб спрямувати кілька хостів через  egress gateway, ви можете включити список хостів або використовувати `*`, щоб мати збіг зі всім, у полі `Gateway`. Поле `subset` в `DestinationRule` слід використовувати повторно для додаткових хостів.
+Щоб спрямувати кілька хостів через egress gateway, ви можете включити список хостів або використовувати `*`, щоб мати збіг зі всім, у полі `Gateway`. Поле `subset` в `DestinationRule` слід використовувати повторно для додаткових хостів.
 {{< /tip >}}
 
 {{< text bash >}}
@@ -793,7 +793,7 @@ EOF
 
 {{< /tabset >}}
 
-9)  Повторно надішліть HTTPS-запит до [https://edition.cnn.com/politics](https://edition.cnn.com/politics). Тепер він має не виконатися, оскільки трафік заблокований мережевою політикою. Зверніть увагу, що pod `curl` не може оминути шлюз вихідного трафіку. Єдиний спосіб, яким він може отримати доступ до `edition.cnn.com`, — це використання sudecar проксі Istio та спрямування трафіку через шлюз вихідного трафіку. Це налаштування демонструє, що навіть якщо якийсь шкідливий pod зуміє обійти свій sidecar проксі, він не зможе отримати доступ до зовнішніх сайтів і буде заблокований мережевою політикою.
+9)  Повторно надішліть HTTPS-запит до [https://edition.cnn.com/politics](https://edition.cnn.com/politics). Тепер він має не виконатися, оскільки трафік заблокований мережевою політикою. Зверніть увагу, що pod `curl` не може оминути шлюз вихідного трафіку. Єдиний спосіб, яким він може отримати доступ до `edition.cnn.com`, — це використання sidecar проксі Istio та спрямування трафіку через шлюз вихідного трафіку. Це налаштування демонструє, що навіть якщо якийсь шкідливий pod зуміє обійти свій sidecar проксі, він не зможе отримати доступ до зовнішніх сайтів і буде заблокований мережевою політикою.
 
     {{< text bash >}}
     $ kubectl exec "$(kubectl get pod -n test-egress -l app=curl -o jsonpath={.items..metadata.name})" -n test-egress -c curl -- curl -v -sS https://edition.cnn.com/politics
@@ -810,7 +810,7 @@ EOF
     connect to 151.101.65.67 port 443 failed: Connection timed out
     {{< /text >}}
 
-10)  Тепер додай проксі Istio sidecar у pod `curl` в просторі імен `test-egress`, спочатку увімкнувши автоматичне додавання sidecar проксі в просторі імен `test-egress`:
+10)  Тепер додайте проксі Istio sidecar у pod `curl` в просторі імен `test-egress`, спочатку увімкнувши автоматичне додавання sidecar проксі в просторі імен `test-egress`:
 
     {{< text bash >}}
     $ kubectl label namespace test-egress istio-injection=enabled
@@ -823,15 +823,15 @@ EOF
     $ kubectl apply -f @samples/curl/curl.yaml@ -n test-egress
     {{< /text >}}
 
-12)  Перевір, що у розгорнутому pod є два контейнери, включаючи проксі Istio sidecar (`istio-proxy`):
+12) Перевірте, що у розгорнутому podʼі є проксі Istio sidecar (`istio-proxy`). Починаючи з Kubernetes 1.33+, sidecar-и впроваджуються як [нативні sidecarʼи](/blog/2023/native-sidecars/) (`initContainers` з `restartPolicy: Always`), тому виведіть як `containers`, так і `initContainers`:
 
 {{< tabset category-name="config-api" >}}
 
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
 {{< text bash >}}
-$ kubectl get pod "$(kubectl get pod -n test-egress -l app=curl -o jsonpath={.items..metadata.name})" -n test-egress -o jsonpath='{.spec.containers[*].name}'
-curl istio-proxy
+$ kubectl get pod "$(kubectl get pod -n test-egress -l app=curl -o jsonpath={.items..metadata.name})" -n test-egress -o jsonpath='{.spec.containers[*].name}{" "}{.spec.initContainers[*].name}'
+curl istio-validation istio-proxy
 {{< /text >}}
 
 Перш ніж продовжити, потрібно створити аналогічне правило призначення, як і для pod `curl` у просторі імен `default`, щоб спрямувати трафік простору імен `test-egress` через шлюз egress:
@@ -854,8 +854,8 @@ EOF
 {{< tab name="Gateway API" category-value="gateway-api" >}}
 
 {{< text bash >}}
-$ kubectl get pod "$(kubectl get pod -n test-egress -l app=curl -o jsonpath={.items..metadata.name})" -n test-egress -o jsonpath='{.spec.containers[*].name}'
-curl istio-proxy
+$ kubectl get pod "$(kubectl get pod -n test-egress -l app=curl -o jsonpath={.items..metadata.name})" -n test-egress -o jsonpath='{.spec.containers[*].name}{" "}{.spec.initContainers[*].name}'
+curl istio-validation istio-proxy
 {{< /text >}}
 
 {{< /tab >}}
@@ -891,7 +891,7 @@ $ kubectl logs -l istio=egressgateway -n istio-system
 
 {{< tab name="Gateway API" category-value="gateway-api" >}}
 
-Отримайте доступ до журналу, що відповідає egress gateway , використовуючи згенеровану Istio мітку podʼа:
+Отримайте доступ до журналу, що відповідає egress gateway, використовуючи згенеровану Istio мітку podʼа:
 
 {{< text bash >}}
 $ kubectl logs -l gateway.networking.k8s.io/gateway-name=cnn-egress-gateway -c istio-proxy | tail

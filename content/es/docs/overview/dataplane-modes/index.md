@@ -20,14 +20,14 @@ Istio soporta dos {{< gloss "data plane mode">}}modos de data plane{{< /gloss >}
 
 Puedes elegir que ciertos namespaces o workloads se ejecuten en cada modo.
 
-## Modo sidecar
+## Modo sidecar {#sidecar-mode}
 
 Istio ha sido construido sobre el patrón sidecar desde su primer release en 2017. El modo sidecar está bien entendido y ha sido ampliamente probado en situaciones reales, pero viene con un costo de recursos y sobrecarga operacional.
 
 * Cada aplicación que despliegues tiene un proxy Envoy {{< gloss "injection" >}}inyectado{{< /gloss >}} como un sidecar
 * Todos los proxies pueden procesar tanto capa 4 como capa 7
 
-## Modo ambient
+## Modo ambient {#ambient-mode}
 
 Lanzado en 2022, el modo ambient fue construido para abordar las deficiencias reportadas por los usuarios del modo sidecar. A partir de Istio 1.22, está listo para producción para casos de uso de cluster único.
 
@@ -140,7 +140,7 @@ Los usuarios a menudo despliegan un mesh para habilitar una postura de seguridad
   </tbody>
 </table>
 
-## capa 4 vs capa 7 features
+## capa 4 vs capa 7 features {#layer-4-vs-layer-7-features}
 
 El sobrecosto para procesar protocolos en capa 7 es significativamente mayor que el procesamiento de paquetes en capa 4. Para un servicio dado, si tus requisitos pueden ser satisfechos en L4, la mesh de servicio puede ser entregada a un costo sustancialmente menor.
 

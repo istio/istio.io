@@ -1,25 +1,25 @@
 ---
-title: Compatibility Versions
-description: How to configure "compatibility versions", to decouple behavioral changes from releases.
+title: Versiones de compatibilidad
+description: Cómo configurar las "versiones de compatibilidad" para desacoplar los cambios de comportamiento de las versiones.
 weight: 36
 keywords: [profiles,install,helm]
 owner: istio/wg-environments-maintainers
 test: n/a
 ---
 
-With each new version of Istio, there may be some intentional behavioral changes.
-These can be to improve security, fix incorrect behavior, or otherwise improve Istio for users.
-Generally, these types of changes impact only edge cases.
+Con cada nueva versión de Istio, puede haber algunos cambios de comportamiento intencionales.
+Pueden servir para mejorar la seguridad, corregir un comportamiento incorrecto o mejorar Istio para los usuarios de alguna otra forma.
+Por lo general, este tipo de cambios solo afecta a casos límite.
 
-While beneficial on the long term, each behavioral change introduces risk during upgrades.
-Historically, when upgrading users should read the release notes for any behavioral changes and determine if they are impacted; this can be tedious and error prone.
+Aunque son beneficiosos a largo plazo, cada cambio de comportamiento introduce un riesgo durante las actualizaciones.
+Históricamente, al actualizar, los usuarios debían leer las notas de la versión en busca de cambios de comportamiento y determinar si les afectaban; esto puede ser tedioso y propenso a errores.
 
-Compatibility versions give users an additional option, allowing release versions to be decoupled from behavioral changes.
-For instance, you can install Istio {{< istio_version >}}, but configure it to behave like {{< istio_previous_version >}}.
+Las versiones de compatibilidad ofrecen a los usuarios una opción adicional, que permite desacoplar las versiones de los cambios de comportamiento.
+Por ejemplo, puedes instalar Istio {{< istio_version >}}, pero configurarlo para que se comporte como {{< istio_previous_version >}}.
 
-## Using compatibility versions
+## Usar versiones de compatibilidad {#using-compatibility-versions}
 
-To use a compatibility version, simply set the `compatibilityVersion` field.
+Para usar una versión de compatibilidad, simplemente establece el campo `compatibilityVersion`.
 
 {{< tabset category-name="install" >}}
 {{< tab name="IstioOperator" category-value="iop" >}}
@@ -38,14 +38,14 @@ $ helm install ... --set compatibilityVersion={{< istio_previous_version >}}
 {{< /tab >}}
 {{< /tabset >}}
 
-## When should I use compatibility versions?
+## ¿Cuándo debo usar versiones de compatibilidad? {#when-should-i-use-compatibility-versions}
 
-Compatibility versions should be used only when an incompatibility between releases exists, as a temporary measure. You should plan to migrate to the new behavior as soon as practical.
+Las versiones de compatibilidad solo deben usarse como medida temporal cuando existe una incompatibilidad entre versiones. Deberías planificar la migración al nuevo comportamiento tan pronto como sea posible.
 
-Compatibility versions for a release will be removed, and will no longer be supported, when the release they refer to reaches end-of-life. Refer to the [current Istio release support status chart](/es/docs/releases/supported-releases/#support-status-of-istio-releases) for the status of specific releases.
+Las versiones de compatibilidad correspondientes a una versión se eliminarán, y dejarán de tener soporte, cuando la versión a la que hacen referencia llegue al final de su vida útil. Consulta la [tabla actual del estado de soporte de las versiones de Istio](/es/docs/releases/supported-releases/#support-status-of-istio-releases) para conocer el estado de versiones específicas.
 
-To help detect if a compatibility version should be used, `istioctl x precheck` can be used with the `--from-version` flag.
-For instance, if you are upgrading from version {{< istio_previous_version >}}:
+Para ayudar a detectar si se debe usar una versión de compatibilidad, puedes usar `istioctl x precheck` con el flag `--from-version`.
+Por ejemplo, si estás actualizando desde la versión {{< istio_previous_version >}}:
 
 {{< text shell >}}
 $ istioctl x precheck --from-version {{< istio_previous_version >}}

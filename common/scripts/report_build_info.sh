@@ -35,8 +35,8 @@ if [[ -z "${IGNORE_DIRTY_TREE}" ]] && ! git diff-index --quiet HEAD --; then
   tree_status="Modified"
 fi
 
-GIT_DESCRIBE_TAG=$(git describe --tags --always)
-HUB=${HUB:-"registry.istio.io/release"}
+GIT_DESCRIBE_TAG=$(git describe --tags --always --exclude 'v*')
+HUB=${HUB:-"docker.io/istio"}
 
 # used by common/scripts/gobuild.sh
 echo "istio.io/istio/pkg/version.buildVersion=${VERSION:-$BUILD_GIT_REVISION}"

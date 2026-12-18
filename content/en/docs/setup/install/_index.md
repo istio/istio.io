@@ -12,6 +12,8 @@ test: table-of-contents
 If you need help choosing, refer to our
 [which Istio installation method should I use?](/about/faq/#install-method-selection) FAQ page.
 
+To install Istio without sidecars, see the [ambient mode installation guides](/docs/ambient/install/).
+
 To install gateways in a mesh, refer to [Installing Gateways](/docs/setup/additional-setup/gateway) for details.
 
 {{< tip >}}

@@ -87,7 +87,7 @@ Create a client to send traffic to the `httpbin` service. The client is
 a simple load-testing client called [fortio](https://github.com/istio/fortio).
 Fortio lets you control the number of connections, concurrency, and
 delays for outgoing HTTP calls. You will use this client to "trip" the circuit breaker
-policies you set in the `DestinationRule`. 
+policies you set in the `DestinationRule`.
 
 1. Inject the client with the Istio sidecar proxy so network interactions are
 governed by Istio.
@@ -255,7 +255,7 @@ one connection and request concurrently, you should see some failures when the
 1. Query the `istio-proxy` stats to see more:
 
     {{< text bash >}}
-    $ kubectl exec "$FORTIO_POD" -c istio-proxy -- pilot-agent request GET stats | grep httpbin | grep pending
+    $ kubectl exec "$FORTIO_POD" -c istio-proxy -- pilot-agent request GET stats 2>/dev/null | grep httpbin | grep pending
     cluster.outbound|8000||httpbin.default.svc.cluster.local;.circuit_breakers.default.rq_pending_open: 0
     cluster.outbound|8000||httpbin.default.svc.cluster.local;.circuit_breakers.high.rq_pending_open: 0
     cluster.outbound|8000||httpbin.default.svc.cluster.local;.upstream_rq_pending_active: 0

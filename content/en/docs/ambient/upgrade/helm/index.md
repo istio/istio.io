@@ -122,7 +122,7 @@ The Istio CNI node agent is a [system-node-critical](https://kubernetes.io/docs/
 {{< /warning >}}
 
 {{< text syntax=bash snip_id=upgrade_cni >}}
-$ helm upgrade istio-cni istio/cni -n istio-system
+$ helm upgrade istio-cni istio/cni -n istio-system --set profile=ambient --wait
 {{< /text >}}
 
 ## Upgrade the data plane
@@ -194,6 +194,8 @@ It is recommended that you closely monitor the health of applications using the 
 {{< text syntax=bash snip_id=rollback_tag >}}
 $ helm template istiod istio/istiod -s templates/revision-tags-mwc.yaml --set revisionTags="{$MYTAG}" --set revision="$OLD_REVISION" -n istio-system | kubectl apply -f -
 {{< /text >}}
+
+Moving a tag upgrades every waypoint referencing it in one step. If you would rather validate a new waypoint revision under a fraction of a service's real traffic first, you can deploy the new waypoint separately and [shift traffic to it gradually](/docs/ambient/usage/waypoint/#waypoint-canary) before promoting it.
 
 ### Upgrade manually deployed gateways (optional)
 

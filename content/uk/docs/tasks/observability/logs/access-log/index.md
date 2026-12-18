@@ -16,6 +16,8 @@ test: так
 
 {{< boilerplate start-httpbin-service >}}
 
+<div id="enable-envoy-s-access-logging"></div>
+
 ## Увімкнення логів доступу Envoy {#enable-envoy-s-access-logging}
 
 Istio пропонує декілька способів увімкнення логів доступу. Рекомендується використовувати Telemetry API.
@@ -104,6 +106,39 @@ $ istioctl install <flags-you-used-to-install-Istio> --set meshConfig.accessLogF
 | `%DOWNSTREAM_REMOTE_ADDRESS%`                                      | `10.44.1.23:46520` | `10.44.1.23:37652`
 | `%REQUESTED_SERVER_NAME%`                                          | `-` | `outbound_.8000_._.httpbin.foo.svc.cluster.local`
 | `%ROUTE_NAME%`                                                     | `default` | `default`
+
+Значення `%UPSTREAM_CLUSTER_RAW%` і `%REQUESTED_SERVER_NAME%`&nbsp;&mdash; це назви, які Istio формує для Envoy. Їхній формат наведено в розділі [Як Istio формує назви ресурсів Envoy](/docs/ops/configuration/telemetry/envoy-stats/#istio-naming-of-envoy-resources); він може змінюватися між релізами.
+
+Якщо для `accessLogEncoding` встановлено значення `JSON`, Istio використовує ті самі оператори з такими ключами:
+
+{{< text syntax=json snip_id=none >}}
+{
+  "start_time": "%START_TIME%",
+  "method": "%REQ(:METHOD)%",
+  "path": "%REQ(X-ENVOY-ORIGINAL-PATH?:PATH)%",
+  "protocol": "%PROTOCOL%",
+  "response_code": "%RESPONSE_CODE%",
+  "response_flags": "%RESPONSE_FLAGS%",
+  "response_code_details": "%RESPONSE_CODE_DETAILS%",
+  "connection_termination_details": "%CONNECTION_TERMINATION_DETAILS%",
+  "upstream_transport_failure_reason": "%UPSTREAM_TRANSPORT_FAILURE_REASON%",
+  "bytes_received": "%BYTES_RECEIVED%",
+  "bytes_sent": "%BYTES_SENT%",
+  "duration": "%DURATION%",
+  "upstream_service_time": "%RESP(X-ENVOY-UPSTREAM-SERVICE-TIME)%",
+  "x_forwarded_for": "%REQ(X-FORWARDED-FOR)%",
+  "user_agent": "%REQ(USER-AGENT)%",
+  "request_id": "%REQ(X-REQUEST-ID)%",
+  "authority": "%REQ(:AUTHORITY)%",
+  "upstream_host": "%UPSTREAM_HOST%",
+  "upstream_cluster": "%UPSTREAM_CLUSTER_RAW%",
+  "upstream_local_address": "%UPSTREAM_LOCAL_ADDRESS%",
+  "downstream_local_address": "%DOWNSTREAM_LOCAL_ADDRESS%",
+  "downstream_remote_address": "%DOWNSTREAM_REMOTE_ADDRESS%",
+  "requested_server_name": "%REQUESTED_SERVER_NAME%",
+  "route_name": "%ROUTE_NAME%"
+}
+{{< /text >}}
 
 ## Тестування логів доступу {#test-the-access-log}
 

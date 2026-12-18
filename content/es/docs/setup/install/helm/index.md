@@ -15,7 +15,7 @@ Sigue esta guía para instalar y configurar un mesh de Istio usando
 
 {{< boilerplate helm-prereqs >}}
 
-## Pasos de instalación
+## Pasos de instalación {#installation-steps}
 
 Esta sección describe el procedimiento para instalar Istio usando Helm. La sintaxis general para instalación con helm es:
 
@@ -94,7 +94,6 @@ Puedes mostrar los valores por defecto de los parámetros de configuración usan
         * https://istio.io/latest/docs/tasks/traffic-management
         * https://istio.io/latest/docs/tasks/security/
         * https://istio.io/latest/docs/tasks/policy-enforcement/
-        * https://istio.io/latest/docs/tasks/policy-enforcement/
       * Revisa la lista de releases soportados, publicaciones de CVE y nuestra guía de fortalecimiento:
         * https://istio.io/latest/docs/releases/supported-releases/
         * https://istio.io/latest/news/security/
@@ -149,7 +148,7 @@ descritos anteriormente antes de eliminar la instalación actual de Istio en tu 
 
 Puedes seguir los pasos mencionados en la [Guía de desinstalación de istioctl](/es/docs/setup/install/istioctl#uninstall-istio).
 
-## Desinstalar
+## Desinstalar {#uninstall}
 
 Puedes desinstalar Istio y sus componentes desinstalando los charts
 instalados anteriormente.

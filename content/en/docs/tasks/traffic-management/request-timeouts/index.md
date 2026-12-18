@@ -13,6 +13,10 @@ This task shows you how to set up request timeouts in Envoy using Istio.
 
 {{< boilerplate gateway-api-support >}}
 
+[HTTPRoute timeouts](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/#timeouts-optional)
+are available in the Gateway API Standard channel starting with `v1.2.0`. You can use the timeout example
+with a supported Standard bundle already installed in your cluster.
+
 ## Before you begin
 
 * Setup Istio by following the instructions in the

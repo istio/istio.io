@@ -10,7 +10,7 @@ En la mayoría de los casos, un administrador de cluster desplegará la infraest
 
 ## Habilitar el modo ambient para aplicaciones en la mesh
 
-Para agregar aplicaciones o namespaces a la mesh en modo ambient, agrega la etiqueta `istio.io/data plane-mode=ambient` al recurso correspondiente. Puedes aplicar esta etiqueta a un namespaces o a un pod individual.
+Para agregar aplicaciones o namespaces a la mesh en modo ambient, agrega la etiqueta `istio.io/dataplane-mode=ambient` al recurso correspondiente. Puedes aplicar esta etiqueta a un namespaces o a un pod individual.
 
 El modo ambient se puede habilitar (o deshabilitar) de forma completamente transparente en lo que respecta a los pods de la aplicación. A diferencia del modo de data plane de {{< gloss >}}sidecar{{< /gloss >}}, no es necesario reiniciar las aplicaciones para agregarlas a la mesh, y no se mostrarán con un contenedor adicional desplegado en su pod.
 
@@ -44,7 +44,10 @@ Una política `PeerAuthentication` con el modo mTLS establecido en `STRICT` perm
 
 ### gateways de entrada y salida y pods en modo ambient
 
-Una gateway de entrada puede ejecutarse en un namespace no ambient y exponer los servicios proporcionados por los pods en modo ambient, modo sidecar o que no están en la mesh. También se admite la interoperabilidad entre los pods en modo ambient y las gateways de Istio.
+Una gateway de entrada puede ejecutarse en un namespace no ambient y exponer los servicios proporcionados por los pods en modo ambient, modo sidecar o que no están en la mesh. También se admite la interoperabilidad entre los pods en modo ambient
+y las gateways de salida de Istio. Consulta [gateways de salida](/es/docs/ambient/usage/egress-gateway/) para aprender a usar un waypoint como gateway de salida dedicado
+en modo ambient. Para enviar tráfico de entrada a través de un waypoint de destino en modo ambient, usa la etiqueta `istio.io/ingress-use-waypoint`
+tal como se describe en [Gateways de entrada y waypoints](/es/docs/ambient/usage/waypoint/#ingress-and-waypoints).
 
 ## Lógica de selección de pods para los modos ambient y sidecar
 
@@ -57,8 +60,8 @@ La lógica exacta para determinar si un pod está configurado para usar el modo 
 1. La lista de exclusión de la configuración del complemento `istio-cni` configurada en `cni.values.excludeNamespaces` se utiliza para omitir los namespaces en la lista de exclusión.
 1. El modo `ambient` se utiliza para un pod si
 
-    *el namespace o el pod tiene la etiqueta `istio.io/data plane-mode=ambient`
-    * El pod no tiene la etiqueta de exclusión `istio.io/data plane-mode=none`
+    *el namespace o el pod tiene la etiqueta `istio.io/dataplane-mode=ambient`
+    * El pod no tiene la etiqueta de exclusión `istio.io/dataplane-mode=none`
     * La anotación `sidecar.istio.io/status` no está presente en el pod
 
-La opción más simple para evitar un conflicto de configuración es que un usuario se asegure de que para cada namespaces, tenga la etiqueta para la inyección de sidecar (`istio-injection=enabled`) o para el modo ambient (`istio.io/data plane-mode=ambient`), pero nunca ambas.
+La opción más simple para evitar un conflicto de configuración es que un usuario se asegure de que para cada namespaces, tenga la etiqueta para la inyección de sidecar (`istio-injection=enabled`) o para el modo ambient (`istio.io/dataplane-mode=ambient`), pero nunca ambas.

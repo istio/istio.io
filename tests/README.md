@@ -237,7 +237,7 @@ expected output. The framework includes the following built-in verify functions:
    Like implies:
 
    - Same number of lines
-   - Same number of whitespace-seperated tokens per line
+   - Same number of whitespace-separated tokens per line
    - Tokens can only differ in the following ways:
 
      1. different elapsed time values (e.g., `30s` is like `5m`)
@@ -330,7 +330,7 @@ The topology file is a copy of the [multicluster.json](/prow/config/topology/mul
 Then to run tests, trigger the desired suite(s) via the command-line or your IDE:
 
 ```bash
-HUB=gcr.io/istio-testing TAG=latest DOCTEST_KUBECONFIG='/work/artifacts/kubeconfig/primary,/work/artifacts/kubeconfig/remote,/work/artifacts/kubeconfig/cross-network-primary' make doc.test.multicluster TEST=./setup/install/external-controlplane/gtwapi_test.sh
+HUB=registry.istio.io/testing TAG=latest DOCTEST_KUBECONFIG='/work/artifacts/kubeconfig/primary,/work/artifacts/kubeconfig/remote,/work/artifacts/kubeconfig/cross-network-primary' make doc.test.multicluster TEST=./setup/install/external-controlplane/gtwapi_test.sh
 ```
 
 ### Relation to `istio/istio` repository

@@ -61,6 +61,16 @@ Istio 的安装 API 记录在
 
 ## 卸载 Istio {#uninstall-istio}
 
+{{< warning >}}
+在卸载 Istio 之前，请在 ztunnel 和 Istio CNI 仍在运行时，
+从 Ambient 数据平面中移除所有工作负载。
+请从已加入的命名空间以及任何单独标记的 Pod 上移除
+`istio.io/dataplane-mode=ambient` 标签。
+示例请参阅[从 Ambient 数据平面中删除命名空间](/zh/docs/ambient/getting-started/cleanup/#remove-the-namespace-from-the-ambient-data-plane)。
+卸载 ztunnel 或 Istio CNI 不会移除已加入 Ambient 网格的 Pod 上现有的流量重定向规则，
+这可能会中断工作负载的连接。
+{{< /warning >}}
+
 要从集群中完全卸载 Istio，请运行以下命令：
 
 {{< text syntax=bash snip_id=uninstall >}}
@@ -91,7 +101,7 @@ $ kubectl delete namespace istio-system
 例如，使用以下命令为可以使用 `kubectl` 安装的 `default` 配置文件生成清单：
 
 {{< text syntax=bash snip_id=none >}}
-$ istioctl manifest generate > $HOME/generated-manifest.yaml
+$ istioctl manifest generate --set profile=ambient > $HOME/generated-manifest.yaml
 {{< /text >}}
 
 生成的清单可用于检查具体安装了什么以及跟踪清单随时间的变化。
@@ -112,7 +122,7 @@ $ istioctl manifest generate > $HOME/generated-manifest.yaml
    验证 webhook 配置，除非设置了 `values.defaultRevision`：
 
     {{< text syntax=bash snip_id=none >}}
-    $ istioctl manifest generate --set values.defaultRevision=default
+    $ istioctl manifest generate --set profile=ambient --set values.defaultRevision=default
     {{< /text >}}
 
 1. 资源可能没有按照与 `istioctl install` 相同的依赖项顺序进行安装。

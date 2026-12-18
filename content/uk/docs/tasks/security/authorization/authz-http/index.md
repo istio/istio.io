@@ -78,6 +78,27 @@ test: yes
     EOF
     {{< /text >}}
 
+    Якщо ви розгорнули Bookinfo за допомогою Kubernetes Gateway API, навантаження `bookinfo-gateway` також міститься у просторі імен `default` і на нього поширюється політика `allow-nothing`. Створіть додаткову політику, щоб дозволити через цей шлюз запити `GET`:
+
+    {{< text syntax=bash snip_id=bookinfo_gateway_viewer >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: security.istio.io/v1
+    kind: AuthorizationPolicy
+    metadata:
+      name: bookinfo-gateway-viewer
+      namespace: default
+    spec:
+      selector:
+        matchLabels:
+          gateway.networking.k8s.io/gateway-name: bookinfo-gateway
+      action: ALLOW
+      rules:
+      - to:
+        - operation:
+            methods: ["GET"]
+    EOF
+    {{< /text >}}
+
     Відкрийте в браузері сторінку продукту Bookinfo (`http://$GATEWAY_URL/productpage`).
     Тепер ви повинні побачити сторінку "Bookinfo Sample".
     Однак на сторінці можуть з'явитися наступні помилки:
@@ -177,4 +198,10 @@ $ kubectl delete authorizationpolicy.security.istio.io/productpage-viewer
 $ kubectl delete authorizationpolicy.security.istio.io/details-viewer
 $ kubectl delete authorizationpolicy.security.istio.io/reviews-viewer
 $ kubectl delete authorizationpolicy.security.istio.io/ratings-viewer
+{{< /text >}}
+
+Якщо ви створили політику для Gateway API, видаліть і її:
+
+{{< text syntax=bash snip_id=cleanup_bookinfo_gateway >}}
+$ kubectl delete authorizationpolicy.security.istio.io/bookinfo-gateway-viewer --ignore-not-found
 {{< /text >}}

@@ -19,6 +19,10 @@ set -u
 set -o pipefail
 set -x
 
+# Set to "true" by tests/util/gateway-api.sh to exercise the Kubernetes Gateway API
+# flavor of the guide instead of the Istio APIs flavor.
+GATEWAY_API="${GATEWAY_API:-false}"
+
 function setup_cluster_for_vms() {
   snip_setup_wd
 
@@ -26,9 +30,34 @@ function setup_cluster_for_vms() {
 
   echo y | snip_install_istio
 
-  snip_install_eastwest
+  if [ "${GATEWAY_API}" == "true" ]; then
+    snip_install_crds
 
-  snip_expose_istio
+    snip_install_eastwest_gtwapi
+    snip_set_eastwest_service_gtwapi
+
+    # The gateway is deployed asynchronously by istiod, so wait for it before
+    # `istioctl x workload entry configure` reads its load balancer address.
+    _wait_for_gateway istio-system eastwestgateway
+    _wait_for_deployment istio-system "${EASTWEST_GATEWAY_SERVICE}"
+
+    snip_expose_istio_gtwapi
+  else
+    snip_install_eastwest
+    snip_set_eastwest_service
+
+    snip_expose_istio
+  fi
+
+  export EASTWEST_GATEWAY_SERVICE
+}
+
+function cleanup_cluster_for_vms() {
+  if [ "${GATEWAY_API}" == "true" ]; then
+    snip_uninstall_istio_gtwapi
+  else
+    snip_uninstall_istio
+  fi
 }
 
 function setup_vm() {
@@ -47,7 +76,7 @@ function setup_vm() {
     -v "${WORK_DIR}:/root" -v "${PWD}/content/en/docs/setup/install/virtual-machine:/test" \
     ${EXTRA_VM_ARGS:-} \
     -w "/root" \
-    gcr.io/istio-release/base:${BASE_VERSION}
+    docker.io/istio/base:${BASE_VERSION}
 
   POD_CIDR=$(kubectl get node -ojsonpath='{.items[0].spec.podCIDR}')
   DOCKER_IP=$(docker inspect -f "{{ .NetworkSettings.Networks.kind.IPAddress }}" istio-testing-control-plane)
@@ -69,7 +98,7 @@ function setup_vm() {
     snip_configure_the_virtual_machine_1
     snip_configure_the_virtual_machine_2
     # TODO: we should probably have a better way to get the debian package
-    curl -LO https://storage.googleapis.com/istio-build/dev/${TAG}/deb/istio-sidecar.deb
+    curl -fLO https://blob.istio.io/istio-build/dev/${TAG}/deb/istio-sidecar.deb
     sudo dpkg -i istio-sidecar.deb
     snip_configure_the_virtual_machine_5
     snip_configure_the_virtual_machine_6

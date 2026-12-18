@@ -8,7 +8,7 @@ layout: protoc-gen-docs
 generator: protoc-gen-docs
 schema: istio.security.v1beta1.RequestAuthentication
 aliases: [/docs/reference/config/security/v1beta1/request_authentication, /docs/reference/config/security/v1beta1/jwt, /docs/reference/config/security/v1beta1/jwt.html]
-number_of_entries: 4
+number_of_entries: 5
 ---
 <p>RequestAuthentication defines what request authentication methods are supported by a workload.
 It will reject a request if the request contains invalid authentication information, based on the
@@ -480,6 +480,108 @@ treats &lsquo;scope&rsquo; and &lsquo;permission&rsquo; claims as space-delimite
 claim strings, maintaining compatibility with existing JWT token formats.</p>
 <p>Note: The default claims &lsquo;scope&rsquo; and &lsquo;permission&rsquo; are always treated as space-delimited
 regardless of this setting.</p>
+
+</td>
+</tr>
+<tr id="JWTRule-presence">
+<td><div class="field"><div class="name"><code><a href="#JWTRule-presence">presence</a></code></div>
+<div class="type"><a href="#JWTRule-JWTRequirement">JWTRequirement</a></div>
+</div></td>
+<td>
+<p>Configures how strictly the JWT token is required.
+When set to <code>REQUIRED</code>, requests without this token will be rejected with 401
+even if other JWT rules are satisfied. When <code>OPTIONAL</code> (the default), a missing
+token is allowed as long as no invalid token is present. This is useful when
+multiple JWT rules are configured and all tokens must be present and valid simultaneously.
+When set to <code>PERMISSIVE</code>, a missing token and an invalid token are both allowed.</p>
+
+</td>
+</tr>
+<tr id="JWTRule-output_payload_to_metadata">
+<td><div class="field"><div class="name"><code><a href="#JWTRule-output_payload_to_metadata">outputPayloadToMetadata</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>This field specifies the key under which the payload of a successfully verified JWT is
+stored in the request&rsquo;s dynamic metadata. If it is not specified, the payload is stored
+under the default key <code>payload</code>, which is what <code>request.auth.principal</code> and
+<code>request.auth.claims</code> in <code>AuthorizationPolicy</code> read from.</p>
+<p>When multiple JWT rules apply to a workload and more than one token can be validated in
+the same request (for example, multiple rules with <code>presence: REQUIRED</code>), the payloads
+stored under the same key overwrite each other. Set a distinct key on each rule to keep
+the payload of every token, and use <code>request.auth.payload*{key}*</code> in
+<code>AuthorizationPolicy</code> to match the claims of a specific token.</p>
+<p>For example:</p>
+<pre><code class="language-yaml">jwtRules:
+- issuer: https://idp.example.com
+  presence: REQUIRED
+  outputPayloadToMetadata: idp
+- issuer: https://scope.example.com
+  fromHeaders:
+  - name: x-scope-token
+  presence: REQUIRED
+  outputPayloadToMetadata: scope
+</code></pre>
+<p>Note: a payload stored under a key other than <code>payload</code> is not visible to
+<code>request.auth.principal</code> and <code>request.auth.claims</code>.</p>
+
+</td>
+</tr>
+<tr id="JWTRule-failed_status_metadata_key">
+<td><div class="field"><div class="name"><code><a href="#JWTRule-failed_status_metadata_key">failedStatusMetadataKey</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>If set, a verification failure is written to the filter&rsquo;s dynamic metadata
+under this key, such that failures are always observable regardless of the
+<code>presence</code> value. The failure is in the form of {code, message}, e.g.
+<code>{&quot;code&quot;: 3, &quot;message&quot;: &quot;Jwt is expired&quot;}</code>. When there are multiple
+providers, each one should use its own key, otherwise failures can
+overwrite each other.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="JWTRule-JWTRequirement">JWTRequirement</h3>
+<section>
+<p>The strictness of the JWT token requirement.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="JWTRule-JWTRequirement-OPTIONAL">
+<td><code><a href="#JWTRule-JWTRequirement-OPTIONAL">OPTIONAL</a></code></td>
+<td>
+<p>The JWT token is optional. Requests without a token are allowed as long as
+no invalid token is present. This is the default behavior.
+Result: missing token =&gt; allowed, invalid token =&gt; 401</p>
+
+</td>
+</tr>
+<tr id="JWTRule-JWTRequirement-REQUIRED">
+<td><code><a href="#JWTRule-JWTRequirement-REQUIRED">REQUIRED</a></code></td>
+<td>
+<p>The JWT token must be present and valid. Requests without this token will
+be rejected with 401 even if other JWT rules are satisfied.
+Result: missing token =&gt; 401, invalid token =&gt; 401</p>
+
+</td>
+</tr>
+<tr id="JWTRule-JWTRequirement-PERMISSIVE">
+<td><code><a href="#JWTRule-JWTRequirement-PERMISSIVE">PERMISSIVE</a></code></td>
+<td>
+<p>The JWT requirement is always satisfied. Requests without a token are
+allowed, requests with an invalid token are also allowed. Note that this
+only relaxes the requirement. A present token is always verified, and
+the claims are always populated when a token is valid.
+Result: missing token =&gt; allowed, invalid token =&gt; allowed</p>
 
 </td>
 </tr>

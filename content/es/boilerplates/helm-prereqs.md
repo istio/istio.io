@@ -1,6 +1,6 @@
 ---
 ---
-## Prerrequisitos
+## Prerrequisitos {#prerequisites}
 
 1. Realiza cualquier [configuración específica de la plataforma](/es/docs/setup/platform-setup/) necesaria.
 
@@ -11,6 +11,6 @@
 1. Configura el repositorio de Helm:
 
 {{< text bash >}}
-$ helm repo add istio https://istio-release.storage.googleapis.com/charts
+$ helm repo add istio https://blob.istio.io/istio-release/charts
 $ helm repo update
 {{< /text >}}

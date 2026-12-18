@@ -149,6 +149,25 @@ If you prefer more granularity than using a waypoint for an entire namespace, yo
 If the `istio.io/use-waypoint` label exists on both a namespace and a service, the service waypoint takes precedence over the namespace waypoint as long as the service waypoint can handle `service` or `all` traffic. Similarly, a label on a pod will take precedence over a namespace label.
 {{< /tip >}}
 
+### Ingress gateways and waypoints {#ingress-and-waypoints}
+
+The `istio.io/use-waypoint` label governs **east-west** traffic: requests from other pods in the mesh to the labeled namespace, service, or workload are sent through the destination waypoint for Layer 7 policy and telemetry.
+
+Traffic from an **Istio ingress gateway** to that `Service` is modeled separately. By default, ingress-originated traffic will **not** use the destination service waypoint, even when `istio.io/use-waypoint` is set on the service or namespace.
+
+To direct ingress traffic through the same waypoint as mesh traffic, set **`istio.io/ingress-use-waypoint`** to `true` on the Kubernetes `Service`, or on the `Namespace` to apply to all services in that namespace (supported starting with Istio 1.25). See the [resource labels](/docs/reference/config/labels/#IoIstioIngressUseWaypoint) reference for supported resource types.
+
+{{< text syntax=bash >}}
+$ kubectl label service reviews istio.io/ingress-use-waypoint=true
+service/reviews labeled
+{{< /text >}}
+
+{{< tip >}}
+Enabling this path results in **Layer 7 processing at both the ingress gateway and the waypoint** (a two-tier gateway pattern). Consider authorization rules, latency, and metrics for both hops.
+{{< /tip >}}
+
+The control plane only applies this behavior when **`ENABLE_INGRESS_WAYPOINT_ROUTING`** is enabled for istiod. It is enabled by default when ambient mode is enabled (`PILOT_ENABLE_AMBIENT=true`, as set by the `ambient` profile); set it to `false` to turn this behavior off. See [`ENABLE_INGRESS_WAYPOINT_ROUTING`](/docs/reference/commands/pilot-discovery/#enable-ingress-waypoint-routing) in the pilot-discovery environment reference.
+
 ### Configure a service to use a specific waypoint
 
 Using the services from the sample [bookinfo application](/docs/examples/bookinfo/), we can deploy a waypoint called `reviews-svc-waypoint` for the `reviews` service:
@@ -194,6 +213,104 @@ The original destination type of the traffic is used to determine if a service o
 For instance, traffic which is addressed to a service, even though ultimately resolved to a pod IP, is always treated by the ambient mesh as to-service and would use a service-attached waypoint.
 {{< /tip >}}
 
+### Require traffic to traverse the waypoint {#require-waypoint}
+
+The `istio.io/use-waypoint` label records your intent to send traffic through a waypoint, but on its own it does not guarantee that this happens. ztunnel routes traffic directly to the destination, rather than failing the request, when:
+
+* the named waypoint does not exist or has no address; or
+* the traffic type does not match the traffic the waypoint handles; for example, a request sent directly to a workload (a pod or VM IP) when the waypoint only handles service traffic, which is the [default](#waypoint-traffic-types).
+
+In either case, any Layer 7 policy that the waypoint would have enforced never takes effect, and traffic flows as though no waypoint were configured.
+
+If enforcing a waypoint's Layer 7 policies is a security requirement, make the waypoint mandatory with an `AuthorizationPolicy` that allows only the waypoint's identity. A waypoint uses the service account named after its `Gateway`, so a policy on the destination workloads that allows only that identity denies any client that reaches them without first passing through the waypoint. Continuing with the `reviews-svc-waypoint` waypoint from above:
+
+{{< text syntax=yaml >}}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: require-waypoint
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: reviews
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/default/sa/reviews-svc-waypoint
+{{< /text >}}
+
+This policy uses a workload `selector` rather than a `targetRef`, so it is enforced at Layer 4 by ztunnel. It therefore takes effect in both bypass cases: when the waypoint is unavailable, and when a client dials the workload directly.
+
+### Shift traffic between waypoints {#waypoint-canary}
+
+{{< warning >}}
+Shifting traffic between waypoints is supported starting with Istio 1.31 and is considered [Alpha](https://github.com/istio/community/blob/master/FEATURE-LIFECYCLE.md). The labels, annotation, and behavior may change in future releases.
+{{< /warning >}}
+
+Changing the `istio.io/use-waypoint` label on a service moves all of its traffic to the new waypoint at once. To move a service between two waypoints gradually, for example to validate a new waypoint revision during an upgrade, name a second *canary* waypoint alongside the primary and give it a share of the service's traffic. The configuration lives entirely on the destination service: clients are unaware of it, and no second `Service` is required.
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| [`istio.io/use-waypoint-canary`](/docs/reference/config/labels/#IoIstioUseWaypointCanary) | label | Name of the canary waypoint `Gateway`. |
+| [`istio.io/use-waypoint-canary-namespace`](/docs/reference/config/labels/#IoIstioUseWaypointCanaryNamespace) | label | Namespace of the canary waypoint, if it is not the namespace of the service. |
+| [`istio.io/use-waypoint-canary-weight`](/docs/reference/config/annotations/#IoIstioUseWaypointCanaryWeight) | annotation | Share of traffic sent to the canary, as an integer from 0 to 100. The primary waypoint receives the remainder. Defaults to 0. |
+
+Continuing with the `reviews` service from above, deploy a second waypoint and send 5% of the service's traffic to it, leaving the remaining 95% on `reviews-svc-waypoint`:
+
+{{< text syntax=bash >}}
+$ istioctl waypoint apply -n default --name reviews-svc-waypoint-v2
+waypoint default/reviews-svc-waypoint-v2 applied
+{{< /text >}}
+
+{{< text syntax=bash >}}
+$ kubectl label service reviews istio.io/use-waypoint-canary=reviews-svc-waypoint-v2
+$ kubectl annotate service reviews istio.io/use-waypoint-canary-weight=5
+{{< /text >}}
+
+Raise the weight as you gain confidence in the canary. Once the canary is carrying all of the traffic, promote it by making it the primary waypoint and removing the canary configuration:
+
+{{< text syntax=bash >}}
+$ kubectl label service reviews istio.io/use-waypoint=reviews-svc-waypoint-v2 --overwrite
+$ kubectl label service reviews istio.io/use-waypoint-canary-
+$ kubectl annotate service reviews istio.io/use-waypoint-canary-weight-
+{{< /text >}}
+
+To roll back at any point, remove the canary label. The service returns to sending all of its traffic through the primary waypoint.
+
+#### Supported resources
+
+The canary labels and annotation are supported on `Service`, `ServiceEntry`, and `Namespace`. Unlike `istio.io/use-waypoint`, they are **not** supported on `Pod` or `WorkloadEntry`: the split is defined at the service level so that it behaves the same for mesh and ingress traffic.
+
+A canary configured on a namespace only applies to services that also inherit their primary waypoint from that namespace. If a service sets its own `istio.io/use-waypoint`, it must set its own canary configuration too; the namespace's canary labels are ignored for that service.
+
+Both waypoints must be able to front the service. Each must be ready, must allow attachment from the service's namespace, and must handle `service` or `all` traffic.
+
+#### What the weight applies to
+
+* **Mesh traffic** is split by {{< gloss >}}ztunnel{{< /gloss >}} **per connection**: the weight is the share of *new* connections that select the canary. Established connections are never moved, so a service whose clients hold long-lived connections will approach the configured weight only as those clients reconnect. For the same reason, the observed split is approximate, and is only meaningful over a large number of connections.
+* **Ingress traffic** is split by the ingress gateway **per request**, and only for services that opt in with `istio.io/ingress-use-waypoint` as described in [Ingress gateways and waypoints](#ingress-and-waypoints). Without that opt-in, ingress traffic continues to bypass both waypoints.
+
+The mesh split requires a ztunnel from Istio 1.31 or later. While the data plane is being upgraded, nodes still running an older ztunnel send all of their connections to the primary waypoint, so the split across the mesh lags the configured weight until every node is upgraded. The ingress split does not depend on ztunnel.
+
+#### Configuration attached to the waypoint
+
+Both waypoints serve the same service, so any configuration that must remain in effect during the shift has to apply at both. Policies and routes that target the `Service`, such as an `AuthorizationPolicy` or an `HTTPRoute` with the service as its `parentRef`, are enforced by whichever waypoint handles the traffic and need no duplication.
+
+Configuration attached to a waypoint `Gateway` itself is a different matter. A `WasmPlugin` selecting the waypoint, or a policy whose `targetRef` names the `Gateway`, applies only to that waypoint. Replicate it on the canary before shifting traffic, otherwise the share of traffic going through the canary is handled with a different set of policies.
+
+#### Invalid configuration
+
+An unusable canary is not fatal. The service keeps using its primary waypoint alone, and the reason is reported in the `istio.io/WaypointBound` condition on the service:
+
+{{< text syntax=bash >}}
+$ kubectl get service reviews -o jsonpath='{.status.conditions}'
+{{< /text >}}
+
+This fallback applies when the canary waypoint does not exist, is not ready, does not allow attachment from the service's namespace, or cannot handle service traffic; when the weight is not an integer between 0 and 100 (`CanaryInvalidWeight`); and when the canary names the same waypoint as the primary (`CanarySameAsPrimary`).
+
 ## Cross-namespace waypoint use {#usewaypointnamespace}
 
 Straight out of the box, a waypoint proxy is usable by resources within the same namespace. Beginning with Istio 1.23, it is possible to use waypoints in different namespaces. In this section, we will examine
@@ -207,7 +324,7 @@ In order to enable cross-namespace use of a waypoint, the `Gateway` should be co
 The keyword `All` may be specified as the value for `allowedRoutes.namespaces.from` in order to allow routes from any namespace.
 {{< /tip >}}
 
-The following `Gateway` would allow resources in a namespace called "cross-namespace-waypoint-consumer" to use this `egress-gateway`:
+The following `Gateway` would allow resources in a namespace called "cross-namespace-waypoint-consumer" to use this `egress-gateway`. For a complete step-by-step guide of using a waypoint as an egress gateway, see [Egress gateways](/docs/ambient/usage/egress-gateway/).
 
 {{< text syntax=yaml >}}
 apiVersion: gateway.networking.k8s.io/v1

@@ -108,8 +108,8 @@ Puede personalizar los tags usando cualquiera de las tres opciones admitidas a c
     apiVersion: telemetry.istio.io/v1
     kind: Telemetry
     metadata:
-    name: mesh-default
-    namespace: istio-system
+      name: mesh-default
+      namespace: istio-system
     spec:
       tracing:
       - providers:

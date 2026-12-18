@@ -77,6 +77,24 @@ $ export ISTIOD=$(kubectl get pods -n istio-system -l app=istiod -o=jsonpath='{.
 $ kubectl debug -it $ISTIOD -n istio-system --image=curlimages/curl -- curl localhost:15014/debug/config_dump?proxyID="$ZTUNNEL".istio-system
 {{< /text >}}
 
+## Checking xDS updates with ztunnel metrics
+
+To check whether a ztunnel proxy is receiving configuration updates from istiod, compare
+the xDS counters for that proxy over time. By default, ztunnel exposes these counters
+at `/metrics` on port `15020`. The counters are experimental and may change.
+
+| Counter | Label | What it counts |
+|---------|-------|----------------|
+| `istio_xds_connection_terminations_total` | `reason` | Connections that ended and attempts that failed to connect |
+| `istio_xds_message_total` | `url` | xDS responses received, regardless of how many resources each contains |
+| `istio_xds_message_bytes_total` | `url` | Bytes in the resource payloads in those responses |
+
+The `url` label identifies the xDS resource type. For example, if a response only removes
+resources, the message count increases by one and the byte count stays the same.
+
+The proxy counts each response before it validates the update. If the message count rises
+but the expected configuration is missing, [check the proxy state](#viewing-ztunnel-proxy-state).
+
 ## Verifying ztunnel traffic through logs
 
 ztunnel's traffic logs can be queried using the standard Kubernetes log facilities.
@@ -108,7 +126,7 @@ Traffic always traverses the ztunnel pod, even when the source and destination o
 The ztunnel proxy automatically performs client-side load balancing if the destination is a service with multiple endpoints. No additional configuration is needed. The load balancing algorithm is an internally fixed L4 Round Robin algorithm that distributes traffic based on L4 connection state, and is not user configurable.
 
 {{< tip >}}
-If the destination is a service with multiple instances or pods and there is no waypoint associated with the destination service, then the source ztunnel performs L4 load balancing directly across these instances or service backends and then sends traffic via the remote ztunnel proxies associated with those backends. If the destination service is configured to use one or more waypoint proxies, then the source ztunnel proxy performs load balancing by distributing traffic across these waypoint proxies and sends traffic via the remote ztunnel proxies on the node hosting the waypoint proxy instances.
+If the destination is a service with multiple instances or pods and there is no waypoint associated with the destination service, then the source ztunnel performs L4 load balancing directly across these instances or service backends and then sends traffic via the remote ztunnel proxies associated with those backends. If the destination service is configured to use one or more waypoint proxies, then the source ztunnel proxy performs load balancing by distributing traffic across these waypoint proxies and sends traffic directly to them using HBONE. After processing the traffic, the waypoint sends it via HBONE to the ztunnel associated with the selected destination workload.
 {{< /tip >}}
 
 By calling a service with multiple backends, we can validate that client traffic is  balanced across the service replicas.
@@ -138,3 +156,26 @@ In addition to checking ztunnel logs and other monitoring options noted above, y
 * [Querying Metrics from Prometheus](/docs/tasks/observability/metrics/querying-metrics/)
 
 If a service is only using the secure overlay provided by ztunnel, the Istio metrics reported will only be the L4 TCP metrics (namely `istio_tcp_sent_bytes_total`, `istio_tcp_received_bytes_total`, `istio_tcp_connections_opened_total`, `istio_tcp_connections_closed_total`). The full set of Istio and Envoy metrics will be reported if a waypoint proxy is used.
+
+## IPv6 `network is unreachable` warnings on IPv4-only clusters
+
+Services that have an [auto-allocated address](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation)
+(for example a `ServiceEntry` without an explicit `spec.addresses`) are assigned
+both an IPv4 and an IPv6 virtual IP. On a single-stack IPv4 cluster, pods have no
+usable IPv6 address, so a client that prefers IPv6 attempts the IPv6 VIP first,
+fails, and falls back to the IPv4 VIP. You may see repeated warnings like this in
+client or ztunnel logs:
+
+{{< text plain >}}
+grpc: addrConn.createTransport failed to connect to {Addr: "[2001:2::2]:4317", ...}. Err: ... dial tcp [2001:2::2]:4317: connect: network is unreachable
+{{< /text >}}
+
+This is expected and is not a failure on its own: the connection falls back to
+IPv4 and traffic flows normally. Some clients (for example gRPC-based ones) keep a
+connection attempt to each resolved address and will log the IPv6 attempt
+repeatedly while still sending data over IPv4.
+
+If your cluster has no usable IPv6 and you want to avoid the IPv6 attempts and the
+warnings, set the `IPV6_ENABLED` environment variable to `false` on ztunnel (it
+defaults to `true`). With IPv6 disabled, ztunnel does not return IPv6 (`AAAA`)
+records, so clients only receive the IPv4 VIP.

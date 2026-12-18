@@ -24,7 +24,7 @@ We encourage the use of Helm to install Istio for production use in ambient mode
 1. Configure the Helm repository:
 
     {{< text syntax=bash snip_id=configure_helm >}}
-    $ helm repo add istio https://istio-release.storage.googleapis.com/charts
+    $ helm repo add istio https://blob.istio.io/istio-release/charts
     $ helm repo update
     {{< /text >}}
 
@@ -88,13 +88,13 @@ the components individually, by prefixing the value path with the name of the co
 Example:
 
 {{< text syntax=bash snip_id=none >}}
-$ helm install istiod istio/istiod --set hub=gcr.io/istio-testing
+$ helm install istiod istio/istiod --set hub=registry.istio.io/testing
 {{< /text >}}
 
 Becomes:
 
 {{< text syntax=bash snip_id=none >}}
-$ helm install istio-ambient istio/ambient --set istiod.hub=gcr.io/istio-testing
+$ helm install istio-ambient istio/ambient --set istiod.hub=registry.istio.io/testing
 {{< /text >}}
 
 when set via the wrapper chart.
@@ -137,6 +137,13 @@ After installing ambient mode with Helm, you can follow the [Deploy the sample a
 [add your application to the ambient mesh](/docs/ambient/getting-started/secure-and-visualize/#add-bookinfo-to-the-mesh).
 
 ## Uninstall
+
+{{< warning >}}
+Before uninstalling Istio, remove all workloads from the ambient data plane while ztunnel and Istio CNI are still running.
+Remove the `istio.io/dataplane-mode=ambient` label from enrolled namespaces and any individually labeled pods.
+See [Remove the namespace from the ambient data plane](/docs/ambient/getting-started/cleanup/#remove-the-namespace-from-the-ambient-data-plane) for an example.
+Uninstalling ztunnel or Istio CNI does not remove existing traffic redirection rules from enrolled pods, which can interrupt workload connectivity.
+{{< /warning >}}
 
 You can uninstall Istio and its components by uninstalling the chart
 installed above.

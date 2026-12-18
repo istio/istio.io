@@ -362,7 +362,7 @@ features:
     id: "core.ipv6"
     level:
       checklist: features/ipv6-support.md
-      maturity: Alpha
+      maturity: Beta
       nextExpectedPromotion: ""
     area: Core
   - name: "Dual Stack IPv4/IPv6"
@@ -514,6 +514,6 @@ features:
     link: "/news/releases/1.29.x/announcing-1.29/#performance-and-observability-improvements"
     level:
       checklist: features/ambient.md
-      maturity: Alpha
+      maturity: Beta
       nextExpectedPromotion: ""
     area: Ambient mode

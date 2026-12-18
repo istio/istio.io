@@ -1,38 +1,38 @@
 ---
-title: Install Multi-Primary
-description: Install an Istio mesh across multiple primary clusters.
+title: Instalar Multi-Primary
+description: Instala un mesh de Istio en varios clústeres primarios.
 weight: 10
 keywords: [kubernetes,multicluster]
 test: yes
 owner: istio/wg-environments-maintainers
 ---
-Follow this guide to install the Istio control plane on both `cluster1` and
-`cluster2`, making each a {{< gloss >}}primary cluster{{< /gloss >}}. Both
-clusters reside on the `network1` network, meaning there is direct
-connectivity between the pods in both clusters.
+Sigue esta guía para instalar el control plane de Istio tanto en `cluster1` como en
+`cluster2`, de modo que cada uno sea un {{< gloss "primary cluster" >}}clúster primario{{< /gloss >}}. Ambos
+clústeres están en la red `network1`, lo que significa que hay conectividad
+directa entre los pods de ambos clústeres.
 
-Before proceeding, be sure to complete the steps under
-[before you begin](/es/docs/setup/install/multicluster/before-you-begin).
+Antes de continuar, asegúrate de completar los pasos de
+[antes de empezar](/es/docs/setup/install/multicluster/before-you-begin).
 
-In this configuration, each control plane observes the API Servers in both
-clusters for endpoints.
+En esta configuración, cada control plane observa los API Servers de ambos
+clústeres para obtener los endpoints.
 
-Service workloads communicate directly (pod-to-pod) across cluster boundaries.
+Los workloads de los servicios se comunican directamente (de pod a pod) entre clústeres.
 
 {{< image width="75%"
     link="arch.svg"
-    caption="Multiple primary clusters on the same network"
+    caption="Varios clústeres primarios en la misma red"
     >}}
 
-## Configure `cluster1` as a primary
+## Configurar `cluster1` como primario {#configure-cluster1-as-a-primary}
 
-Create the `istioctl` configuration for `cluster1`:
+Crea la configuración de `istioctl` para `cluster1`:
 
 {{< tabset category-name="multicluster-install-type-cluster-1" >}}
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-Install Istio as primary in `cluster1` using istioctl and the `IstioOperator` API.
+Instala Istio como primario en `cluster1` usando istioctl y la API `IstioOperator`.
 
 {{< text bash >}}
 $ cat <<EOF > cluster1.yaml
@@ -48,7 +48,7 @@ spec:
 EOF
 {{< /text >}}
 
-Apply the configuration to `cluster1`:
+Aplica la configuración a `cluster1`:
 
 {{< text bash >}}
 $ istioctl install --context="${CTX_CLUSTER1}" -f cluster1.yaml
@@ -57,15 +57,15 @@ $ istioctl install --context="${CTX_CLUSTER1}" -f cluster1.yaml
 {{< /tab >}}
 {{< tab name="Helm" category-value="helm" >}}
 
-Install Istio as primary in `cluster1` using the following Helm commands:
+Instala Istio como primario en `cluster1` con los siguientes comandos de Helm:
 
-Install the `base` chart in `cluster1`:
+Instala el chart `base` en `cluster1`:
 
 {{< text bash >}}
 $ helm install istio-base istio/base -n istio-system --kube-context "${CTX_CLUSTER1}"
 {{< /text >}}
 
-Then, install the `istiod` chart in `cluster1` with the following multi-cluster settings:
+Luego, instala el chart `istiod` en `cluster1` con la siguiente configuración multiclúster:
 
 {{< text bash >}}
 $ helm install istiod istio/istiod -n istio-system --kube-context "${CTX_CLUSTER1}" --set global.meshID=mesh1 --set global.multiCluster.clusterName=cluster1 --set global.network=network1
@@ -75,15 +75,15 @@ $ helm install istiod istio/istiod -n istio-system --kube-context "${CTX_CLUSTER
 
 {{< /tabset >}}
 
-## Configure `cluster2` as a primary
+## Configurar `cluster2` como primario {#configure-cluster2-as-a-primary}
 
-Create the `istioctl` configuration for `cluster2`:
+Crea la configuración de `istioctl` para `cluster2`:
 
 {{< tabset category-name="multicluster-install-type-cluster-2" >}}
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-Install Istio as primary in `cluster2` using istioctl and the `IstioOperator` API.
+Instala Istio como primario en `cluster2` usando istioctl y la API `IstioOperator`.
 
 {{< text bash >}}
 $ cat <<EOF > cluster2.yaml
@@ -99,7 +99,7 @@ spec:
 EOF
 {{< /text >}}
 
-Apply the configuration to `cluster2`:
+Aplica la configuración a `cluster2`:
 
 {{< text bash >}}
 $ istioctl install --context="${CTX_CLUSTER2}" -f cluster2.yaml
@@ -108,15 +108,15 @@ $ istioctl install --context="${CTX_CLUSTER2}" -f cluster2.yaml
 {{< /tab >}}
 {{< tab name="Helm" category-value="helm" >}}
 
-Install Istio as primary in `cluster2` using the following Helm commands:
+Instala Istio como primario en `cluster2` con los siguientes comandos de Helm:
 
-Install the `base` chart in `cluster2`:
+Instala el chart `base` en `cluster2`:
 
 {{< text bash >}}
 $ helm install istio-base istio/base -n istio-system --kube-context "${CTX_CLUSTER2}"
 {{< /text >}}
 
-Then, install the `istiod` chart in `cluster2` with the following multi-cluster settings:
+Luego, instala el chart `istiod` en `cluster2` con la siguiente configuración multiclúster:
 
 {{< text bash >}}
 $ helm install istiod istio/istiod -n istio-system --kube-context "${CTX_CLUSTER2}" --set global.meshID=mesh1 --set global.multiCluster.clusterName=cluster2 --set global.network=network1
@@ -126,9 +126,9 @@ $ helm install istiod istio/istiod -n istio-system --kube-context "${CTX_CLUSTER
 
 {{< /tabset >}}
 
-## Enable Endpoint Discovery
+## Habilitar el descubrimiento de endpoints {#enable-endpoint-discovery}
 
-Install a remote secret in `cluster2` that provides access to `cluster1`’s API server.
+Instala un remote secret en `cluster2` que dé acceso al API server de `cluster1`.
 
 {{< text bash >}}
 $ istioctl create-remote-secret \
@@ -137,7 +137,7 @@ $ istioctl create-remote-secret \
     kubectl apply -f - --context="${CTX_CLUSTER2}"
 {{< /text >}}
 
-Install a remote secret in `cluster1` that provides access to `cluster2`’s API server.
+Instala un remote secret en `cluster1` que dé acceso al API server de `cluster2`.
 
 {{< text bash >}}
 $ istioctl create-remote-secret \
@@ -146,29 +146,29 @@ $ istioctl create-remote-secret \
     kubectl apply -f - --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
-**Congratulations!** You successfully installed an Istio mesh across multiple
-primary clusters!
+**¡Felicidades!** ¡Instalaste correctamente un mesh de Istio en varios
+clústeres primarios!
 
-## Next Steps
+## Próximos pasos {#next-steps}
 
-You can now [verify the installation](/es/docs/setup/install/multicluster/verify).
+Ahora puedes [verificar la instalación](/es/docs/setup/install/multicluster/verify).
 
-## Cleanup
+## Limpieza {#cleanup}
 
-Uninstall Istio from both `cluster1` and `cluster2` using the same mechanism you installed Istio with (istioctl or Helm).
+Desinstala Istio de `cluster1` y de `cluster2` usando el mismo mecanismo con el que lo instalaste (istioctl o Helm).
 
 {{< tabset category-name="multicluster-uninstall-type-cluster-1" >}}
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-Uninstall Istio in `cluster1`:
+Desinstala Istio en `cluster1`:
 
 {{< text syntax=bash snip_id=none >}}
 $ istioctl uninstall --context="${CTX_CLUSTER1}" -y --purge
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
-Uninstall Istio in `cluster2`:
+Desinstala Istio en `cluster2`:
 
 {{< text syntax=bash snip_id=none >}}
 $ istioctl uninstall --context="${CTX_CLUSTER2}" -y --purge
@@ -179,36 +179,36 @@ $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 
 {{< tab name="Helm" category-value="helm" >}}
 
-Delete Istio Helm installation from `cluster1`:
+Elimina la instalación de Istio con Helm de `cluster1`:
 
 {{< text syntax=bash >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER1}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
 {{< /text >}}
 
-Delete the `istio-system` namespace from `cluster1`:
+Elimina el namespace `istio-system` de `cluster1`:
 
 {{< text syntax=bash >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
-Delete Istio Helm installation from `cluster2`:
+Elimina la instalación de Istio con Helm de `cluster2`:
 
 {{< text syntax=bash >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER2}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
 {{< /text >}}
 
-Delete the `istio-system` namespace from `cluster2`:
+Elimina el namespace `istio-system` de `cluster2`:
 
 {{< text syntax=bash >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 {{< /text >}}
 
-(Optional) Delete CRDs installed by Istio:
+(Opcional) Elimina los CRDs instalados por Istio:
 
-Deleting CRDs permanently removes any Istio resources you have created in your clusters.
-Delete Istio CRDs installed in your clusters by running:
+Eliminar los CRDs borra de forma permanente todos los recursos de Istio que hayas creado en tus clústeres.
+Elimina los CRDs de Istio instalados en tus clústeres ejecutando:
 
 {{< text syntax=bash snip_id=delete_crds >}}
 $ kubectl get crd -oname --context "${CTX_CLUSTER1}" | grep --color=never 'istio.io' | xargs kubectl delete --context "${CTX_CLUSTER1}"

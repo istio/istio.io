@@ -200,7 +200,7 @@ para el service `httpbin` que contiene dos reglas de ruta que permiten el tráfi
 
 {{< /tabset >}}
 
-## Determinación de la IP y los puertos de entrada
+## Determinación de la IP y los puertos de entrada {#determining-the-ingress-ip-and-ports}
 
 Cada `Gateway` está respaldado por un [service de tipo LoadBalancer](https://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/).
 La IP y los puertos del balanceador de carga externo para este service se utilizan para acceder al gateway.

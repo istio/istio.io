@@ -33,6 +33,9 @@ $ istioctl install --set values.global.logging.level=debug
 $ istioctl install -f samples/operator/pilot-k8s.yaml
 {{< /text >}}
 
+此示例中的文件不包含在 Istio 发布归档中。请使用所需的覆盖内容自行创建该文件，
+格式可参考下面的[定制 Kubernetes 设置](#customize-kubernetes-settings)。
+
 {{< tip >}}
 为了向后兼容，以前的 [Helm 安装选项](https://archive.istio.io/v1.4/docs/reference/config/installation-options/)，
 除了 Kubernetes 资源设置之外，均被完整的支持。为了在命令行设置他们，在选项名前面加上 "`values.`"。
@@ -107,7 +110,8 @@ spec:
 所有这些 Kubernetes 设置均使用 Kubernetes API 定义，因此可以参考
 [Kubernetes 文档](https://kubernetes.io/zh-cn/docs/concepts/)
 
-下面覆盖文件的例子调整 Pilot 的资源限制和 Pod 水平伸缩的设置：
+下面这个保存为 `samples/operator/pilot-k8s.yaml` 的覆盖文件示例，
+调整了 Pilot 的资源和 Pod 水平自动伸缩设置：
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1

@@ -35,7 +35,7 @@ puede encontrar más información sobre la implementación de la gestión de tr�
 [descripción general de la arquitectura](/es/docs/ops/deployment/architecture/). El resto de
 esta guía presenta las features de gestión de tráfico de Istio.
 
-## Introducción a la gestión de tráfico de Istio
+## Introducción a la gestión de tráfico de Istio {#introducing-istio-traffic-management}
 
 Para dirigir el tráfico dentro de su malla, Istio necesita saber dónde están todos sus
 endpoints y a qué services pertenecen. Para poblar su propio
@@ -277,7 +277,7 @@ Como vio anteriormente, las reglas de enrutamiento son una herramienta poderosa 
 particulares de tráfico a destinos particulares. Puede establecer condiciones de coincidencia en
 puertos de tráfico, campos de cabecera, URIs y más. Por ejemplo, este virtual service
 permite a los usuarios enviar tráfico a dos services separados, ratings y reviews, como si
-fueran parte de un virtual service más grande en `http://bookinfo.com/.` Las
+fueran parte de un virtual service más grande en `http://bookinfo.com/`. Las
 reglas del virtual service coinciden con el tráfico basándose en las URIs de solicitud y dirigen las solicitudes al
 service apropiado.
 

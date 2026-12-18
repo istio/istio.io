@@ -307,6 +307,14 @@ integrations:
       - "Creates lightweight 'Sandboxes' without duplicating infrastructure by leveraging Istio's traffic routing capabilities for request-level isolation, including support for Istio ambient mode."
       - "Enables teams to test microservices changes in isolated environments while sharing the underlying cluster infrastructure."
       - "Runs existing test suites directly on customer Kubernetes clusters for improved parallelism, security, and cost effectiveness."
+  - name: "mirrord"
+    logo: "/logos/mirrord.svg"
+    url: "https://metalbear.com/mirrord/"
+    description: "mirrord lets developers and AI coding agents test a change to one service in a live Istio mesh, by running it on their own machine as if it were a pod in the cluster, with no deploy."
+    details:
+      - "Requests that reach the service through the mesh, including STRICT mTLS traffic after the mesh decrypts it, go to the developer's local process, and its calls to other services go out through the mesh."
+      - "Many developers and agents share one meshed staging cluster: the mirrord Operator sends each session only the requests that carry its HTTP header, and all other requests go to the deployed service."
+      - "Works with Istio sidecar and ambient modes, and needs no changes to the mesh configuration."
 
 pro_services:
   - name: "CloudZone"
@@ -390,6 +398,13 @@ pro_services:
       - "Venturenox helps companies plan and implement Istio service mesh, while taking the performance and security of your application to the next level."
       - "We have been using Istio since 2018, and we have evolved with it, and have built our internal tooling and boilerplate which helps in quickly adopting Istio. We specialize in integrating Istio with DevOps and observability tools to create a high performance infrastructure."
       - "We can work as contractors or as part of your team. We also provide managed services and hands-on trainings for Istio."
+  - name: "Oreon IT"
+    logo: "/logos/oreon-it.svg"
+    url: "https://www.oreonit.com/istio-service-mesh-consulting/"
+    description: "Oreon IT is a London cloud and DevOps consultancy that reviews, rolls out, upgrades and supports Istio for small and medium companies on GKE, EKS and other Kubernetes."
+    details:
+      - "We design and install Istio in ambient or sidecar mode with strict mTLS and Gateway API ingress, and take over meshes built by others."
+      - "We run revision-based canary upgrades, apply patch releases when Istio security advisories land, and offer monitoring and on-call for the mesh as a monthly service."
   - name: "Your Name Here"
     logo: "/logos/istio.svg"
     url: "https://github.com/istio/community/blob/master/CONTRIBUTING.md#promote-your-company-on-istioio"
@@ -642,6 +657,9 @@ users:
   - name: "GoTo Financial"
     logo: "/logos/gotofinancial.svg"
     url: "https://gotofinancial.com/"
+  - name: "Oreon IT"
+    logo: "/logos/oreon-it.svg"
+    url: "https://www.oreonit.com/"
 
 training:
   - name: "Introduction to Istio"
@@ -686,6 +704,13 @@ training:
     description: "ICA Istio Certified Associate"
     details:
     - "In this 3-day ICA Istio Certified Associate training, you will learn to consolidate your fundamental knowledge of Istio principles, terminology and best practices. You will be able to set up Istio successfully and the course will show you how to put your knowledge into practice in this regard. This course prepares you for the ICA Istio Certified Associate certification."
+  - name: "Astrona"
+    logo: "/logos/astrona.svg"
+    url: "https://astrona.io/courses/istio-certified-associate-ica"
+    description: "Istio Certified Associate (ICA)"
+    details:
+      - "Astrona is a free, open learning platform for the cloud native ecosystem. Its Istio Certified Associate (ICA) course follows the exam domains, from installation and traffic management to security and troubleshooting."
+      - "Every module combines readings with hands-on labs that run on your own machine with the Astrona CLI, and mock exams explain every answer. Free to learn — Astrona runs on community donations and enterprise partnerships."
   - name: "Your Name Here"
     logo: "/logos/istio.svg"
     url: "https://github.com/istio/community/blob/master/CONTRIBUTING.md#promote-your-company-on-istioio"

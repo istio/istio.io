@@ -30,8 +30,8 @@ export GOOS_LOCAL := $(TARGET_OS)
 export IN_BUILD_CONTAINER := $(IN_BUILD_CONTAINER)
 
 # ISTIO_IMAGE_VERSION stores the prefix used by default for the Docker images for Istio.
-# For example, a value of 1.6-alpha will assume a default TAG value of 1.6-dev.<SHA>
-ISTIO_IMAGE_VERSION ?= 1.30-alpha
+# For example, a value of 1.6.0-alpha will assume a default TAG value of 1.6.0-alpha.<SHA>
+ISTIO_IMAGE_VERSION ?= 1.33.0-alpha
 export ISTIO_IMAGE_VERSION
 
 # Determine the SHA for the Istio dependency by parsing the go.mod file.
@@ -45,7 +45,7 @@ export ISTIO_LONG_SHA
 # we only need to export the pipeline HUB value.
 # If the images were built as part of the private pipeline (as for security releases),
 # we export the HUB and TAG for the images once they are published.
-HUB ?= gcr.io/istio-testing
+HUB ?= registry.istio.io/testing
 # export HUB := docker.io/istio
 # export TAG ?= 1.7.3
 
@@ -108,10 +108,18 @@ format-spelling:
 
 gen: tidy-go format-go update-gateway-version snips format-spelling
 
-gen-check: gen check-clean-repo check-localization
+gen-check: gen check-clean-repo check-localization check-release-weights
 
 check-localization:
 	@scripts/check_localization.sh
+
+# Verify that the release announcement section weights match the version they
+# describe, so the newest minor release always sorts first.
+check-release-weights:
+	@scripts/check_release_weights.sh
+
+fix-release-weights:
+	@scripts/check_release_weights.sh --fix
 
 build: site
 	@scripts/build_site.sh ""
@@ -206,7 +214,7 @@ build-old-archive-%:
 	@scripts/build_old_archive.sh $@
 
 # The init recipe was split into two recipes to solve an issue seen in prow
-# where paralyzation is happening and some tasks in a recipe were occuring out
+# where parallelization is happening and some tasks in a recipe were occurring out
 # of order. The desired behavior is for `preinit` to do the clone and set up the
 # istio/istio directory. Then the eval task in `init` will have the directory in
 # which to run the `git command.
@@ -247,7 +255,8 @@ test_status:
 update-gateway-version: tidy-go
 	$(eval GATEWAY_VERSION := ${shell scripts/get_gateway_api_version.sh})
 	@${shell sed -Ei 's|k8s_gateway_api_version: ".*"|k8s_gateway_api_version: "${GATEWAY_VERSION}"|' 'data/args.yml'}
+	@sed -Ei '/^- version: "master"/,/^- version: "[0-9]/ s|gatewayAPIVersion: ".*"|gatewayAPIVersion: "${GATEWAY_VERSION}"|' data/compatibility/supportStatus.yml
 
 include common/Makefile.common.mk
 
-.PHONY: site gen build build_nominify opt clean_public clean lint serve netlify_install netlify netlify_archive archive update_ref_docs update_operator_yamls update_all update-gateway-version
+.PHONY: site gen build build_nominify opt clean_public clean lint serve netlify_install netlify netlify_archive archive update_ref_docs update_operator_yamls update_all update-gateway-version check-release-weights fix-release-weights

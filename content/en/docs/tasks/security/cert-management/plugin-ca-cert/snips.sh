@@ -105,6 +105,16 @@ openssl verify -CAfile <(cat certs/cluster1/ca-cert.pem certs/cluster1/root-cert
 ./proxy-cert-1.pem: OK
 ENDSNIP
 
+snip_revoking_certificates_with_a_crl_1() {
+kubectl create secret generic cacerts -n istio-system \
+      --from-file=cluster1/ca-cert.pem \
+      --from-file=cluster1/ca-key.pem \
+      --from-file=cluster1/root-cert.pem \
+      --from-file=cluster1/cert-chain.pem \
+      --from-file=cluster1/ca-crl.pem \
+      --dry-run=client -o yaml | kubectl apply -f -
+}
+
 snip_cleanup_1() {
 rm -rf certs
 }

@@ -7,6 +7,7 @@ test: yes
 owner: istio/wg-environments-maintainers
 prev: /docs/ambient/install/multicluster/multi-primary_multi-network
 ---
+
 Дотримуйтесь цього посібника, щоб переконатися, що ваша мультикластерна установка Istio працює належним чином.
 
 Перед продовженням обовʼязково виконайте кроки в розділі [Як розпочати](/docs/ambient/install/multicluster/before-you-begin), а також виберіть і дотримуйтесь одного з [посібників з установки мультикластерів](/docs/ambient/install/multicluster).
@@ -21,9 +22,9 @@ prev: /docs/ambient/install/multicluster/multi-primary_multi-network
 
 {{< text bash >}}
 $ istioctl remote-clusters --context="${CTX_CLUSTER1}"
-NAME         SECRET                                        STATUS      ISTIOD
-cluster1                                                   synced      istiod-7b74b769db-kb4kj
-cluster2     istio-system/istio-remote-secret-cluster2     synced      istiod-7b74b769db-kb4kj
+NAME         SECRET                                        STATUS     ISTIOD                      REVISION
+cluster1                                                   synced     istiod-7b74b769db-kb4kj     default
+cluster2     istio-system/istio-remote-secret-cluster2     synced     istiod-7b74b769db-kb4kj     default
 {{< /text >}}
 
 Усі кластери повинні вказувати свій статус як `synced`. Якщо кластер показується зі статусом `timeout`, це означає, що Istiod у основному кластері не може звʼязатися з віддаленим кластером. Дивіться журнали Istiod для отримання детальних повідомлень про помилки.
@@ -32,7 +33,9 @@ cluster2     istio-system/istio-remote-secret-cluster2     synced      istiod-7b
 
 ## Розгортання `HelloWorld` Service {#deploy-the-helloworld-service}
 
-Щоб зробити сервіс `HelloWorld` доступним для виклику з будь-якого кластера, пошук DNS повинен бути успішним у кожному кластері (детальніше див. [моделі розгортання](/docs/ops/deployment/deployment-models#dns-with-multiple-clusters)). Ми вирішимо цю проблему, розгорнувши сервіс `HelloWorld` у кожному кластері мережі.
+DNS-сервер кожного кластера визначає імена сервісів за ресурсами Kubernetes `Service`, наявними в цьому кластері. Перш ніж надіслати запит, pod `curl` має отримати локальну віртуальну IP-адресу сервісу `HelloWorld`; після цього Istio може спрямувати запит до робочих навантажень в обох кластерах. Тому сервіс `HelloWorld` потрібно розгорнути в обох кластерах, навіть якщо в одному з них немає локальних podʼів `HelloWorld`.
+
+Замість Kubernetes `Service` можна використовувати `ServiceEntry`, але він не налаштовує DNS Kubernetes. Тому DNS потрібно налаштувати вручну або через [проксіювання DNS Istio з автоматичним виділенням адрес](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation). У цьому посібнику використовуються Kubernetes Services. Докладніше див. [DNS у кількох кластерах](/docs/ops/deployment/deployment-models#dns-with-multiple-clusters).
 
 {{< tip >}}
 Перед продовженням переконайтеся, що простори імен istio-system в обох кластерах мають `istio.io/topology-network`, встановлений на відповідне значення (наприклад, `network1` для `cluster1` і `network2` для `cluster2`).
@@ -152,7 +155,7 @@ curl-754684654f-dzl9j            1/1     Running   0          5s
 
 ## Перевірка міжкластерного трафіку {#verifying-cross-cluster-traffic}
 
-Щоб перевірити, чи працює балансування навантаження між кластерами, кілька разів викликайте сервіс `HelloWorld`, використовуючи под `curl`. Щоб забезпечити навантаження балансування, викликайте сервіс `HelloWorld` з усіх кластерів у вашому розгортанні.
+Щоб перевірити, чи працює балансування навантаження між кластерами, кілька разів викликайте сервіс `HelloWorld`, використовуючи под `curl`. Щоб забезпечити балансування навантаження, викликайте сервіс `HelloWorld` з усіх кластерів у вашому розгортанні.
 
 Надішліть один запит з пода `curl` на `cluster1` до сервісу `HelloWorld`:
 
@@ -190,4 +193,8 @@ Hello version: v1, instance: helloworld-v1-86f77cd7bd-cpxhv
 
 **Вітаємо!** Ви успішно встановили та перевірили Istio на кількох кластерах!
 
-<!-- TODO: Link to guide for locality load balancing once we add waypoint instructions -->
+## Наступні кроки {#next-steps}
+
+Налаштуйте [locality failover](/docs/ambient/install/multicluster/failover) для вашого мультикластерного розгортання.
+
+Розгорніть [Kiali](/docs/ambient/install/multicluster/observability) для вашого мультикластерного розгортання.

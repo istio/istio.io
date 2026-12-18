@@ -51,31 +51,15 @@ spec:
   rules:
   - from:
     - source:
-      namespaces: ["dev"]
+        namespaces: ["dev"]
     to:
     - operation:
-      methods: ["POST"]
+        methods: ["POST"]
 {{< /text >}}
 
-如果您在策略中同时设置了 `targetRef` 和 `selector`，将不会出现此消息。例如：
-
-{{< text yaml >}}
-apiVersion: telemetry.istio.io/v1
-kind: Telemetry
-metadata:
-  name: telemetry-example
-  namespace: default
-spec:
-  tracing:
-  - randomSamplingPercentage: 10.00
-  selector:
-    matchLabels:
-      gateway.networking.k8s.io/gateway-name: bookinfo-gateway
-  targetRef:
-    group: gateway.networking.k8s.io
-    kind: Gateway
-    name: bookinfo-gateway
-{{< /text >}}
+策略不能同时设置 `selector` 和 `targetRef`：API 服务器会以
+`only one of targetRefs or selector can be set` 拒绝此类配置。
+要消除此消息，请按下面的示例将 `selector` 替换为 `targetRef`。
 
 ## 如何修复 {#how-to-resolve}
 

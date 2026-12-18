@@ -29,7 +29,6 @@ export WORK_DIR="$(mktemp -d)"
 export SERVICE_ACCOUNT="default"
 export CLUSTER_NETWORK=""
 export VM_NETWORK=""
-export CLUSTER="Kubernetes"
 
 # @setup profile=none
 
@@ -50,5 +49,5 @@ _verify_contains check_call "Hello version:"
 
 # @cleanup
 docker stop vm
-snip_uninstall_4
+cleanup_cluster_for_vms
 kubectl delete namespace istio-system vm-namespace sample

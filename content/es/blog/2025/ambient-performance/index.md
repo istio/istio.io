@@ -10,7 +10,7 @@ El cifrado en tránsito es un requisito básico para casi todos los entornos de 
 
 Sin embargo, el desafío con la seguridad es que no viene sin un costo: a menudo implica una compensación entre la complejidad, la experiencia del usuario y el rendimiento.
 
-Si bien la mayoría de los usuarios de Cloud Native conocerán Istio como una service mesh, que proporciona una funcionalidad HTTP avanzada, también puede desempeñar el papel de proporcionar una capa de seguridad de red fundamental. Cuando nos propusimos construir [el modo ambient de Istio](/es/docs/overview/data plane-modes/#ambient-mode), estas dos capas se dividieron explícitamente. Uno de nuestros objetivos principales era poder ofrecer seguridad (¡y una larga lista de [otras características](/es/docs/concepts/)!) sin compromiso.
+Si bien la mayoría de los usuarios de Cloud Native conocerán Istio como una service mesh, que proporciona una funcionalidad HTTP avanzada, también puede desempeñar el papel de proporcionar una capa de seguridad de red fundamental. Cuando nos propusimos construir [el modo ambient de Istio](/es/docs/overview/dataplane-modes/#ambient-mode), estas dos capas se dividieron explícitamente. Uno de nuestros objetivos principales era poder ofrecer seguridad (¡y una larga lista de [otras características](/es/docs/concepts/)!) sin compromiso.
 
 Con el modo ambient, **Istio es ahora la forma de mayor ancho de banda para lograr una red segura de zero-trust en Kubernetes**.
 
@@ -46,7 +46,7 @@ Implementaciones bajo prueba:
   * WireGuard usa `encryption.type=wireguard`
   * IPsec usa `encryption.type=ipsec` con el algoritmo `GCM-128-AES`
   * Además, ambos modos se probaron con todas las recomendaciones de la <a href="https://docs.cilium.io/en/stable/operations/performance/tuning/">guía de ajuste de Cilium</a> (incluidos `netkit`, el modo de enrutamiento `nativo`, BIGTCP (para WireGuard; IPsec es incompatible), enmascaramiento BPF y administrador de ancho de banda BBR). Sin embargo, los resultados fueron los mismos con y sin esta configuración aplicada, por lo que solo se informa un resultado.
-* <a href="https://www.tigera.io/project-calico/">Calico</a>: versión `v3.29.2` con `calicoNetwork.linuxdata plane=BPF` y `wireguardEnabled=true`
+* <a href="https://www.tigera.io/project-calico/">Calico</a>: versión `v3.29.2` con `calicoNetwork.linuxDataplane=BPF` y `wireguardEnabled=true`
 * <a href="https://kindnet.es/">Kindnet</a>: versión `v1.8.5` con `--ipsec-overlay=true`.
 
 Algunas implementaciones solo cifran el tráfico entre nodos, por lo que se excluyen de las pruebas en el mismo nodo.

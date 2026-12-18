@@ -1,6 +1,6 @@
 ---
-title: Integrations
-description: Other software that Istio can integrate with to provide additional functionality.
+title: Integraciones
+description: Otro software con el que Istio puede integrarse para proporcionar funcionalidades adicionales.
 weight: 60
 keywords: [ops, integrations]
 test: n/a

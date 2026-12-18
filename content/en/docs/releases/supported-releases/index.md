@@ -61,6 +61,8 @@ As of now, data plane to data plane is compatible across all versions; however, 
 
 {{< support_status_table >}}
 
+The Gateway API version is the version of the [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) that each Istio release is built and tested against.
+
 ## Supported releases without known Common Vulnerabilities and Exposures (CVEs)
 
 {{< warning >}}
@@ -70,9 +72,9 @@ Please keep up-to-date and use a supported version.
 
 | Minor Releases | Patched versions with no known CVEs |
 |----------------|-------------------------------------|
-| 1.29.x         | 1.29.0+                             |
-| 1.28.x         | 1.28.4+                             |
-| 1.27.x         | 1.27.7+                             |
+| 1.32.x         | 1.32.2+                             |
+| 1.31.x         | 1.31.6+                             |
+| 1.30.x         | 1.30.10+                            |
 
 ## Supported Envoy Versions
 
@@ -82,8 +84,8 @@ The relationship between the two project's versions:
 
 | Istio version | Envoy release branch |
 |---------------|----------------------|
-| 1.29.x        | release/v1.37        |
-| 1.28.x        | release/v1.36        |
-| 1.27.x        | release/v1.35        |
+| 1.32.x        | release/v1.40        |
+| 1.31.x        | release/v1.39        |
+| 1.30.x        | release/v1.38        |
 
 You can find the precise Envoy commit used by Istio [in the `istio/proxy` repository](https://github.com/istio/proxy/blob/{{< source_branch_name >}}/WORKSPACE#L26): look for the `ENVOY_SHA` variable.
