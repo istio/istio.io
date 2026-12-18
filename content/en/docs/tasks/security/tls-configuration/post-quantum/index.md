@@ -21,8 +21,9 @@ When you set `COMPLIANCE_POLICY=pqc` on istiod:
 - The Envoy proxies that istiod configures (sidecars, gateways, and waypoints) use TLS 1.3 and accept
   only `X25519MLKEM768`, for both incoming and outgoing TLS. This overrides the `ecdhCurves`,
   `cipherSuites`, and minimum TLS version set in
-  [`meshConfig.tlsDefaults`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig)
-  or in the [TLS settings of an Istio `Gateway` server](/docs/reference/config/networking/gateway/#ServerTLSSettings).
+  [`meshConfig.meshMTLS`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-mesh_mTLS),
+  [`meshConfig.tlsDefaults`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-tls_defaults),
+  or the [TLS settings of an Istio `Gateway` server](/docs/reference/config/networking/gateway/#ServerTLSSettings).
 - The TLS servers in istiod (xDS on port 15012 and the webhooks) accept only TLS 1.3 with
   `X25519MLKEM768`.
 - Sidecars, and gateways that use the gateway injection template, get the same variable when istiod
