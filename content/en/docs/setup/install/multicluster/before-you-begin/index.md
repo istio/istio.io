@@ -60,8 +60,8 @@ $ export CTX_CLUSTER2=<your cluster2 context>
 If you're using `kind`, set the following contexts:
 
 {{< text bash >}}
-$ export CTX_CLUSTER1=$(kubectl config get-contexts -o name | grep kind-cluster1)
-$ export CTX_CLUSTER2=$(kubectl config get-contexts -o name | grep kind-cluster2)
+$ export CTX_CLUSTER1=kind-cluster1
+$ export CTX_CLUSTER2=kind-cluster2
 {{< /text >}}
 
 {{< /tip >}}
