@@ -1,5 +1,5 @@
 ---
-title: Configure Post-Quantum Key Exchange
+title: Istio Post-Quantum Key Exchange Configuration
 description: Shows how to require the hybrid post-quantum key exchange X25519MLKEM768 with the pqc compliance policy.
 weight: 100
 keywords: [security,TLS,post-quantum,pqc,compliance]
@@ -12,14 +12,17 @@ status: Experimental
 
 This task shows how to make Istio use only the hybrid post-quantum key exchange
 [`X25519MLKEM768`](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/) for TLS in the data
-plane and the control plane. To do this, set the `COMPLIANCE_POLICY` environment variable to `pqc`.
+plane and the control plane. To do this, set the
+[`COMPLIANCE_POLICY`](/docs/reference/commands/pilot-discovery/#compliance-policy) environment
+variable to `pqc` (post-quantum cryptography).
 
 When you set `COMPLIANCE_POLICY=pqc` on istiod:
 
 - The Envoy proxies that istiod configures (sidecars, gateways, and waypoints) use TLS 1.3 and accept
-  only `X25519MLKEM768`, for both incoming and outgoing TLS. This overrides any `ecdhCurves` value
-  in [`meshConfig.tlsDefaults`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig-ecdh_curves)
-  or in the [TLS settings of an Istio `Gateway` server](/docs/reference/config/networking/gateway/#ServerTLSSettings-ecdh_curves).
+  only `X25519MLKEM768`, for both incoming and outgoing TLS. This overrides the `ecdhCurves`,
+  `cipherSuites`, and minimum TLS version set in
+  [`meshConfig.tlsDefaults`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-TLSConfig)
+  or in the [TLS settings of an Istio `Gateway` server](/docs/reference/config/networking/gateway/#ServerTLSSettings).
 - The TLS servers in istiod (xDS on port 15012 and the webhooks) accept only TLS 1.3 with
   `X25519MLKEM768`.
 - Sidecars, and gateways that use the gateway injection template, get the same variable when istiod
