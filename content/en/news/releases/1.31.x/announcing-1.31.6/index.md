@@ -51,6 +51,8 @@ Before upgrading to 1.31.6:
 
 - **Fixed** `hostPort` traffic being dropped for ambient mesh pods on AWS EKS with Security Groups for Pods when `AMBIENT_ENABLE_AWS_BRANCH_ENI_PROBE` is enabled. The ip rule `istio-cni` adds for branch ENI pods now only matches host-originated traffic, and rules left by older versions are replaced.
 
+- **Fixed** ztunnel failing to start with `<jemalloc>: Unsupported system page size` on arm64 nodes whose kernel uses 16K or 64K pages, such as the Raspberry Pi 5. The arm64 ztunnel is now built for 64K pages, so it runs on 4K, 16K and 64K page kernels. ([Issue #2231](https://github.com/istio/ztunnel/issues/2231))
+
 - **Fixed** an issue where istiod could stop pushing configuration to proxies during heavy endpoint or address churn when `PILOT_ENABLE_EDS_DEBOUNCE` or `PILOT_ENABLE_WDS_DEBOUNCE` is set to `false`. Each such update started its own push, and under sustained churn these pushes piled up on the push queue, driving istiod CPU and memory up and blocking regular pushes, so proxies kept stale configuration. Updates that arrive while a push is running are now merged into the next push. The new `pilot_debounce_bypass_events` metric reports how many updates each such push carried.
 
 - **Fixed** an issue where a variant was appended after a digest in an image tag, producing an invalid reference. ([Issue #63078](https://github.com/istio/istio/issues/63078))
