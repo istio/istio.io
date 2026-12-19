@@ -1,0 +1,480 @@
+---
+WARNING: THIS IS AN AUTO-GENERATED FILE, DO NOT EDIT. PLEASE MODIFY THE ORIGINAL SOURCE IN THE 'https://github.com/istio/api' REPO
+source_repo: https://github.com/istio/api
+title: Inbound Traffic Policy
+description: Configure inbound listener and filter-chain settings.
+location: https://istio.io/docs/reference/config/networking/inbound-traffic-policy.html
+layout: protoc-gen-docs
+generator: protoc-gen-docs
+schema: istio.networking.v1alpha1.InboundTrafficPolicy
+number_of_entries: 10
+---
+<p>InboundTrafficPolicy configures the inbound listener or filter chain of a sidecar,
+gateway, or waypoint.</p>
+<p>For sidecars and Istio gateway Pods, the first matching policy in this order wins:</p>
+<ol>
+<li>A policy whose selector.matchLabels matches the workload&rsquo;s labels.</li>
+<li>A namespace-wide policy in the workload&rsquo;s namespace.</li>
+<li>The mesh-wide default in the configuration root namespace.</li>
+</ol>
+<p>For Gateway API ingress Gateways and waypoint Services, the order is:</p>
+<ol>
+<li>A policy attached to the Gateway or Service through targetRefs.</li>
+<li>A namespace-wide policy in the target resource&rsquo;s namespace.</li>
+<li>The mesh-wide default in the configuration root namespace.</li>
+</ol>
+<p>Policies with nonempty selector.matchLabels do not apply to these targets.
+For Istio Gateways (networking.istio.io), select the gateway Pods instead.</p>
+<p>The winning policy supplies all settings. Missing settings do not inherit from
+lower-priority policies. If multiple policies match at the same priority, the
+oldest creationTimestamp wins; equal timestamps are broken by lexicographic name order.</p>
+<p>For example, compress responses at a Kubernetes ingress Gateway:</p>
+<pre><code class="language-yaml">apiVersion: networking.istio.io/v1alpha1
+kind: InboundTrafficPolicy
+metadata:
+  name: ingress-compression
+  namespace: istio-system
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: ingressgateway
+  http:
+    compression:
+      response:
+        compressors:
+        - brotli:
+            quality: 4
+          minContentLength: 1024
+        - gzip: {}
+</code></pre>
+
+<h2 id="InboundTrafficPolicy">InboundTrafficPolicy</h2>
+<section>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="InboundTrafficPolicy-selector">
+<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicy-selector">selector</a></code></div>
+<div class="type"><a href="/zh/docs/reference/config/type/workload-selector/#WorkloadSelector">WorkloadSelector</a></div>
+</div></td>
+<td>
+<p>Select sidecar or Istio gateway workloads by label only in this policy&rsquo;s namespace.
+Policies with nonempty selectors do not attach to Gateway API Gateways or waypoints.
+An absent or empty selector selects the namespace; in the configuration
+root namespace it defines the mesh-wide default. Mutually exclusive with targetRefs.</p>
+
+</td>
+</tr>
+<tr id="InboundTrafficPolicy-target_refs">
+<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicy-target_refs">targetRefs</a></code></div>
+<div class="type"><a href="/zh/docs/reference/config/type/workload-selector/#PolicyTargetReference">PolicyTargetReference[]</a></div>
+</div></td>
+<td>
+<p>Attach to Kubernetes ingress Gateways (group gateway.networking.k8s.io) or Services
+(empty group or core), in this policy&rsquo;s namespace. Service attachment is for
+waypoints and requires a waypoint bound via istio.io/use-waypoint.
+Waypoint Gateway references are unsupported and reported during reconciliation;
+they do not affect that target. Other supported references can still apply.
+HTTPRoute attachment is not supported. Mutually exclusive with selector.</p>
+
+</td>
+</tr>
+<tr id="InboundTrafficPolicy-http">
+<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicy-http">http</a></code></div>
+<div class="type"><a href="#HTTPSettings">HTTPSettings</a></div>
+</div></td>
+<td>
+<p>HTTP settings for all ports unless replaced by a port-level entry.</p>
+
+</td>
+</tr>
+<tr id="InboundTrafficPolicy-port_level_settings">
+<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicy-port_level_settings">portLevelSettings</a></code></div>
+<div class="type"><a href="#PortTrafficPolicy">PortTrafficPolicy[]</a></div>
+</div></td>
+<td>
+<p>Port-specific settings replace the top-level settings in full. Unset fields
+use built-in defaults, not the top-level settings. A port entry without HTTP
+compression disables compression for that port.
+Duplicate numeric ports are rejected. An unmatched override port is diagnosed
+during reconciliation without preventing other applicable ports from working.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="HTTPSettings">HTTPSettings</h2>
+<section>
+<p>HTTP settings on the inbound listener or filter chain.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="HTTPSettings-compression">
+<td><div class="field"><div class="name"><code><a href="#HTTPSettings-compression">compression</a></code></div>
+<div class="type"><a href="#CompressionSettings">CompressionSettings</a></div>
+</div></td>
+<td>
+<p>HTTP response compression. If absent or empty, compression is disabled.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="PortTrafficPolicy">PortTrafficPolicy</h2>
+<section>
+<p>Settings for a specific inbound port.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="PortTrafficPolicy-port">
+<td><div class="field"><div class="name"><code><a href="#PortTrafficPolicy-port">port</a></code></div>
+<div class="type"><a href="/zh/docs/reference/config/type/workload-selector/#PortSelector">PortSelector</a></div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>Workload port for selector attachment, Service port for Service attachment,
+or listener port for Gateway attachment. All listeners on this port are affected.</p>
+
+</td>
+</tr>
+<tr id="PortTrafficPolicy-http">
+<td><div class="field"><div class="name"><code><a href="#PortTrafficPolicy-http">http</a></code></div>
+<div class="type"><a href="#HTTPSettings">HTTPSettings</a></div>
+</div></td>
+<td>
+<p>HTTP settings for this port. Unset fields use built-in defaults.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="CompressionSettings">CompressionSettings</h2>
+<section>
+<p>Inbound HTTP compression settings.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="CompressionSettings-response">
+<td><div class="field"><div class="name"><code><a href="#CompressionSettings-response">response</a></code></div>
+<div class="type"><a href="#CompressionSettings-Response">Response</a></div>
+</div></td>
+<td>
+<p>Response compression. If absent or empty, compression is disabled.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="CompressionSettings-Response">Response</h3>
+<section>
+<p>HTTP response compression settings. Responses already carrying Content-Encoding
+are not compressed again. Vary: Accept-Encoding is added to compressible responses.
+Responses without a matching Accept-Encoding or eligible type, or with a declared
+Content-Length below the minimum, are served unchanged. Compression can expose
+secrets through response sizes when secret data and attacker-controlled input
+occur in the same response.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="CompressionSettings-Response-compressors">
+<td><div class="field"><div class="name"><code><a href="#CompressionSettings-Response-compressors">compressors</a></code></div>
+<div class="type"><a href="#Compressor">Compressor[]</a></div>
+</div></td>
+<td>
+<p>Compressors use native Envoy negotiation. Client Accept-Encoding q-values
+govern selection. Equal-q explicit encodings follow client-header order;
+wildcard preference follows list order. At most one compressor applies.
+Content types participate in negotiation, but a selected codec failing its
+minimum-size check does not guarantee fallback to another codec. Missing
+Content-Length retains native streaming behavior without buffering the body.
+Each algorithm may appear once. An empty list disables compression.</p>
+
+</td>
+</tr>
+<tr id="CompressionSettings-Response-disable_on_etag">
+<td><div class="field"><div class="name"><code><a href="#CompressionSettings-Response-disable_on_etag">disableOnEtag</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#boolvalue">BoolValue</a></div>
+</div></td>
+<td>
+<p>Skip compression for responses containing an ETag header, including weak ETags.
+Applies uniformly to all configured compressors. Defaults to false.</p>
+
+</td>
+</tr>
+<tr id="CompressionSettings-Response-remove_accept_encoding_header">
+<td><div class="field"><div class="name"><code><a href="#CompressionSettings-Response-remove_accept_encoding_header">removeAcceptEncodingHeader</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#boolvalue">BoolValue</a></div>
+</div></td>
+<td>
+<p>Remove Accept-Encoding before forwarding to the application so Istio owns
+compression. Applies uniformly to all configured compressors and controls
+application negotiation for the request as a whole. Defaults to true.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="Compressor">Compressor</h2>
+<section>
+<p>A response compressor with its own eligibility settings.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Compressor-min_content_length">
+<td><div class="field"><div class="name"><code><a href="#Compressor-min_content_length">minContentLength</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Minimum Content-Length header value, in bytes, for compression. Defaults to 500.
+Responses without Content-Length remain eligible regardless of their actual size;
+the proxy does not buffer the body to measure its length.</p>
+
+</td>
+</tr>
+<tr id="Compressor-content_type">
+<td><div class="field"><div class="name"><code><a href="#Compressor-content_type">contentType</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>Eligible Content-Type values. An empty list uses Envoy&rsquo;s defaults:
+application/ecmascript, application/grpc-web, application/grpc-web+proto,
+application/javascript, application/json, application/x-javascript,
+application/x-json, application/xhtml+xml, application/xml, image/svg+xml,
+text/css, text/ecmascript, text/html, text/javascript, text/js, text/jscript,
+text/plain, text/x-javascript, text/x-js, text/xml.</p>
+
+</td>
+</tr>
+<tr id="Compressor-gzip" class="oneof oneof-start">
+<td><div class="field"><div class="name"><code><a href="#Compressor-gzip">gzip</a></code></div>
+<div class="type"><a href="#GzipCompressor">GzipCompressor (oneof)</a></div>
+</div></td>
+<td>
+<p>Gzip compression.</p>
+
+</td>
+</tr>
+<tr id="Compressor-brotli" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#Compressor-brotli">brotli</a></code></div>
+<div class="type"><a href="#BrotliCompressor">BrotliCompressor (oneof)</a></div>
+</div></td>
+<td>
+<p>Brotli compression.</p>
+
+</td>
+</tr>
+<tr id="Compressor-zstd" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#Compressor-zstd">zstd</a></code></div>
+<div class="type"><a href="#ZstdCompressor">ZstdCompressor (oneof)</a></div>
+</div></td>
+<td>
+<p>Zstandard compression.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="GzipCompressor">GzipCompressor</h2>
+<section>
+<p>Gzip compression tuning. Higher levels consume more CPU.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="GzipCompressor-compression_level">
+<td><div class="field"><div class="name"><code><a href="#GzipCompressor-compression_level">compressionLevel</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Compression level. Defaults to 6.</p>
+
+</td>
+</tr>
+<tr id="GzipCompressor-window_bits">
+<td><div class="field"><div class="name"><code><a href="#GzipCompressor-window_bits">windowBits</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Zlib window size in bits. Defaults to 12.</p>
+
+</td>
+</tr>
+<tr id="GzipCompressor-memory_level">
+<td><div class="field"><div class="name"><code><a href="#GzipCompressor-memory_level">memoryLevel</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Zlib memory level. Defaults to 5.</p>
+
+</td>
+</tr>
+<tr id="GzipCompressor-chunk_size">
+<td><div class="field"><div class="name"><code><a href="#GzipCompressor-chunk_size">chunkSize</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Output buffer size in bytes. Defaults to 4096.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="BrotliCompressor">BrotliCompressor</h2>
+<section>
+<p>Brotli compression tuning. Higher quality levels consume more CPU.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="BrotliCompressor-quality">
+<td><div class="field"><div class="name"><code><a href="#BrotliCompressor-quality">quality</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Quality level. Defaults to 3.</p>
+
+</td>
+</tr>
+<tr id="BrotliCompressor-window_bits">
+<td><div class="field"><div class="name"><code><a href="#BrotliCompressor-window_bits">windowBits</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Sliding window size in bits. Defaults to 18.</p>
+
+</td>
+</tr>
+<tr id="BrotliCompressor-input_block_bits">
+<td><div class="field"><div class="name"><code><a href="#BrotliCompressor-input_block_bits">inputBlockBits</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Input block size in bits. Defaults to 24.</p>
+
+</td>
+</tr>
+<tr id="BrotliCompressor-chunk_size">
+<td><div class="field"><div class="name"><code><a href="#BrotliCompressor-chunk_size">chunkSize</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Output buffer size in bytes. Defaults to 4096.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="ZstdCompressor">ZstdCompressor</h2>
+<section>
+<p>Zstandard compression tuning. Higher levels consume more CPU.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="ZstdCompressor-compression_level">
+<td><div class="field"><div class="name"><code><a href="#ZstdCompressor-compression_level">compressionLevel</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Compression level. Defaults to 3.</p>
+
+</td>
+</tr>
+<tr id="ZstdCompressor-chunk_size">
+<td><div class="field"><div class="name"><code><a href="#ZstdCompressor-chunk_size">chunkSize</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>Output buffer size in bytes. If unset, uses zstd&rsquo;s recommended output buffer
+size (approximately 128 KiB). Explicit values are limited to 4096–65536 bytes.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="google-protobuf-UInt32Value">UInt32Value</h4>
+<section>
+<p>Wrapper message for <code>uint32</code>.</p>
+<p>The JSON representation for <code>UInt32Value</code> is JSON number.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="google-protobuf-UInt32Value-value">
+<td><div class="field"><div class="name"><code><a href="#google-protobuf-UInt32Value-value">value</a></code></div>
+<div class="type">uint32</div>
+</div></td>
+<td>
+<p>The uint32 value.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
