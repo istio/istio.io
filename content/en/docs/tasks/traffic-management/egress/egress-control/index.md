@@ -444,9 +444,9 @@ Use `--set values.global.proxy.includeIPRanges="10.4.0.0/14\,10.7.240.0/20"`
 
 #### Azure Kubernetes Service (AKS)
 
-##### Kubenet
+##### Azure CNI Overlay
 
-To see which service CIDR and pod CIDR are used in the cluster, use `az aks show` and look for the `serviceCidr`:
+For clusters using [Azure CNI Overlay](https://learn.microsoft.com/azure/aks/azure-cni-overlay) (including Azure CNI Powered by Cilium in overlay mode and deprecated Kubenet clusters), use `az aks show` to inspect `podCidr` and `serviceCidr`:
 
 {{< text bash >}}
 $ az aks show --resource-group "${RESOURCE_GROUP}" --name "${CLUSTER}" | grep Cidr
@@ -458,9 +458,9 @@ $ az aks show --resource-group "${RESOURCE_GROUP}" --name "${CLUSTER}" | grep Ci
 
 Then use `--set values.global.proxy.includeIPRanges="10.244.0.0/16\,10.0.0.0/16"`
 
-##### Azure CNI
+##### Azure CNI (non-overlay)
 
-Follow these steps if you are using Azure CNI with a non-overlay networking mode. If using Azure CNI with overlay networking, please follow the [Kubenet instructions](#kubenet). For more information, see the [Azure CNI Overlay documentation](https://learn.microsoft.com/en-us/azure/aks/azure-cni-overlay).
+Follow these steps if you are using Azure CNI without overlay networking. If you are using Azure CNI Overlay, follow the [Azure CNI Overlay instructions](#azure-cni-overlay).
 
 To see which service CIDR is used in the cluster, use `az aks show` and look for the `serviceCidr`:
 
@@ -484,7 +484,7 @@ $ az network vnet show -g MC_user-rg_user-cluster_region -n aks-vnet-74242220 | 
       "addressPrefix": "10.224.0.0/16",
 {{< /text >}}
 
-Then use `--set values.global.proxy.includeIPRanges="10.244.0.0/16\,10.0.0.0/16"`
+Then use `--set values.global.proxy.includeIPRanges="10.224.0.0/16\,10.0.0.0/16"`
 
 #### Minikube, Docker For Desktop, Bare Metal
 
