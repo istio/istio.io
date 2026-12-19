@@ -68,7 +68,7 @@ selected to have a good set of defaults for testing, but there are other
 profiles for production, performance testing or [OpenShift](/docs/setup/platform-setup/openshift/).
 
 Unlike [Istio Gateways](/docs/concepts/traffic-management/#gateways), creating
-[Kubernetes Gateways](https://gateway-api.sigs.k8s.io/api-types/gateway/) will, by default, also
+[Kubernetes Gateways](https://gateway-api.sigs.k8s.io/reference/api-types/gateway/) will, by default, also
 [deploy gateway proxy servers](/docs/tasks/traffic-management/ingress/gateway-api/#automated-deployment).
 Because they won't be used, we disable the deployment of the default Istio gateway services that
 are normally installed as part of the `demo` profile.
@@ -169,7 +169,7 @@ The Bookinfo application is deployed, but not accessible from the outside. To ma
 you need to create an ingress gateway, which maps a path to a
 route at the edge of your mesh.
 
-1.  Create a [Kubernetes Gateway](https://gateway-api.sigs.k8s.io/api-types/gateway/) for the Bookinfo application:
+1.  Create a [Kubernetes Gateway](https://gateway-api.sigs.k8s.io/reference/api-types/gateway/) for the Bookinfo application:
 
     {{< text syntax=bash snip_id=deploy_bookinfo_gateway >}}
     $ kubectl apply -f @samples/bookinfo/gateway-api/bookinfo-gateway.yaml@

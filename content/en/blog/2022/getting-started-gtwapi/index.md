@@ -275,7 +275,7 @@ of its traffic management [in the future](/blog/2022/gateway-api-beta/).
 The first significant [Gateway Enhancement Proposal (GEP)](https://gateway-api.sigs.k8s.io/geps/gep-1426/)
 has recently been accepted and is, in-fact, already available to use in Istio.
 To try it out, you'll need to use the
-[experimental version](https://gateway-api.sigs.k8s.io/concepts/versioning/#release-channels-eg-experimental-standard)
+[experimental version](https://gateway-api.sigs.k8s.io/docs/concepts/versioning/#release-channels)
 of the Gateway API CRDs, instead of the standard Beta version we installed above, but otherwise, you're ready to go.
 Check out the Istio [request routing task](/docs/tasks/traffic-management/request-routing/)
 to get started.
