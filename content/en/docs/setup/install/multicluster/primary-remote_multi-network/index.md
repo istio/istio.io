@@ -178,7 +178,9 @@ $ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
 Install the east-west gateway in `cluster1` using the following `Gateway` definition. The
-`topology.istio.io/network` label marks the gateway as a multi-network gateway, and the
+`topology.istio.io/network` label marks the gateway as a multi-network gateway. Istio copies it
+onto the gateway it deploys in `cluster1`; it is not propagated to the gateway in `cluster2`,
+which declares its own network when you deploy it. The
 `gateway.istio.io/listener-protocol: auto-passthrough` option makes Istio route the `15443`
 listener by SNI, which is what exposes the cluster's services to the other network. The `*.local`
 hostname limits that to services in the cluster. The `15012` and `15017` listeners are used in the
@@ -545,6 +547,10 @@ need the Gateway API CRDs there. In this step you deploy only the gateway **work
 configured by the `Gateway` you applied in `cluster1`, because Istio binds gateway configuration
 to proxies by `Service` name and namespace, and both clusters have a `Service` named
 `eastwestgateway-istio` in `istio-system`.
+
+What the `Gateway` in `cluster1` supplies is listener configuration only, not the gateway's
+identity. Its `topology.istio.io/network: network1` label is not propagated here -
+`--set networkGateway=network2` is what places this gateway on `network2`.
 {{< /tip >}}
 
 {{< text syntax=bash snip_id=install_eastwest_gateway_gtwapi_cluster2 >}}
