@@ -32,31 +32,31 @@ function install_istio_on_cluster1_helm {
     snip_configure_cluster1_as_a_primary_4
 
     echo "Creating the east-west gateway"
-    snip_install_the_eastwest_gateway_in_cluster1_2
+    snip_install_eastwest_gateway_helm_cluster1
 
     echo "Waiting for the east-west gateway to have an external IP"
-    _verify_like snip_install_the_eastwest_gateway_in_cluster1_3 "$snip_install_the_eastwest_gateway_in_cluster1_3_out"
+    _verify_like snip_wait_eastwest_gateway_helm_cluster1 "$snip_wait_eastwest_gateway_helm_cluster1_out"
 
     echo "Exposing istiod via the east-west gateway"
-    snip_expose_the_control_plane_in_cluster1_1
+    snip_expose_istiod_helm
 }
 
 function install_istio_on_cluster2_helm {
     echo "Installing Istio on Remote cluster: ${CTX_CLUSTER2}"
     snip_set_the_control_plane_cluster_for_cluster2_1
     snip_set_the_default_network_for_cluster2_1
-    snip_configure_cluster2_as_a_remote_1
-    snip_configure_cluster2_as_a_remote_4
-    snip_configure_cluster2_as_a_remote_5
+    snip_discovery_address_helm
+    snip_configure_cluster2_as_a_remote_6
+    snip_configure_cluster2_as_a_remote_7
 
     echo "Enabling API server access to remote cluster"
     snip_attach_cluster2_as_a_remote_cluster_of_cluster1_1
 
     echo "Creating the east-west gateway"
-    snip_install_the_eastwest_gateway_in_cluster2_2
+    snip_install_eastwest_gateway_helm_cluster2
 
     echo "Waiting for the east-west gateway to have an external IP"
-    _verify_like snip_install_the_eastwest_gateway_in_cluster2_3 "$snip_install_the_eastwest_gateway_in_cluster2_3_out"
+    _verify_like snip_wait_eastwest_gateway_helm_cluster2 "$snip_wait_eastwest_gateway_helm_cluster2_out"
 }
 
 # @TODO: We need to fix this... for some reason, the CRDs don't seem to exist in cluster2 here anymore?
@@ -65,7 +65,7 @@ time install_istio_on_cluster1_helm
 time install_istio_on_cluster2_helm
 
 echo "Exposing services via the east-west gateway for both clusters"
-snip_expose_services_in_cluster1_and_cluster2_1
+snip_expose_services_helm
 
 time verify_load_balancing
 
@@ -74,14 +74,14 @@ source content/en/docs/setup/install/multicluster/common.sh
 set_multi_network_vars
 
 function cleanup_cluster1_helm {
-  snip_cleanup_3
   snip_cleanup_4
+  snip_cleanup_5
   snip_delete_sample_ns_cluster_1
 }
 
 function cleanup_cluster2_helm {
-  snip_cleanup_5
   snip_cleanup_6
+  snip_cleanup_7
   snip_delete_sample_ns_cluster_2
 }
 
