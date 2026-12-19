@@ -8,7 +8,7 @@ layout: protoc-gen-docs
 generator: protoc-gen-docs
 schema: istio.networking.v1alpha3.DestinationRule
 aliases: [/zh/docs/reference/config/networking/v1alpha3/destination-rule]
-number_of_entries: 32
+number_of_entries: 35
 ---
 <p><code>DestinationRule</code> defines policies that apply to traffic intended for a
 service after routing has occurred. These rules specify configuration
@@ -280,6 +280,17 @@ Tunnel settings can be applied to TCP or TLS routes and can&rsquo;t be applied t
 
 </td>
 </tr>
+<tr id="TrafficPolicy-compression">
+<td><div class="field"><div class="name"><code><a href="#TrafficPolicy-compression">compression</a></code></div>
+<div class="type"><a href="#ClientCompressionSettings">ClientCompressionSettings</a></div>
+</div></td>
+<td>
+<p>Client-side HTTP compression settings, configured independently of the
+server&rsquo;s InboundTrafficPolicy.
+Applies to upstream requests from outbound sidecars and waypoints.</p>
+
+</td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -347,6 +358,16 @@ on which this policy is being applied.</p>
 </div></td>
 <td>
 <p>Specifies a limit on concurrent retries in relation to the number of active requests.</p>
+
+</td>
+</tr>
+<tr id="TrafficPolicy-PortTrafficPolicy-compression">
+<td><div class="field"><div class="name"><code><a href="#TrafficPolicy-PortTrafficPolicy-compression">compression</a></code></div>
+<div class="type"><a href="#ClientCompressionSettings">ClientCompressionSettings</a></div>
+</div></td>
+<td>
+<p>Client-side HTTP compression settings for this destination port.
+Applies to upstream requests from outbound sidecars and waypoints.</p>
 
 </td>
 </tr>
@@ -502,6 +523,109 @@ and pending requests are considered when calculating the retry budget.</p>
 considered for the duration of budget_interval when calculating
 the retry budget.</p>
 <p>Defaults to 0ms.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="ClientCompressionSettings">ClientCompressionSettings</h2>
+<section>
+<p>ClientCompressionSettings configures client-side HTTP compression handling
+on upstream connections.</p>
+<p>Outbound sidecars negotiate compressed responses and decompress them before
+delivery to the calling application. Waypoints do the same for backend responses,
+before downstream response processing.</p>
+<p>InboundTrafficPolicy independently controls compression toward waypoint callers.
+Ambient clients must handle those response encodings themselves; ztunnel cannot
+decompress HTTP. These settings do not apply to ingress gateways or enable
+request-body compression.</p>
+<pre><code class="language-yaml">apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: reviews-client-compression
+spec:
+  host: reviews.default.svc.cluster.local
+  trafficPolicy:
+    compression:
+      response:
+        decompress:
+          enabled: true
+</code></pre>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="ClientCompressionSettings-response">
+<td><div class="field"><div class="name"><code><a href="#ClientCompressionSettings-response">response</a></code></div>
+<div class="type"><a href="#ClientCompressionSettings-Response">Response</a></div>
+</div></td>
+<td>
+<p>Response handling. Defaults to passing upstream response encodings through unchanged.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="ClientCompressionSettings-Response">Response</h3>
+<section>
+<p>Client-side response compression handling.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="ClientCompressionSettings-Response-decompress">
+<td><div class="field"><div class="name"><code><a href="#ClientCompressionSettings-Response-decompress">decompress</a></code></div>
+<div class="type"><a href="#ClientCompressionSettings-Decompression">Decompression</a></div>
+</div></td>
+<td>
+<p>Opt-in response decompression on an outbound sidecar or waypoint&rsquo;s upstream path.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="ClientCompressionSettings-Decompression">Decompression</h3>
+<section>
+<p>Transparent response decompression settings.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="ClientCompressionSettings-Decompression-enabled">
+<td><div class="field"><div class="name"><code><a href="#ClientCompressionSettings-Decompression-enabled">enabled</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#boolvalue">BoolValue</a></div>
+</div></td>
+<td>
+<p>When true, the sidecar or waypoint owns upstream response negotiation and decompression
+for zstd, gzip, and brotli, advertising Accept-Encoding upstream and
+decompressing responses before forwarding them downstream. This also applies
+when the downstream client supplied Accept-Encoding: native Envoy behavior may
+change its existing preferences, including q=0 for an installed codec.
+If omitted or false, the proxy leaves negotiation and response encodings unchanged.
+This is not inferred from server policy and does not enable request-body compression.</p>
+<p>On a waypoint, this decompresses responses from backend destinations. It does not
+decompress responses encoded by the waypoint&rsquo;s InboundTrafficPolicy on the path
+to ambient clients. Those clients must support the response encoding themselves;
+ztunnel cannot perform HTTP decompression. Downstream compression is configured
+independently through InboundTrafficPolicy.</p>
 
 </td>
 </tr>
