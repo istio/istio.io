@@ -137,7 +137,7 @@ $ istioctl install -f samples/operator/pilot-k8s.yaml
 The `IstioOperator` API includes a pass-through interface to the [Helm API](https://archive.istio.io/v1.4/docs/reference/config/installation-options/)
 using the `values` field.
 
-The following YAML file configures global and Pilot settings through the Helm API:
+The following YAML file configures Pilot trace sampling through the Helm API:
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -146,8 +146,6 @@ spec:
   values:
     pilot:
       traceSampling: 0.1 # override from 1.0
-    global:
-      monitoringPort: 15014
 {{< /text >}}
 
 Some parameters will temporarily exist in both the Helm and `IstioOperator` APIs, including Kubernetes resources,
@@ -196,7 +194,10 @@ spec:
 
 Note that Helm values (`spec.values.gateways.istio-ingressgateway/egressgateway`) are shared by all ingress/egress
 gateways. If these must be customized per gateway, it is recommended to use a separate IstioOperator CR to generate
-a manifest for the user gateways, separate from the main Istio installation:
+a manifest for the user gateways, separate from the main Istio installation.
+
+For example, to set the Envoy log level to `error` for `ilb-gateway` only, use the `empty` profile to generate
+a separate manifest for this gateway.
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -210,9 +211,9 @@ spec:
         enabled: true
         # Copy settings from istio-ingressgateway as needed.
   values:
-    gateways:
-      istio-ingressgateway:
-        debug: error
+    global:
+      proxy:
+        logLevel: error
 {{< /text >}}
 
 ## Advanced install customization
