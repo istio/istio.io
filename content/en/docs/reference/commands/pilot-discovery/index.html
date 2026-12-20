@@ -1268,6 +1268,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>If true, headless TCP services use a single wildcard listener with per-pod /32 CIDR filter chain matches instead of one listener per pod IP. Reduces xDS size and listener count for large headless services.</td>
 </tr>
+<tr id='pilot-enable-headless-hbone-send'>
+<td><a href='#pilot-enable-headless-hbone-send'><code>PILOT_ENABLE_HEADLESS_HBONE_SEND</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If enabled, sidecars send HBONE to the pods of a headless Kubernetes Service on TCP ports when the Service has the annotation networking.istio.io/headless-transport: hbone. Every pod must accept HBONE. This is for a sidecar to ambient migration of a StatefulSet.</td>
+</tr>
 <tr id='pilot-enable-ip-autoallocate'>
 <td><a href='#pilot-enable-ip-autoallocate'><code>PILOT_ENABLE_IP_AUTOALLOCATE</code></a></td>
 <td>Boolean</td>
@@ -1592,6 +1598,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><code>false</code></td>
 <td>If enabled, a gateway workload can only select gateway resources in the same namespace. Gateways with same selectors in different namespaces will not be applicable.</td>
 </tr>
+<tr id='pilot-scope-sidecar-updates'>
+<td><a href='#pilot-scope-sidecar-updates'><code>PILOT_SCOPE_SIDECAR_UPDATES</code></a></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+<td>If enabled, a push that only changes Sidecar resources rebuilds the sidecar scopes of the affected namespaces and resets the scopes of only the affected sidecar proxies. If disabled, every Sidecar change rebuilds all sidecar scopes and resets the scopes of all proxies.</td>
+</tr>
 <tr id='pilot-send-unhealthy-endpoints'>
 <td><a href='#pilot-send-unhealthy-endpoints'><code>PILOT_SEND_UNHEALTHY_ENDPOINTS</code></a></td>
 <td>Boolean</td>
@@ -1791,6 +1803,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <tr><td><code>auto_registration_success_total</code></td><td><code>Sum</code></td><td>Total number of successful auto registrations.</td></tr>
 <tr><td><code>auto_registration_unregister_total</code></td><td><code>Sum</code></td><td>Total number of unregistrations.</td></tr>
 <tr><td><code>auto_registration_updates_total</code></td><td><code>Sum</code></td><td>Total number of auto registration updates.</td></tr>
+<tr><td><code>citadel_server_authentication_backend_failures_total</code></td><td><code>Sum</code></td><td>The number of authentication failures caused by backend errors.</td></tr>
 <tr><td><code>citadel_server_authentication_failure_count</code></td><td><code>Sum</code></td><td>The number of authentication failures.</td></tr>
 <tr><td><code>citadel_server_cert_chain_expiry_seconds</code></td><td><code>LastValue</code></td><td>The time remaining, in seconds, before the Istio Generated cert chain will expire. A negative value indicates the cert is expired.</td></tr>
 <tr><td><code>citadel_server_cert_chain_expiry_timestamp</code></td><td><code>LastValue</code></td><td>The unix timestamp, in seconds, when Istio generated cert chain will expire.</td></tr>
