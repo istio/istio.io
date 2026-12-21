@@ -8,6 +8,11 @@ suggested fix, grouped as blocking / should fix / nit. Do not ask for mass-fixes
 ## Always check
 
 - K8s/Istio kinds (`VirtualService`, `Gateway`, `Pod`, ...), fields, commands, flags, paths, labels must be in backticks.
+- Environment variables and their values must be in backticks. Same for `ConfigMap` and `Secret`: the kind, and the
+  names, keys, and values of specific objects.
+- No command abbreviations or resource short names: `istioctl experimental` not `istioctl x`, `kubectl get daemonset`
+  not `kubectl get ds`, `service` not `svc`, `namespace` not `ns`.
+- English content uses American spelling (color, center, behavior), not British (colour, centre, behaviour).
 - New non-dictionary words (names, tools, terms) must be in backticks or added to `.spelling`; `.spelling` stays
   sorted case-insensitively with no duplicates.
 - Grammar, typos, present tense, active voice, sentence-case headings, consistent capitalization

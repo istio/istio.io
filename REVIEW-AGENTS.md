@@ -12,8 +12,16 @@ style nitpicks. Do not request mass fixes of untouched, preexisting content.
 - Resource kinds and CRDs must be written in code format: `` `VirtualService` ``, `` `DestinationRule` ``,
   `` `Gateway` ``, `` `HTTPRoute` ``, `` `PeerAuthentication` ``, `` `AuthorizationPolicy` ``, `` `Pod` ``,
   `` `Service` ``, `` `Namespace` ``, `` `Deployment` ``, etc. Flag bare uses when they refer to the API object.
-- Field names, values, CLI commands, flags, filenames, paths, labels, annotations, and env vars must be in backticks
+- Field names, values, CLI commands, flags, filenames, paths, labels, and annotations must be in backticks
   (for example `` `istioctl install` ``, `` `istio-injection=enabled` ``, `` `meshConfig` ``).
+- Environment variables and their values must be in backticks (for example `` `PILOT_ENABLE_AMBIENT` ``,
+  `` `ISTIO_META_DNS_CAPTURE=true` ``).
+- `` `ConfigMap` `` and `` `Secret` `` follow the same rule: backtick the kind, and backtick the names, keys, and
+  values of specific objects (for example the `` `istio` `` `` `ConfigMap` ``, the `` `cacerts` `` `` `Secret` ``).
+- Do not use command abbreviations or resource short names, in prose or in code blocks. Write the full form:
+  `` `istioctl experimental` `` not `` `istioctl x` ``, `` `istioctl proxy-config` `` not `` `istioctl pc` ``,
+  `` `kubectl get daemonset` `` not `` `kubectl get ds` ``, `` `kubectl get service` `` not `` `kubectl get svc` ``,
+  `` `kubectl get namespace` `` not `` `kubectl get ns` ``.
 - Generic prose use ("the service responds") needs no code format.
 
 ## 2. Spelling (`.spelling`)
@@ -28,6 +36,8 @@ style nitpicks. Do not request mass fixes of untouched, preexisting content.
 
 - Check grammar, typos, punctuation, subject/verb agreement, and tense. Prefer present tense and active voice.
 - Follow `content/en/docs/releases/contribute/style-guide` and `terminology`.
+- English content uses American spelling: "color" not "colour", "center" not "centre", "behavior" not "behaviour",
+  "customize" not "customise". Flag British spellings and suggest the American form.
 - Use standard straight quotes (`"`, `'`), not curly quotes. Lint fails on curly quotes.
 - Use consistent capitalization: Istio, Kubernetes, Envoy, Gateway API, ztunnel, waypoint, ambient mode.
 - Headings use sentence case; avoid trailing punctuation.
