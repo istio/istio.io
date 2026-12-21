@@ -549,8 +549,8 @@ to proxies by `Service` name and namespace, and both clusters have a `Service` n
 `eastwestgateway-istio` in `istio-system`.
 
 What the `Gateway` in `cluster1` supplies is listener configuration only, not the gateway's
-identity. Its `topology.istio.io/network: network1` label is not propagated here -
-`--set networkGateway=network2` is what places this gateway on `network2`.
+identity. Its `topology.istio.io/network: network1` label is not propagated here.
+The `--set networkGateway=network2` flag is what places this gateway on `network2`.
 {{< /tip >}}
 
 {{< text syntax=bash snip_id=install_eastwest_gateway_gtwapi_cluster2 >}}
