@@ -163,18 +163,6 @@ Before we can install on `cluster2`, we need to first expose the control plane i
 You can do this with either the Istio APIs or the Kubernetes Gateway API. Both configure the
 east-west gateway you installed in the previous step; neither deploys a gateway.
 
-{{< tip >}}
-The Kubernetes Gateway API is used here only to configure the gateways, not to install them.
-In a primary-remote topology, only `cluster1` runs a control plane, and Istio's Gateway API
-controllers run only in the cluster where the control plane runs. They would therefore ignore a
-`Gateway` resource applied to `cluster2`, and could not deploy a gateway there. Installing both
-gateways the same way, with `istioctl` or Helm, keeps the two clusters consistent.
-
-This differs from a [multi-primary](/docs/setup/install/multicluster/multi-primary_multi-network/)
-mesh, where every cluster runs a control plane and a `Gateway` resource deploys the east-west
-gateway in each of them.
-{{< /tip >}}
-
 {{< tabset category-name="config-api" >}}
 
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
@@ -195,6 +183,18 @@ $ sed 's/{{.Revision}}/rev/g' @samples/multicluster/expose-istiod-rev.yaml.tmpl@
 
 {{< /tab >}}
 {{< tab name="Gateway API" category-value="gateway-api" >}}
+
+{{< tip >}}
+The Kubernetes Gateway API is used here only to configure the gateways, not to install them.
+In a primary-remote topology, only `cluster1` runs a control plane, and Istio's Gateway API
+controllers run only in the cluster where the control plane runs. They would therefore ignore a
+`Gateway` resource applied to `cluster2`, and could not deploy a gateway there. Installing both
+gateways the same way, with `istioctl` or Helm, keeps the two clusters consistent.
+
+This differs from a [multi-primary](/docs/setup/install/multicluster/multi-primary_multi-network/)
+mesh, where every cluster runs a control plane and a `Gateway` resource deploys the east-west
+gateway in each of them.
+{{< /tip >}}
 
 The Kubernetes Gateway API CRDs do not come installed by default on most Kubernetes clusters, so
 make sure they are installed in `cluster1` before using the Gateway API. They are not needed in
