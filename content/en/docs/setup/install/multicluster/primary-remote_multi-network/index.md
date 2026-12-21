@@ -205,18 +205,19 @@ $ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER1}"
   { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref={{< k8s_gateway_api_version >}}" | kubectl apply -f - --context="${CTX_CLUSTER1}"; }
 {{< /text >}}
 
-Apply a `Gateway` that attaches to the east-west gateway service, together with a `TLSRoute` for
-each control plane port. The `addresses` field binds this configuration to the gateway you already
-installed, instead of deploying a new one. Because Istio matches that binding by `Service` name and
-namespace, and both clusters have a `Service` named `istio-eastwestgateway` in `istio-system`, this
-single resource configures the east-west gateway in both clusters:
+Apply two unmanaged `Gateway` resources that attach to the east-west gateway service: one exposes
+user services, and the other exposes the control plane. Both use the same `addresses` value, which
+must match exactly, and both must stay in `istio-system`, the Service's namespace. Istio uses that
+binding to attach the configuration to the existing Service instead of deploying a new gateway.
+Because both clusters have a `Service` named `istio-eastwestgateway` in `istio-system`, both
+resources configure the east-west gateway in both clusters:
 
 {{< text syntax="bash yaml" snip_id=expose_istiod_gtwapi >}}
 $ kubectl apply --context="${CTX_CLUSTER1}" -f - <<EOF
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: eastwestgateway
+  name: eastwestgateway-services
   namespace: istio-system
 spec:
   gatewayClassName: istio
@@ -232,6 +233,18 @@ spec:
       mode: Passthrough
       options:
         gateway.istio.io/listener-protocol: auto-passthrough
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eastwestgateway-istiod
+  namespace: istio-system
+spec:
+  gatewayClassName: istio
+  addresses:
+  - type: Hostname
+    value: istio-eastwestgateway.istio-system.svc.cluster.local
+  listeners:
   - name: tls-istiod
     port: 15012
     protocol: TLS
@@ -252,7 +265,7 @@ spec:
   hostnames:
   - istiod.istio-system.svc
   parentRefs:
-  - name: eastwestgateway
+  - name: eastwestgateway-istiod
     sectionName: tls-istiod
   rules:
   - backendRefs:
@@ -268,7 +281,7 @@ spec:
   hostnames:
   - istiod.istio-system.svc
   parentRefs:
-  - name: eastwestgateway
+  - name: eastwestgateway-istiod
     sectionName: tls-istiodwebhook
   rules:
   - backendRefs:
