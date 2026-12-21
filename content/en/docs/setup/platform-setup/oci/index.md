@@ -86,7 +86,7 @@ $ kubectl get nodes
 You can now install Istio using [`istioctl`](../../install/istioctl/),
 [Helm](../../install/helm/), or manually. On OKE you can also deploy Istio
 as a [cluster add-on][ADDON] managed by Oracle, instead of installing it
-yourself. The add-on requires managed node pools; it is not supported on
+yourself. The add-on needs an enhanced cluster and is not supported on
 virtual node pools.
 
 [CREATE]: https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengcreatingclusterusingoke.htm
