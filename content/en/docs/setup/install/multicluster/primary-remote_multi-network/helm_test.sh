@@ -74,14 +74,14 @@ source content/en/docs/setup/install/multicluster/common.sh
 set_multi_network_vars
 
 function cleanup_cluster1_helm {
-  snip_cleanup_4
-  snip_cleanup_5
+  snip_cleanup_helm_cluster1
+  snip_delete_istio_system_cluster1
   snip_delete_sample_ns_cluster_1
 }
 
 function cleanup_cluster2_helm {
-  snip_cleanup_6
-  snip_cleanup_7
+  snip_cleanup_helm_cluster2
+  snip_delete_istio_system_cluster2
   snip_delete_sample_ns_cluster_2
 }
 

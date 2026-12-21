@@ -668,7 +668,7 @@ $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 
 Delete Istio Helm installation from `cluster1`:
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=cleanup_helm_cluster1 >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER1}"
 $ helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER1}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
@@ -676,13 +676,13 @@ $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
 
 Delete the `istio-system` namespace from `cluster1`:
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=delete_istio_system_cluster1 >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
 Delete Istio Helm installation from `cluster2`:
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=cleanup_helm_cluster2 >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER2}"
 $ helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER2}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
@@ -690,7 +690,7 @@ $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
 
 Delete the `istio-system` namespace from `cluster2`:
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=delete_istio_system_cluster2 >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 {{< /text >}}
 

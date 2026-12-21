@@ -293,23 +293,23 @@ kubectl delete gtw --cascade=foreground eastwestgateway -n istio-system --contex
 helm delete eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER2}"
 }
 
-snip_cleanup_4() {
+snip_cleanup_helm_cluster1() {
 helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER1}"
 helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER1}"
 helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
 }
 
-snip_cleanup_5() {
+snip_delete_istio_system_cluster1() {
 kubectl delete ns istio-system --context="${CTX_CLUSTER1}"
 }
 
-snip_cleanup_6() {
+snip_cleanup_helm_cluster2() {
 helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER2}"
 helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER2}"
 helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
 }
 
-snip_cleanup_7() {
+snip_delete_istio_system_cluster2() {
 kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 }
 
