@@ -35,28 +35,28 @@ function install_istio_on_cluster1_helm {
     snip_install_eastwest_gateway_helm_cluster1
 
     echo "Waiting for the east-west gateway to have an external IP"
-    _verify_like snip_wait_eastwest_gateway_helm_cluster1 "$snip_wait_eastwest_gateway_helm_cluster1_out"
+    _verify_like snip_wait_eastwest_gateway_cluster1 "$snip_wait_eastwest_gateway_cluster1_out"
 
     echo "Exposing istiod via the east-west gateway"
-    snip_expose_istiod_helm
+    snip_expose_istiod_iop
 }
 
 function install_istio_on_cluster2_helm {
     echo "Installing Istio on Remote cluster: ${CTX_CLUSTER2}"
-    snip_set_the_control_plane_cluster_for_cluster2_1
-    snip_set_the_default_network_for_cluster2_1
-    snip_discovery_address_helm
-    snip_configure_cluster2_as_a_remote_6
-    snip_configure_cluster2_as_a_remote_7
+    snip_set_control_plane_cluster_for_cluster2
+    snip_set_default_network_for_cluster2
+    snip_get_discovery_address
+    snip_install_base_chart_cluster2
+    snip_install_istiod_chart_cluster2
 
     echo "Enabling API server access to remote cluster"
-    snip_attach_cluster2_as_a_remote_cluster_of_cluster1_1
+    snip_attach_cluster2_as_remote_cluster
 
     echo "Creating the east-west gateway"
     snip_install_eastwest_gateway_helm_cluster2
 
     echo "Waiting for the east-west gateway to have an external IP"
-    _verify_like snip_wait_eastwest_gateway_helm_cluster2 "$snip_wait_eastwest_gateway_helm_cluster2_out"
+    _verify_like snip_wait_eastwest_gateway_cluster2 "$snip_wait_eastwest_gateway_cluster2_out"
 }
 
 # @TODO: We need to fix this... for some reason, the CRDs don't seem to exist in cluster2 here anymore?
@@ -65,7 +65,7 @@ time install_istio_on_cluster1_helm
 time install_istio_on_cluster2_helm
 
 echo "Exposing services via the east-west gateway for both clusters"
-snip_expose_services_helm
+snip_expose_services
 
 time verify_load_balancing
 
