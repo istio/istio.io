@@ -160,9 +160,6 @@ istio-eastwestgateway   LoadBalancer   10.80.6.124   34.75.71.237   ...       51
 Before we can install on `cluster2`, we need to first expose the control plane in
 `cluster1` so that services in `cluster2` will be able to access service discovery.
 
-You can do this with either the Istio APIs or the Kubernetes Gateway API. Both configure the
-east-west gateway you installed in the previous step; neither deploys a gateway.
-
 {{< tabset category-name="config-api" >}}
 
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
@@ -205,35 +202,15 @@ $ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER1}"
   { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref={{< k8s_gateway_api_version >}}" | kubectl apply -f - --context="${CTX_CLUSTER1}"; }
 {{< /text >}}
 
-Apply two unmanaged `Gateway` resources that attach to the east-west gateway service: one exposes
-user services, and the other exposes the control plane. Both use the same `addresses` value, which
-must match exactly, and both must stay in `istio-system`, the Service's namespace. Istio uses that
-binding to attach the configuration to the existing Service instead of deploying a new gateway.
-Because both clusters have a `Service` named `istio-eastwestgateway` in `istio-system`, both
-resources configure the east-west gateway in both clusters:
+Apply an unmanaged `Gateway` resource that attaches to the east-west gateway service and exposes
+the control plane. The `addresses` value must match the existing Service exactly, and the Gateway
+must stay in `istio-system`, the Service's namespace. Istio uses that binding to attach the
+configuration to the existing Service instead of deploying a new gateway. Because both clusters
+have a `Service` named `istio-eastwestgateway` in `istio-system`, this resource configures the
+east-west gateway in both clusters:
 
 {{< text syntax="bash yaml" snip_id=expose_istiod_gtwapi >}}
 $ kubectl apply --context="${CTX_CLUSTER1}" -f - <<EOF
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: eastwestgateway-services
-  namespace: istio-system
-spec:
-  gatewayClassName: istio
-  addresses:
-  - type: Hostname
-    value: istio-eastwestgateway.istio-system.svc.cluster.local
-  listeners:
-  - name: tls-passthrough
-    hostname: "*.local"
-    port: 15443
-    protocol: TLS
-    tls:
-      mode: Passthrough
-      options:
-        gateway.istio.io/listener-protocol: auto-passthrough
----
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -289,10 +266,6 @@ spec:
       port: 443
 EOF
 {{< /text >}}
-
-The `tls-passthrough` listener exposes user services to the other network, which is why the
-[Expose services](#expose-services-in-cluster1-and-cluster2) step below is not needed with the
-Gateway API.
 
 {{< warning >}}
 If the control-plane was installed with a revision `rev`, the `istiod` service is named
@@ -494,9 +467,34 @@ Since `cluster2` is installed with a remote profile, exposing services on the pr
 {{< /tab >}}
 {{< tab name="Gateway API" category-value="gateway-api" >}}
 
-Skip this step. The `auto-passthrough` listener on the `Gateway` you applied when
-[exposing the control plane](#expose-the-control-plane-in-cluster1) already exposes user services
-on the east-west gateways of both clusters.
+Apply an unmanaged `Gateway` resource that attaches to the east-west gateway service and exposes
+user services. Use the same `addresses` value and `istio-system` namespace as the control-plane
+Gateway. Its `auto-passthrough` listener exposes user services on the east-west gateways of both
+clusters:
+
+{{< text syntax="bash yaml" snip_id=expose_services_gtwapi >}}
+$ kubectl apply --context="${CTX_CLUSTER1}" -f - <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eastwestgateway-services
+  namespace: istio-system
+spec:
+  gatewayClassName: istio
+  addresses:
+  - type: Hostname
+    value: istio-eastwestgateway.istio-system.svc.cluster.local
+  listeners:
+  - name: tls-passthrough
+    hostname: "*.local"
+    port: 15443
+    protocol: TLS
+    tls:
+      mode: Passthrough
+      options:
+        gateway.istio.io/listener-protocol: auto-passthrough
+EOF
+{{< /text >}}
 
 {{< /tab >}}
 

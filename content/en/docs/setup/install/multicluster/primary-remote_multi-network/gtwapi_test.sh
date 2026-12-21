@@ -66,9 +66,8 @@ function install_istio_on_cluster2_gtwapi {
 time install_istio_on_cluster1_gtwapi
 time install_istio_on_cluster2_gtwapi
 
-# The auto-passthrough listener of the Gateway applied to cluster1 already
-# exposes user services on the east-west gateways of both clusters, so the
-# "Expose services in cluster1 and cluster2" step is intentionally skipped here.
+echo "Exposing services via the east-west gateway for both clusters"
+snip_expose_services_gtwapi
 
 time verify_load_balancing
 

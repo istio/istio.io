@@ -90,26 +90,6 @@ kubectl apply --context="${CTX_CLUSTER1}" -f - <<EOF
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: eastwestgateway-services
-  namespace: istio-system
-spec:
-  gatewayClassName: istio
-  addresses:
-  - type: Hostname
-    value: istio-eastwestgateway.istio-system.svc.cluster.local
-  listeners:
-  - name: tls-passthrough
-    hostname: "*.local"
-    port: 15443
-    protocol: TLS
-    tls:
-      mode: Passthrough
-      options:
-        gateway.istio.io/listener-protocol: auto-passthrough
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
   name: eastwestgateway-istiod
   namespace: istio-system
 spec:
@@ -234,6 +214,30 @@ ENDSNIP
 snip_expose_services() {
 kubectl --context="${CTX_CLUSTER1}" apply -n istio-system -f \
     samples/multicluster/expose-services.yaml
+}
+
+snip_expose_services_gtwapi() {
+kubectl apply --context="${CTX_CLUSTER1}" -f - <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eastwestgateway-services
+  namespace: istio-system
+spec:
+  gatewayClassName: istio
+  addresses:
+  - type: Hostname
+    value: istio-eastwestgateway.istio-system.svc.cluster.local
+  listeners:
+  - name: tls-passthrough
+    hostname: "*.local"
+    port: 15443
+    protocol: TLS
+    tls:
+      mode: Passthrough
+      options:
+        gateway.istio.io/listener-protocol: auto-passthrough
+EOF
 }
 
 snip_cleanup_helm_cluster1() {
