@@ -456,7 +456,8 @@ You can now [verify the installation](/docs/setup/install/multicluster/verify).
 
 ## Cleanup
 
-If you installed the east-west gateways with the Gateway API, delete the `Gateway` resources first:
+If you installed the east-west gateways with the Gateway API, delete the `Gateway` resources first.
+If you installed Istio with Helm, also skip the `helm delete istio-eastwestgateway` commands below:
 
 {{< text syntax=bash snip_id=delete_eastwest_gateways_gtwapi >}}
 $ kubectl delete gtw eastwestgateway -n istio-system --context="${CTX_CLUSTER1}"
