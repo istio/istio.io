@@ -578,6 +578,10 @@ eastwestgateway-istio   LoadBalancer   10.0.12.121   34.122.91.98   ...       51
 
 ## Expose services in `cluster1` and `cluster2`
 
+While the east-west gateways are public on the Internet, services behind them can only be
+accessed by services with a trusted mTLS certificate and workload ID, just as if they
+were on the same network.
+
 {{< tabset category-name="primary-remote-east-west-gateway-install-type" >}}
 
 {{< tab name="IstioOperator" category-value="iop" >}}
