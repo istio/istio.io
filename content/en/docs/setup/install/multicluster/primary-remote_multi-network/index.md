@@ -633,7 +633,8 @@ You can now [verify the installation](/docs/setup/install/multicluster/verify).
 ## Cleanup
 
 If you configured the east-west gateways with the Gateway API, delete the Gateway API resources
-from `cluster1` and the gateway workload from `cluster2` first:
+from `cluster1` and the gateway workload from `cluster2` first. If you installed Istio with Helm,
+also skip the `helm delete istio-eastwestgateway` commands below:
 
 {{< text syntax=bash snip_id=delete_eastwest_gateways_gtwapi >}}
 $ kubectl delete tlsroute istiod-xds istiod-webhook -n istio-system --context="${CTX_CLUSTER1}"
