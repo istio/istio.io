@@ -868,6 +868,12 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td><code>false</code></td>
 <td>If true, pilot will configure an additional IPv4 listener for outbound traffic in IPv6 only clusters, e.g. AWS EKS IPv6 only clusters.</td>
 </tr>
+<tr id='istio-enable-kube-client-metrics'>
+<td><a href='#istio-enable-kube-client-metrics'><code>ISTIO_ENABLE_KUBE_CLIENT_METRICS</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If enabled, publishes Kubernetes client metrics for API request results, retries, latency and client-side rate limiter wait time, per API server host.</td>
+</tr>
 <tr id='istio-gprc-maxrecvmsgsize'>
 <td><a href='#istio-gprc-maxrecvmsgsize'><code>ISTIO_GPRC_MAXRECVMSGSIZE</code></a></td>
 <td>Integer</td>
@@ -1828,6 +1834,10 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <tr><td><code>istiod_remote_cluster_sync_status</code></td><td><code>LastValue</code></td><td>Current synchronization state of remote clusters managed by istiod. One sample per cluster and state; a value of 1 indicates the cluster is in that state.</td></tr>
 <tr><td><code>istiod_uptime_seconds</code></td><td><code>LastValue</code></td><td>Current istiod server uptime in seconds</td></tr>
 <tr><td><code>kube_client_deadline_fired_total</code></td><td><code>Sum</code></td><td>Number of Kubernetes API requests canceled by a client-side timeout. The window label is header (no response headers arrived) or total (the request did not finish). The host label is the API server.</td></tr>
+<tr><td><code>kube_client_rate_limiter_duration_seconds</code></td><td><code>Distribution</code></td><td>Time Kubernetes API requests waited on the client-side rate limiter, by verb and API server host.</td></tr>
+<tr><td><code>kube_client_request_duration_seconds</code></td><td><code>Distribution</code></td><td>Kubernetes API request latency, including client-side rate limiter wait and retries, by verb and API server host.</td></tr>
+<tr><td><code>kube_client_request_retries_total</code></td><td><code>Sum</code></td><td>Number of Kubernetes API request retries, by status code, verb and API server host.</td></tr>
+<tr><td><code>kube_client_requests_total</code></td><td><code>Sum</code></td><td>Number of Kubernetes API requests, by status code, verb and API server host.</td></tr>
 <tr><td><code>num_outgoing_retries</code></td><td><code>Sum</code></td><td>Number of outgoing retry requests (e.g. to a token exchange server, CA, etc.)</td></tr>
 <tr><td><code>pilot_conflict_inbound_listener</code></td><td><code>LastValue</code></td><td>Number of conflicting inbound listeners.</td></tr>
 <tr><td><code>pilot_conflict_outbound_listener_tcp_over_current_tcp</code></td><td><code>LastValue</code></td><td>Number of conflicting tcp listeners with current tcp listener.</td></tr>

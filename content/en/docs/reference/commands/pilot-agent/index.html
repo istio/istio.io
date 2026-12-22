@@ -1313,6 +1313,12 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td><code>false</code></td>
 <td>If true, pilot will configure an additional IPv4 listener for outbound traffic in IPv6 only clusters, e.g. AWS EKS IPv6 only clusters.</td>
 </tr>
+<tr id='istio-enable-kube-client-metrics'>
+<td><a href='#istio-enable-kube-client-metrics'><code>ISTIO_ENABLE_KUBE_CLIENT_METRICS</code></a></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>If enabled, publishes Kubernetes client metrics for API request results, retries, latency and client-side rate limiter wait time, per API server host.</td>
+</tr>
 <tr id='istio-envoy-enable-core-dump'>
 <td><a href='#istio-envoy-enable-core-dump'><code>ISTIO_ENVOY_ENABLE_CORE_DUMP</code></a></td>
 <td>Boolean</td>
