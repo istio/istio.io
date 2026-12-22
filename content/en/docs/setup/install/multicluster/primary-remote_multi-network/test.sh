@@ -30,38 +30,38 @@ function install_istio_on_cluster1_istioctl {
     echo y | snip_configure_cluster1_as_a_primary_2
 
     echo "Creating the east-west gateway"
-    snip_install_the_eastwest_gateway_in_cluster1_1
+    snip_install_eastwest_gateway_iop_cluster1
 
     echo "Waiting for the east-west gateway to have an external IP"
-    _verify_like snip_install_the_eastwest_gateway_in_cluster1_3 "$snip_install_the_eastwest_gateway_in_cluster1_3_out"
+    _verify_like snip_wait_eastwest_gateway_cluster1 "$snip_wait_eastwest_gateway_cluster1_out"
 
     echo "Exposing istiod via the east-west gateway"
-    snip_expose_the_control_plane_in_cluster1_1
+    snip_expose_istiod_iop
 }
 
 function install_istio_on_cluster2_istioctl {
     echo "Installing Istio on Remote cluster: ${CTX_CLUSTER2}"
-    snip_set_the_control_plane_cluster_for_cluster2_1
-    snip_set_the_default_network_for_cluster2_1
-    snip_configure_cluster2_as_a_remote_1
-    snip_configure_cluster2_as_a_remote_2
-    echo y | snip_configure_cluster2_as_a_remote_3
+    snip_set_control_plane_cluster_for_cluster2
+    snip_set_default_network_for_cluster2
+    snip_get_discovery_address
+    snip_create_cluster2_istio_operator_config
+    echo y | snip_install_istioctl_cluster2
 
     echo "Enabling API server access to remote cluster"
-    snip_attach_cluster2_as_a_remote_cluster_of_cluster1_1
+    snip_attach_cluster2_as_remote_cluster
 
     echo "Creating the east-west gateway"
-    snip_install_the_eastwest_gateway_in_cluster2_1
+    snip_install_eastwest_gateway_iop_cluster2
 
     echo "Waiting for the east-west gateway to have an external IP"
-    _verify_like snip_install_the_eastwest_gateway_in_cluster2_3 "$snip_install_the_eastwest_gateway_in_cluster2_3_out"
+    _verify_like snip_wait_eastwest_gateway_cluster2 "$snip_wait_eastwest_gateway_cluster2_out"
 }
 
 time install_istio_on_cluster1_istioctl
 time install_istio_on_cluster2_istioctl
 
 echo "Exposing services via the east-west gateway for both clusters"
-snip_expose_services_in_cluster1_and_cluster2_1
+snip_expose_services
 
 time verify_load_balancing
 
