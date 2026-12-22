@@ -106,7 +106,7 @@ Layer 7 load balancers terminate TLS and are incompatible with `AUTO_PASSTHROUGH
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=install_eastwest_gateway_iop_cluster1 >}}
 $ @samples/multicluster/gen-eastwest-gateway.sh@ \
     --network network1 | \
     istioctl --context="${CTX_CLUSTER1}" install -y -f -
@@ -116,12 +116,20 @@ $ @samples/multicluster/gen-eastwest-gateway.sh@ \
 If the control-plane was installed with a revision, add the `--revision rev` flag to the `gen-eastwest-gateway.sh` command.
 {{< /warning >}}
 
+Wait for the east-west gateway to be assigned an external IP address:
+
+{{< text syntax=bash snip_id=wait_eastwest_gateway_iop_cluster1 >}}
+$ kubectl --context="${CTX_CLUSTER1}" get svc istio-eastwestgateway -n istio-system
+NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
+istio-eastwestgateway   LoadBalancer   10.80.6.124   34.75.71.237   ...       51s
+{{< /text >}}
+
 {{< /tab >}}
 {{< tab name="Helm" category-value="helm" >}}
 
 Install the east-west gateway in `cluster1` using the following Helm command:
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=install_eastwest_gateway_helm_cluster1 >}}
 $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-context "${CTX_CLUSTER1}" --set name=istio-eastwestgateway --set networkGateway=network1
 {{< /text >}}
 
@@ -129,30 +137,110 @@ $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-contex
 If the control-plane was installed with a revision, you must add a `--set revision=<my-revision>` flag to the Helm install command.
 {{< /warning >}}
 
-{{< /tab >}}
-
-{{< /tabset >}}
-
 Wait for the east-west gateway to be assigned an external IP address:
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=wait_eastwest_gateway_helm_cluster1 >}}
 $ kubectl --context="${CTX_CLUSTER1}" get svc istio-eastwestgateway -n istio-system
 NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
 istio-eastwestgateway   LoadBalancer   10.80.6.124   34.75.71.237   ...       51s
 {{< /text >}}
 
+{{< /tab >}}
+{{< tab name="Gateway API" category-value="gtwapi" >}}
+
+The Kubernetes Gateway API CRDs do not come installed by default on most Kubernetes clusters, so
+make sure they are installed in `cluster1` before using the Gateway API:
+
+{{< text syntax=bash snip_id=install_gateway_api_crds_cluster1 >}}
+$ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER1}" &> /dev/null || \
+  { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref={{< k8s_gateway_api_version >}}" | kubectl apply -f - --context="${CTX_CLUSTER1}"; }
+{{< /text >}}
+
+Install the east-west gateway in `cluster1` using the following `Gateway` definition. The
+`topology.istio.io/network` label marks the gateway as a multi-network gateway, and the
+`gateway.istio.io/listener-protocol: auto-passthrough` option makes Istio route that listener by
+SNI, which is what exposes the cluster's services to the other network. The `*.local` hostname
+limits that to services in the cluster:
+
+{{< text syntax="bash yaml" snip_id=install_eastwest_gateway_gtwapi_cluster1 >}}
+$ kubectl apply --context="${CTX_CLUSTER1}" -f - <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eastwestgateway
+  namespace: istio-system
+  labels:
+    topology.istio.io/network: network1
+spec:
+  gatewayClassName: istio
+  listeners:
+  - name: tls-passthrough
+    hostname: "*.local"
+    port: 15443
+    protocol: TLS
+    tls:
+      mode: Passthrough
+      options:
+        gateway.istio.io/listener-protocol: auto-passthrough
+EOF
+{{< /text >}}
+
+{{< warning >}}
+If you are running a revisioned instance of istiod and you don't have a default revision or tag set,
+you may need to add the `istio.io/rev` label to the `Gateway` manifest.
+{{< /warning >}}
+
+Istio automatically deploys the gateway and creates a `Service` for it, named after the `Gateway`
+resource and its gateway class. Wait for that service to be assigned an external IP address:
+
+{{< text syntax=bash snip_id=wait_eastwest_gateway_gtwapi_cluster1 >}}
+$ kubectl --context="${CTX_CLUSTER1}" get svc eastwestgateway-istio -n istio-system
+NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
+eastwestgateway-istio   LoadBalancer   10.80.6.124   34.75.71.237   ...       51s
+{{< /text >}}
+
+{{< /tab >}}
+
+{{< /tabset >}}
+
 ## Expose services in `cluster1`
 
-Since the clusters are on separate networks, we need to expose all services
-(*.local) on the east-west gateway in both clusters. While this gateway is
-public on the Internet, services behind it can only be accessed by services
-with a trusted mTLS certificate and workload ID, just as if they were on the
-same network.
+While the east-west gateway is public on the Internet, services behind it can only be
+accessed by services with a trusted mTLS certificate and workload ID, just as if they
+were on the same network.
 
-{{< text bash >}}
+{{< tabset category-name="east-west-gateway-install-type-cluster-1" >}}
+
+{{< tab name="IstioOperator" category-value="iop" >}}
+
+Since the clusters are on separate networks, we need to expose all services
+(*.local) on the east-west gateway in both clusters.
+
+{{< text syntax=bash snip_id=expose_services_iop_cluster1 >}}
 $ kubectl --context="${CTX_CLUSTER1}" apply -n istio-system -f \
     @samples/multicluster/expose-services.yaml@
 {{< /text >}}
+
+{{< /tab >}}
+{{< tab name="Helm" category-value="helm" >}}
+
+Since the clusters are on separate networks, we need to expose all services
+(*.local) on the east-west gateway in both clusters.
+
+{{< text syntax=bash snip_id=expose_services_helm_cluster1 >}}
+$ kubectl --context="${CTX_CLUSTER1}" apply -n istio-system -f \
+    @samples/multicluster/expose-services.yaml@
+{{< /text >}}
+
+{{< /tab >}}
+{{< tab name="Gateway API" category-value="gtwapi" >}}
+
+Skip this step. The `auto-passthrough` listener you configured on the `Gateway` already exposes the
+cluster's services on the east-west gateway.
+
+{{< /tab >}}
+
+{{< /tabset >}}
 
 ## Set the default network for `cluster2`
 
@@ -223,10 +311,18 @@ to east-west traffic.
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=install_eastwest_gateway_iop_cluster2 >}}
 $ @samples/multicluster/gen-eastwest-gateway.sh@ \
     --network network2 | \
     istioctl --context="${CTX_CLUSTER2}" install -y -f -
+{{< /text >}}
+
+Wait for the east-west gateway to be assigned an external IP address:
+
+{{< text syntax=bash snip_id=wait_eastwest_gateway_iop_cluster2 >}}
+$ kubectl --context="${CTX_CLUSTER2}" get svc istio-eastwestgateway -n istio-system
+NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
+istio-eastwestgateway   LoadBalancer   10.0.12.121   34.122.91.98   ...       51s
 {{< /text >}}
 
 {{< /tab >}}
@@ -234,7 +330,7 @@ $ @samples/multicluster/gen-eastwest-gateway.sh@ \
 
 Install the east-west gateway in `cluster2` using the following Helm command:
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=install_eastwest_gateway_helm_cluster2 >}}
 $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-context "${CTX_CLUSTER2}" --set name=istio-eastwestgateway --set networkGateway=network2
 {{< /text >}}
 
@@ -242,26 +338,94 @@ $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-contex
 If the control-plane was installed with a revision, you must add a `--set revision=<my-revision>` flag to the Helm install command.
 {{< /warning >}}
 
-{{< /tab >}}
-
-{{< /tabset >}}
-
 Wait for the east-west gateway to be assigned an external IP address:
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=wait_eastwest_gateway_helm_cluster2 >}}
 $ kubectl --context="${CTX_CLUSTER2}" get svc istio-eastwestgateway -n istio-system
 NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
 istio-eastwestgateway   LoadBalancer   10.0.12.121   34.122.91.98   ...       51s
 {{< /text >}}
 
+{{< /tab >}}
+{{< tab name="Gateway API" category-value="gtwapi" >}}
+
+As we did with `cluster1` above, make sure the Kubernetes Gateway API CRDs are installed in
+`cluster2`:
+
+{{< text syntax=bash snip_id=install_gateway_api_crds_cluster2 >}}
+$ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER2}" &> /dev/null || \
+  { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref={{< k8s_gateway_api_version >}}" | kubectl apply -f - --context="${CTX_CLUSTER2}"; }
+{{< /text >}}
+
+Then install the east-west gateway using the following `Gateway` definition:
+
+{{< text syntax="bash yaml" snip_id=install_eastwest_gateway_gtwapi_cluster2 >}}
+$ kubectl apply --context="${CTX_CLUSTER2}" -f - <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eastwestgateway
+  namespace: istio-system
+  labels:
+    topology.istio.io/network: network2
+spec:
+  gatewayClassName: istio
+  listeners:
+  - name: tls-passthrough
+    hostname: "*.local"
+    port: 15443
+    protocol: TLS
+    tls:
+      mode: Passthrough
+      options:
+        gateway.istio.io/listener-protocol: auto-passthrough
+EOF
+{{< /text >}}
+
+Wait for the service generated for the gateway to be assigned an external IP address:
+
+{{< text syntax=bash snip_id=wait_eastwest_gateway_gtwapi_cluster2 >}}
+$ kubectl --context="${CTX_CLUSTER2}" get svc eastwestgateway-istio -n istio-system
+NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
+eastwestgateway-istio   LoadBalancer   10.0.12.121   34.122.91.98   ...       51s
+{{< /text >}}
+
+{{< /tab >}}
+
+{{< /tabset >}}
+
 ## Expose services in `cluster2`
+
+{{< tabset category-name="east-west-gateway-install-type-cluster-2" >}}
+
+{{< tab name="IstioOperator" category-value="iop" >}}
 
 As we did with `cluster1` above, expose services via the east-west gateway.
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=expose_services_iop_cluster2 >}}
 $ kubectl --context="${CTX_CLUSTER2}" apply -n istio-system -f \
     @samples/multicluster/expose-services.yaml@
 {{< /text >}}
+
+{{< /tab >}}
+{{< tab name="Helm" category-value="helm" >}}
+
+As we did with `cluster1` above, expose services via the east-west gateway.
+
+{{< text syntax=bash snip_id=expose_services_helm_cluster2 >}}
+$ kubectl --context="${CTX_CLUSTER2}" apply -n istio-system -f \
+    @samples/multicluster/expose-services.yaml@
+{{< /text >}}
+
+{{< /tab >}}
+{{< tab name="Gateway API" category-value="gtwapi" >}}
+
+As with `cluster1` above, skip this step. The `auto-passthrough` listener you configured on the
+`Gateway` already exposes the cluster's services on the east-west gateway.
+
+{{< /tab >}}
+
+{{< /tabset >}}
 
 ## Enable Endpoint Discovery
 
@@ -292,6 +456,14 @@ You can now [verify the installation](/docs/setup/install/multicluster/verify).
 
 ## Cleanup
 
+If you installed the east-west gateways with the Gateway API, delete the `Gateway` resources first.
+If you installed Istio with Helm, also skip the `helm delete istio-eastwestgateway` commands below:
+
+{{< text syntax=bash snip_id=delete_eastwest_gateways_gtwapi >}}
+$ kubectl delete gtw eastwestgateway -n istio-system --context="${CTX_CLUSTER1}"
+$ kubectl delete gtw eastwestgateway -n istio-system --context="${CTX_CLUSTER2}"
+{{< /text >}}
+
 Uninstall Istio from both `cluster1` and `cluster2` using the same mechanism you installed Istio with (istioctl or Helm).
 
 {{< tabset category-name="multicluster-uninstall-type-cluster-1" >}}
@@ -318,7 +490,7 @@ $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 
 Delete Istio Helm installation from `cluster1`:
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=cleanup_helm_cluster1 >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER1}"
 $ helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER1}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
@@ -326,13 +498,13 @@ $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
 
 Delete the `istio-system` namespace from `cluster1`:
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=delete_istio_system_cluster1 >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
 Delete Istio Helm installation from `cluster2`:
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=cleanup_helm_cluster2 >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER2}"
 $ helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER2}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
@@ -340,7 +512,7 @@ $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
 
 Delete the `istio-system` namespace from `cluster2`:
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=delete_istio_system_cluster2 >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 {{< /text >}}
 
@@ -357,3 +529,11 @@ $ kubectl get crd -oname --context "${CTX_CLUSTER2}" | grep --color=never 'istio
 {{< /tab >}}
 
 {{< /tabset >}}
+
+(Optional) If you installed the Kubernetes Gateway API CRDs for this guide and no longer need them,
+delete them as well:
+
+{{< text syntax=bash snip_id=delete_gateway_api_crds >}}
+$ kubectl get crd -oname --context "${CTX_CLUSTER1}" | grep --color=never 'gateway.networking.k8s.io' | xargs kubectl delete --context "${CTX_CLUSTER1}"
+$ kubectl get crd -oname --context "${CTX_CLUSTER2}" | grep --color=never 'gateway.networking.k8s.io' | xargs kubectl delete --context "${CTX_CLUSTER2}"
+{{< /text >}}
