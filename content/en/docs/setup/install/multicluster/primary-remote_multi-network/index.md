@@ -198,7 +198,7 @@ make sure they are installed in `cluster1` before using the Gateway API. They ar
 `cluster2`:
 
 {{< text syntax=bash snip_id=install_gateway_api_crds_cluster1 >}}
-$ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER1}" &> /dev/null || \
+$ kubectl get crd tlsroutes.gateway.networking.k8s.io --context="${CTX_CLUSTER1}" &> /dev/null || \
   { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref={{< k8s_gateway_api_version >}}" | kubectl apply -f - --context="${CTX_CLUSTER1}"; }
 {{< /text >}}
 

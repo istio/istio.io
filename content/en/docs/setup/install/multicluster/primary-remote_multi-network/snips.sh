@@ -81,7 +81,7 @@ sed 's/{{.Revision}}/rev/g' samples/multicluster/expose-istiod-rev.yaml.tmpl | k
 }
 
 snip_install_gateway_api_crds_cluster1() {
-kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER1}" &> /dev/null || \
+kubectl get crd tlsroutes.gateway.networking.k8s.io --context="${CTX_CLUSTER1}" &> /dev/null || \
   { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref=v1.7.0" | kubectl apply -f - --context="${CTX_CLUSTER1}"; }
 }
 
