@@ -48,7 +48,7 @@ Sin un waypoint instalado, solo puedes usar [políticas de seguridad de capa 4](
 
 ### Consideraciones para las políticas de autorización {#considerations}
 
-En el modo ambient, las políticas de autorización pueden ser *dirigidas* (para la aplicación de ztunnel) o *adjuntas* (para la aplicación de waypoint). Para que una política de autorización se adjunte a un waypoint, debe tener un `targetRef` que haga referencia al waypoint, o a un Servicio que use ese waypoint.
+En el modo ambient, las políticas de autorización pueden ser *dirigidas* (para la aplicación de ztunnel) o *adjuntas* (para la aplicación de waypoint). Para que las aplique el waypoint, usa `targetRefs` para adjuntar las políticas a recursos compatibles, como el `Gateway` que define el waypoint o un `Service` que use ese waypoint. Con la autorización experimental de HTTPRoute habilitada, también puedes [adjuntar una política a un HTTPRoute](#attach-to-an-httproute).
 
 El ztunnel no puede aplicar políticas L7. Si una política con reglas que coinciden con los atributos L7 se dirige con un selector de carga de trabajo (en lugar de adjuntarse con un `targetRef`), de modo que la aplique un ztunnel, fallará de forma segura al convertirse en una política de `DENEGACIÓN`.
 
@@ -72,7 +72,7 @@ Las configuraciones de extensión se consideran políticas según la definición
 
 ## Alcance de rutas o políticas
 
-Una ruta o política puede tener un alcance para aplicarse a todo el tráfico que atraviesa un proxy de waypoint, o solo a servicios específicos.
+Una ruta o política puede tener un alcance para aplicarse a todo el tráfico que atraviesa un proxy de waypoint, o solo a servicios específicos. Una política de autorización también puede limitarse a las solicitudes que coinciden con un `HTTPRoute` específico.
 
 ### Adjuntar a todo el proxy de waypoint
 
@@ -128,3 +128,69 @@ spec:
       port: 9080
       weight: 10
 {{< /text >}}
+
+### Adjuntar a un HTTPRoute {#attach-to-an-httproute}
+
+{{< warning >}}
+La autorización dirigida a HTTPRoutes es experimental y requiere `ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true` en `istiod`. Usa una versión del control plane que admita esta característica para los waypoints y habilítala en cada revisión que gestione los waypoints afectados antes de aplicar estas políticas.
+{{< /warning >}}
+
+Para autorizar las solicitudes que coinciden con una ruta concreta, establece `kind: HTTPRoute` y `group: gateway.networking.k8s.io` en los `targetRefs` de la política de autorización. La política y la ruta deben estar en el mismo namespace. Por ahora solo se admiten las acciones `ALLOW` y `DENY`, y una política dirigida a HTTPRoutes no puede dirigirse también a recursos de otros tipos.
+
+La ruta debe estar adjunta a un recurso padre compatible y debe procesarla un waypoint. Por ejemplo, la ruta `reviews` de arriba se adjunta al Service `reviews`; ese Service debe usar un waypoint. Adjuntar una política de autorización a una ruta no despliega un waypoint ni inscribe un Service.
+
+La siguiente política permite las solicitudes de la `ServiceAccount` `productpage` del namespace `default` cuando coinciden con el HTTPRoute `reviews`:
+
+{{< text yaml >}}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: reviews-route
+  namespace: default
+spec:
+  targetRefs:
+  - kind: HTTPRoute
+    group: gateway.networking.k8s.io
+    name: reviews
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        serviceAccounts: ["default/productpage"]
+{{< /text >}}
+
+Si no hay otras políticas `ALLOW` aplicables, se deniegan las solicitudes de otras `ServiceAccount` que coinciden con esta ruta. Esta política no afecta a las solicitudes que no coinciden con esta ruta.
+
+La política se adjunta a todo el HTTPRoute de destino, no a una regla de coincidencia ni a un backend individual. Sus `spec.rules` limitan además qué solicitudes coinciden con la acción de la política, por ejemplo por método HTTP o por path. En este ejemplo, la regla `ALLOW` se aplica tanto si la ruta selecciona `reviews-v1` como `reviews-v2`. Si la ruta está adjunta a varios recursos padre compatibles, la política sigue a la ruta; no se limita a un solo recurso padre.
+
+#### Combinar políticas de ruta con políticas de servicio y de waypoint {#combine-route-policies-with-service-and-waypoint-policies}
+
+Las políticas de ruta usan la misma semántica aditiva de autorización que las demás políticas de autorización de Istio:
+
+* Una política `DENY` que coincide deniega la solicitud, tanto si está adjunta a la ruta como si se aplica a la solicitud de otra forma.
+* Si existe alguna política `ALLOW` aplicable, basta con coincidir con cualquiera de ellas para superar la comprobación `ALLOW`. Las políticas `ALLOW` a nivel de ruta se combinan con las políticas `ALLOW` aplicables a nivel de servicio y de waypoint; no se comprueban como un requisito adicional.
+* Si no existe ninguna política `ALLOW` aplicable, la solicitud supera la comprobación `ALLOW`. La autorización `CUSTOM` existente se sigue aplicando.
+
+Por ejemplo, la política `view-only` de todo el waypoint que se muestra arriba permite las solicitudes `GET` de los namespaces `default` e `istio-system`. Agregar la política `reviews-route` **no** restringe esas solicitudes a la `ServiceAccount` `productpage`. En cambio, permite además que esa `ServiceAccount` use otros métodos en la ruta `reviews`, salvo que una política aplicable los deniegue.
+
+Para denegar las solicitudes `POST` en esta ruta incluso cuando otra política `ALLOW` las permite, adjunta una política `DENY` aparte:
+
+{{< text yaml >}}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: reviews-route-deny-post
+  namespace: default
+spec:
+  targetRefs:
+  - kind: HTTPRoute
+    group: gateway.networking.k8s.io
+    name: reviews
+  action: DENY
+  rules:
+  - to:
+    - operation:
+        methods: ["POST"]
+{{< /text >}}
+
+Las políticas dirigidas a rutas no protegen otras rutas ni el tráfico que elude el waypoint. Usa políticas con alcance de servicio o de waypoint como base que se aplique a todas las rutas, y [exige que el tráfico atraviese el waypoint](/es/docs/ambient/usage/waypoint/#require-waypoint) cuando apliques control de acceso de capa 7.
