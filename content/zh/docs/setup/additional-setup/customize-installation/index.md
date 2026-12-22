@@ -141,7 +141,7 @@ $ istioctl install -f samples/operator/pilot-k8s.yaml
 [Helm API](https://archive.istio.io/v1.4/docs/reference/config/installation-options/)
 保留了一个透传接口。
 
-下面的 YAML 文件通过 Helm API 来配置 global 和 Pilot 的设置：
+下面的 YAML 文件通过 Helm API 配置 Pilot 的链路追踪采样率：
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -150,8 +150,6 @@ spec:
   values:
     pilot:
       traceSampling: 0.1 # override from 1.0
-    global:
-      monitoringPort: 15014
 {{< /text >}}
 
 诸如 Kubernetes 资源、命名空间和开关设置等参数暂时并存在 Helm 和 `IstioOperator` API 中。
@@ -200,7 +198,11 @@ spec:
 {{< /text >}}
 
 注意：Helm 的值（`spec.values.gateways.istio-ingressgateway/egressgateway`）被所有的入/出站网关共享。
-如果必须为每个网关定制这些选项，建议您使用一个独立的 IstioOperator CR 来生成用户网关的清单，并和 Istio 主安装清单隔离。
+如果必须为每个网关定制这些选项，建议使用一个独立的 IstioOperator CR
+生成用户网关的清单，并使其与 Istio 主安装清单隔离。
+
+例如，要仅为 `ilb-gateway` 将 Envoy 日志级别设置为 `error`，
+请使用 `empty` 配置文件为此网关生成独立的清单。
 
 {{< text yaml >}}
 apiVersion: install.istio.io/v1alpha1
@@ -214,9 +216,9 @@ spec:
         enabled: true
         # Copy settings from istio-ingressgateway as needed.
   values:
-    gateways:
-      istio-ingressgateway:
-        debug: error
+    global:
+      proxy:
+        logLevel: error
 {{< /text >}}
 
 ## 高级安装定制 {#advanced-install-customization}
