@@ -132,14 +132,14 @@ spec:
 ### Adjuntar a un HTTPRoute {#attach-to-an-httproute}
 
 {{< warning >}}
-La autorización dirigida a HTTPRoutes es experimental y requiere `ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true` en `istiod`. Usa una versión del control plane que admita esta característica para waypoints, y habilítala en cada revisión que gestione los waypoints afectados antes de aplicar estas políticas.
+La autorización dirigida a HTTPRoutes es experimental y requiere `ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true` en `istiod`. Usa una versión del control plane que admita esta característica para los waypoints y habilítala en cada revisión que gestione los waypoints afectados antes de aplicar estas políticas.
 {{< /warning >}}
 
 Para autorizar las solicitudes que coinciden con una ruta concreta, establece `kind: HTTPRoute` y `group: gateway.networking.k8s.io` en los `targetRefs` de la política de autorización. La política y la ruta deben estar en el mismo namespace. Por ahora solo se admiten las acciones `ALLOW` y `DENY`, y una política dirigida a HTTPRoutes no puede dirigirse también a recursos de otros tipos.
 
-La ruta debe estar adjunta a un recurso padre compatible y debe procesarla un waypoint. Por ejemplo, la ruta `reviews` de arriba se adjunta al Service `reviews`; ese Service debe estar inscrito para usar un waypoint. Adjuntar una política de autorización a una ruta no despliega un waypoint ni inscribe un Service.
+La ruta debe estar adjunta a un recurso padre compatible y debe procesarla un waypoint. Por ejemplo, la ruta `reviews` de arriba se adjunta al Service `reviews`; ese Service debe usar un waypoint. Adjuntar una política de autorización a una ruta no despliega un waypoint ni inscribe un Service.
 
-La siguiente política permite las solicitudes de la service account `productpage` del namespace `default` cuando coinciden con el HTTPRoute `reviews`:
+La siguiente política permite las solicitudes de la `ServiceAccount` `productpage` del namespace `default` cuando coinciden con el HTTPRoute `reviews`:
 
 {{< text yaml >}}
 apiVersion: security.istio.io/v1
@@ -159,7 +159,7 @@ spec:
         serviceAccounts: ["default/productpage"]
 {{< /text >}}
 
-Si no hay otras políticas `ALLOW` aplicables, se deniegan las solicitudes de otras service accounts que coinciden con esta ruta. Esta política no afecta a las solicitudes que no coinciden con esta ruta.
+Si no hay otras políticas `ALLOW` aplicables, se deniegan las solicitudes de otras `ServiceAccount` que coinciden con esta ruta. Esta política no afecta a las solicitudes que no coinciden con esta ruta.
 
 La política se adjunta a todo el HTTPRoute de destino, no a una regla de coincidencia ni a un backend individual. Sus `spec.rules` limitan además qué solicitudes coinciden con la acción de la política, por ejemplo por método HTTP o por path. En este ejemplo, la regla `ALLOW` se aplica tanto si la ruta selecciona `reviews-v1` como `reviews-v2`. Si la ruta está adjunta a varios recursos padre compatibles, la política sigue a la ruta; no se limita a un solo recurso padre.
 
@@ -171,7 +171,7 @@ Las políticas de ruta usan la misma semántica aditiva de autorización que las
 * Si existe alguna política `ALLOW` aplicable, basta con coincidir con cualquiera de ellas para superar la comprobación `ALLOW`. Las políticas `ALLOW` a nivel de ruta se combinan con las políticas `ALLOW` aplicables a nivel de servicio y de waypoint; no se comprueban como un requisito adicional.
 * Si no existe ninguna política `ALLOW` aplicable, la solicitud supera la comprobación `ALLOW`. La autorización `CUSTOM` existente se sigue aplicando.
 
-Por ejemplo, la política `view-only` de todo el waypoint que se muestra arriba permite las solicitudes `GET` de los namespaces `default` e `istio-system`. Agregar la política `reviews-route` **no** restringe esas solicitudes a la service account `productpage`. En cambio, permite además que esa service account use otros métodos en la ruta `reviews`, salvo que una política aplicable los deniegue.
+Por ejemplo, la política `view-only` de todo el waypoint que se muestra arriba permite las solicitudes `GET` de los namespaces `default` e `istio-system`. Agregar la política `reviews-route` **no** restringe esas solicitudes a la `ServiceAccount` `productpage`. En cambio, permite además que esa `ServiceAccount` use otros métodos en la ruta `reviews`, salvo que una política aplicable los deniegue.
 
 Para denegar las solicitudes `POST` en esta ruta incluso cuando otra política `ALLOW` las permite, adjunta una política `DENY` aparte:
 
