@@ -11,7 +11,7 @@ owner: istio/wg-environments-maintainers
 test: no
 ---
 
-This page was last updated September 20, 2021.
+This page was last updated December 19, 2026.
 
 {{< boilerplate untested-document >}}
 
@@ -84,7 +84,10 @@ $ kubectl get nodes
 {{< /text >}}
 
 You can now install Istio using [`istioctl`](../../install/istioctl/),
-[Helm](../../install/helm/), or manually.
+[Helm](../../install/helm/), or manually. On OKE you can also deploy Istio
+as a [cluster add-on][ADDON] managed by Oracle, instead of installing it
+yourself. The add-on needs an enhanced cluster and is not supported on
+virtual node pools.
 
 [CREATE]: https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengcreatingclusterusingoke.htm
 [API]: https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengcreatingclusterusingoke_topic-Using_the_API.htm
@@ -96,3 +99,4 @@ You can now install Istio using [`istioctl`](../../install/istioctl/),
 [CONCEPTS]: https://docs.oracle.com/en-us/iaas/Content/GSG/Concepts/concepts.htm
 [BASTION]: https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengdownloadkubeconfigfile.htm#localdownload
 [CONSOLE]: https://docs.oracle.com/en-us/iaas/Content/GSG/Concepts/console.htm
+[ADDON]: https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengistio-cluster-add-on.htm
