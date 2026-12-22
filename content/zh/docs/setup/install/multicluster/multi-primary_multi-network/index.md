@@ -104,7 +104,7 @@ $ helm install istiod istio/istiod -n istio-system --kube-context "${CTX_CLUSTER
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=install_eastwest_gateway_iop_cluster1 >}}
 $ @samples/multicluster/gen-eastwest-gateway.sh@ \
     --network network1 | \
     istioctl --context="${CTX_CLUSTER1}" install -y -f -
@@ -115,12 +115,20 @@ $ @samples/multicluster/gen-eastwest-gateway.sh@ \
 `--revision rev` 标志。
 {{< /warning >}}
 
+等待东西向网关被分配外部 IP 地址：
+
+{{< text syntax=bash snip_id=wait_eastwest_gateway_iop_cluster1 >}}
+$ kubectl --context="${CTX_CLUSTER1}" get svc istio-eastwestgateway -n istio-system
+NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
+istio-eastwestgateway   LoadBalancer   10.80.6.124   34.75.71.237   ...       51s
+{{< /text >}}
+
 {{< /tab >}}
 {{< tab name="Helm" category-value="helm" >}}
 
 使用以下 Helm 命令在 `cluster1` 中安装东西网关：
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=install_eastwest_gateway_helm_cluster1 >}}
 $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-context "${CTX_CLUSTER1}" --set name=istio-eastwestgateway --set networkGateway=network1
 {{< /text >}}
 
@@ -129,28 +137,106 @@ $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-contex
 `--set revision=<my-revision>` 标志。
 {{< /warning >}}
 
-{{< /tab >}}
-
-{{< /tabset >}}
-
 等待东西向网关被分配外部 IP 地址：
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=wait_eastwest_gateway_helm_cluster1 >}}
 $ kubectl --context="${CTX_CLUSTER1}" get svc istio-eastwestgateway -n istio-system
 NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
 istio-eastwestgateway   LoadBalancer   10.80.6.124   34.75.71.237   ...       51s
 {{< /text >}}
 
+{{< /tab >}}
+{{< tab name="Gateway API" category-value="gtwapi" >}}
+
+大多数 Kubernetes 集群默认不会安装 Kubernetes Gateway API CRD，
+因此在使用 Gateway API 之前，请确保已在 `cluster1` 中安装这些 CRD：
+
+{{< text syntax=bash snip_id=install_gateway_api_crds_cluster1 >}}
+$ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER1}" &> /dev/null || \
+  { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref={{< k8s_gateway_api_version >}}" | kubectl apply -f - --context="${CTX_CLUSTER1}"; }
+{{< /text >}}
+
+使用以下 `Gateway` 定义在 `cluster1` 中安装东西向网关。
+`topology.istio.io/network` 标签将该网关标记为多网络网关，
+`gateway.istio.io/listener-protocol: auto-passthrough` 选项会让 Istio 按 SNI
+路由该监听器，从而将集群服务暴露给其他网络。
+`*.local` 主机名将范围限制为集群中的服务：
+
+{{< text syntax="bash yaml" snip_id=install_eastwest_gateway_gtwapi_cluster1 >}}
+$ kubectl apply --context="${CTX_CLUSTER1}" -f - <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eastwestgateway
+  namespace: istio-system
+  labels:
+    topology.istio.io/network: network1
+spec:
+  gatewayClassName: istio
+  listeners:
+  - name: tls-passthrough
+    hostname: "*.local"
+    port: 15443
+    protocol: TLS
+    tls:
+      mode: Passthrough
+      options:
+        gateway.istio.io/listener-protocol: auto-passthrough
+EOF
+{{< /text >}}
+
+{{< warning >}}
+如果您运行的是带修订版本的 istiod 实例，并且没有设置默认修订版本或标签，
+则可能需要在 `Gateway` 清单中添加 `istio.io/rev` 标签。
+{{< /warning >}}
+
+Istio 会自动部署该网关，并创建一个以 `Gateway` 资源及其网关类命名的 `Service`。
+等待该 Service 被分配外部 IP 地址：
+
+{{< text syntax=bash snip_id=wait_eastwest_gateway_gtwapi_cluster1 >}}
+$ kubectl --context="${CTX_CLUSTER1}" get svc eastwestgateway-istio -n istio-system
+NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
+eastwestgateway-istio   LoadBalancer   10.80.6.124   34.75.71.237   ...       51s
+{{< /text >}}
+
+{{< /tab >}}
+
+{{< /tabset >}}
+
 ## 开放 `cluster1` 中的服务 {#expose-services-in-cluster1}
 
-因为集群位于不同的网络中，所以我们需要在两个集群东西向网关上开放所有服务（*.local）。
 虽然此网关在互联网上是公开的，但它背后的服务只能被拥有可信 mTLS 证书、工作负载 ID 的服务访问，
 就像它们处于同一网络一样。
 
-{{< text bash >}}
+{{< tabset category-name="east-west-gateway-install-type-cluster-1" >}}
+
+{{< tab name="IstioOperator" category-value="iop" >}}
+
+因为集群位于不同的网络中，所以需要在两个集群的东西向网关上开放所有服务（`*.local`）。
+
+{{< text syntax=bash snip_id=expose_services_iop_cluster1 >}}
 $ kubectl --context="${CTX_CLUSTER1}" apply -n istio-system -f \
     @samples/multicluster/expose-services.yaml@
 {{< /text >}}
+
+{{< /tab >}}
+{{< tab name="Helm" category-value="helm" >}}
+
+因为集群位于不同的网络中，所以需要在两个集群的东西向网关上开放所有服务（`*.local`）。
+
+{{< text syntax=bash snip_id=expose_services_helm_cluster1 >}}
+$ kubectl --context="${CTX_CLUSTER1}" apply -n istio-system -f \
+    @samples/multicluster/expose-services.yaml@
+{{< /text >}}
+
+{{< /tab >}}
+{{< tab name="Gateway API" category-value="gtwapi" >}}
+
+跳过此步骤。您在 `Gateway` 上配置的 `auto-passthrough` 监听器已经通过东西向网关开放了集群服务。
+
+{{< /tab >}}
+
+{{< /tabset >}}
 
 ## 为 `cluster2` 设置缺省网络 {#set-the-default-network-for-cluster2}
 
@@ -220,10 +306,18 @@ $ helm install istiod istio/istiod -n istio-system --kube-context "${CTX_CLUSTER
 
 {{< tab name="IstioOperator" category-value="iop" >}}
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=install_eastwest_gateway_iop_cluster2 >}}
 $ @samples/multicluster/gen-eastwest-gateway.sh@ \
     --network network2 | \
     istioctl --context="${CTX_CLUSTER2}" install -y -f -
+{{< /text >}}
+
+等待东西向网关被分配外部 IP 地址：
+
+{{< text syntax=bash snip_id=wait_eastwest_gateway_iop_cluster2 >}}
+$ kubectl --context="${CTX_CLUSTER2}" get svc istio-eastwestgateway -n istio-system
+NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
+istio-eastwestgateway   LoadBalancer   10.0.12.121   34.122.91.98   ...       51s
 {{< /text >}}
 
 {{< /tab >}}
@@ -231,7 +325,7 @@ $ @samples/multicluster/gen-eastwest-gateway.sh@ \
 
 使用以下 Helm 命令在 `cluster2` 中安装东西网关：
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=install_eastwest_gateway_helm_cluster2 >}}
 $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-context "${CTX_CLUSTER2}" --set name=istio-eastwestgateway --set networkGateway=network2
 {{< /text >}}
 
@@ -240,26 +334,93 @@ $ helm install istio-eastwestgateway istio/gateway -n istio-system --kube-contex
 `--set revision=<my-revision>` 标志。
 {{< /warning >}}
 
-{{< /tab >}}
-
-{{< /tabset >}}
-
 等待东西向网关被分配外部 IP 地址：
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=wait_eastwest_gateway_helm_cluster2 >}}
 $ kubectl --context="${CTX_CLUSTER2}" get svc istio-eastwestgateway -n istio-system
 NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
 istio-eastwestgateway   LoadBalancer   10.0.12.121   34.122.91.98   ...       51s
 {{< /text >}}
 
+{{< /tab >}}
+{{< tab name="Gateway API" category-value="gtwapi" >}}
+
+与上面的 `cluster1` 相同，请确保已在 `cluster2` 中安装 Kubernetes Gateway API CRD：
+
+{{< text syntax=bash snip_id=install_gateway_api_crds_cluster2 >}}
+$ kubectl get crd gateways.gateway.networking.k8s.io --context="${CTX_CLUSTER2}" &> /dev/null || \
+  { kubectl kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref={{< k8s_gateway_api_version >}}" | kubectl apply -f - --context="${CTX_CLUSTER2}"; }
+{{< /text >}}
+
+然后，使用以下 `Gateway` 定义安装东西向网关：
+
+{{< text syntax="bash yaml" snip_id=install_eastwest_gateway_gtwapi_cluster2 >}}
+$ kubectl apply --context="${CTX_CLUSTER2}" -f - <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eastwestgateway
+  namespace: istio-system
+  labels:
+    topology.istio.io/network: network2
+spec:
+  gatewayClassName: istio
+  listeners:
+  - name: tls-passthrough
+    hostname: "*.local"
+    port: 15443
+    protocol: TLS
+    tls:
+      mode: Passthrough
+      options:
+        gateway.istio.io/listener-protocol: auto-passthrough
+EOF
+{{< /text >}}
+
+等待为网关生成的 Service 被分配外部 IP 地址：
+
+{{< text syntax=bash snip_id=wait_eastwest_gateway_gtwapi_cluster2 >}}
+$ kubectl --context="${CTX_CLUSTER2}" get svc eastwestgateway-istio -n istio-system
+NAME                    TYPE           CLUSTER-IP    EXTERNAL-IP    PORT(S)   AGE
+eastwestgateway-istio   LoadBalancer   10.0.12.121   34.122.91.98   ...       51s
+{{< /text >}}
+
+{{< /tab >}}
+
+{{< /tabset >}}
+
 ## 开放 `cluster2` 中的服务 {#expose-services-in-cluster2}
+
+{{< tabset category-name="east-west-gateway-install-type-cluster-2" >}}
+
+{{< tab name="IstioOperator" category-value="iop" >}}
 
 仿照上面 `cluster1` 的操作，通过东西向网关开放服务。
 
-{{< text bash >}}
+{{< text syntax=bash snip_id=expose_services_iop_cluster2 >}}
 $ kubectl --context="${CTX_CLUSTER2}" apply -n istio-system -f \
     @samples/multicluster/expose-services.yaml@
 {{< /text >}}
+
+{{< /tab >}}
+{{< tab name="Helm" category-value="helm" >}}
+
+仿照上面 `cluster1` 的操作，通过东西向网关开放服务。
+
+{{< text syntax=bash snip_id=expose_services_helm_cluster2 >}}
+$ kubectl --context="${CTX_CLUSTER2}" apply -n istio-system -f \
+    @samples/multicluster/expose-services.yaml@
+{{< /text >}}
+
+{{< /tab >}}
+{{< tab name="Gateway API" category-value="gtwapi" >}}
+
+与上面的 `cluster1` 相同，跳过此步骤。您在 `Gateway` 上配置的
+`auto-passthrough` 监听器已经通过东西向网关开放了集群服务。
+
+{{< /tab >}}
+
+{{< /tabset >}}
 
 ## 启用端点发现 {#enable-endpoint-discovery}
 
@@ -289,6 +450,14 @@ $ istioctl create-remote-secret \
 
 ## 清理 {#cleanup}
 
+如果使用 Gateway API 安装了东西向网关，请先删除 `Gateway` 资源。
+如果使用 Helm 安装 Istio，也请跳过下面的 `helm delete istio-eastwestgateway` 命令：
+
+{{< text syntax=bash snip_id=delete_eastwest_gateways_gtwapi >}}
+$ kubectl delete gtw eastwestgateway -n istio-system --context="${CTX_CLUSTER1}"
+$ kubectl delete gtw eastwestgateway -n istio-system --context="${CTX_CLUSTER2}"
+{{< /text >}}
+
 使用与安装 Istio 相同的机制（istioctl 或 Helm）从
 `cluster1` 和 `cluster2` 中卸载 Istio。
 
@@ -316,7 +485,7 @@ $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 
 从 `cluster1` 中删除 Istio Helm 安装：
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=cleanup_helm_cluster1 >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER1}"
 $ helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER1}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
@@ -324,13 +493,13 @@ $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER1}"
 
 从 `cluster1` 中删除 `istio-system` 命名空间：
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=delete_istio_system_cluster1 >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER1}"
 {{< /text >}}
 
 从 `cluster2` 中删除 Istio Helm 安装：
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=cleanup_helm_cluster2 >}}
 $ helm delete istiod -n istio-system --kube-context "${CTX_CLUSTER2}"
 $ helm delete istio-eastwestgateway -n istio-system --kube-context "${CTX_CLUSTER2}"
 $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
@@ -338,7 +507,7 @@ $ helm delete istio-base -n istio-system --kube-context "${CTX_CLUSTER2}"
 
 从 `cluster2` 中删除 `istio-system` 命名空间：
 
-{{< text syntax=bash >}}
+{{< text syntax=bash snip_id=delete_istio_system_cluster2 >}}
 $ kubectl delete ns istio-system --context="${CTX_CLUSTER2}"
 {{< /text >}}
 
@@ -355,3 +524,11 @@ $ kubectl get crd -oname --context "${CTX_CLUSTER2}" | grep --color=never 'istio
 {{< /tab >}}
 
 {{< /tabset >}}
+
+（可选）如果您为本指南安装了 Kubernetes Gateway API CRD，并且不再需要这些 CRD，
+请将其一并删除：
+
+{{< text syntax=bash snip_id=delete_gateway_api_crds >}}
+$ kubectl get crd -oname --context "${CTX_CLUSTER1}" | grep --color=never 'gateway.networking.k8s.io' | xargs kubectl delete --context "${CTX_CLUSTER1}"
+$ kubectl get crd -oname --context "${CTX_CLUSTER2}" | grep --color=never 'gateway.networking.k8s.io' | xargs kubectl delete --context "${CTX_CLUSTER2}"
+{{< /text >}}
