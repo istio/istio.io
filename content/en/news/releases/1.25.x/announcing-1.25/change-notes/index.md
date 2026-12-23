@@ -18,6 +18,8 @@ These notices describe functionality that will be removed in a future release ac
   [DNS auto-allocation controller](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation).
   To keep legacy sidecar IP allocation in Istio 1.25, set `PILOT_ENABLE_IP_AUTOALLOCATE=false` in istiod
   and keep `ISTIO_META_DNS_AUTO_ALLOCATE=true` in the proxy metadata.
+  This is a mesh-wide setting: disabling it also disables status-based IP auto-allocation for ambient workloads
+  and waypoints.
   To use the status-based controller, keep `PILOT_ENABLE_IP_AUTOALLOCATE=true` (the default) and remove
   `ISTIO_META_DNS_AUTO_ALLOCATE` from the proxy metadata.
   ([Issue #53596](https://github.com/istio/istio/issues/53596))
