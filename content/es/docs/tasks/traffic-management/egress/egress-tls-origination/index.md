@@ -1,6 +1,6 @@
 ---
 title: TLS origination para el tráfico de salida
-description: Describe cómo configurar Istio para realizar la TLS origination del tráfico hacia servicios externos.
+description: Describe cómo configurar Istio para hacer TLS origination del tráfico hacia servicios externos.
 keywords: [traffic-management,egress]
 weight: 20
 owner: istio/wg-networking-maintainers
@@ -13,7 +13,7 @@ La tarea [Acceso a servicios externos](/es/docs/tasks/traffic-management/egress/
 pueden acceder a servicios HTTP y HTTPS externos, es decir, fuera del service mesh. Como se describe
 en esa tarea, se usa un [`ServiceEntry`](/es/docs/reference/config/networking/service-entry/) para configurar Istio
 de modo que acceda a servicios externos de forma controlada.
-Este ejemplo muestra cómo configurar Istio para realizar la {{< gloss >}}TLS origination{{< /gloss >}}
+Este ejemplo muestra cómo configurar Istio para hacer {{< gloss >}}TLS origination{{< /gloss >}}
 del tráfico hacia un servicio externo. Istio abrirá conexiones HTTPS hacia el servicio externo mientras que el tráfico
 original es HTTP.
 
@@ -110,7 +110,7 @@ Si un atacante intercepta la comunicación entre tu aplicación y `edition.cnn.c
 sabría qué temas específicos de `edition.cnn.com` obtuvo la aplicación.
 Por razones de privacidad, quizás quieras evitar que se revele esa información.
 
-Ambos problemas se pueden resolver configurando Istio para que realice la TLS origination.
+Ambos problemas se pueden resolver configurando Istio para que haga TLS origination.
 
 ## TLS origination para el tráfico de salida {#tls-origination-for-egress-traffic}
 
@@ -137,7 +137,7 @@ Ambos problemas se pueden resolver configurando Istio para que realice la TLS or
     EOF
     {{< /text >}}
 
-1.  Agrega una política para realizar la TLS origination:
+1.  Agrega una política para hacer TLS origination:
 
     {{< tabset category-name="tls-origination" >}}
 
@@ -160,7 +160,7 @@ Ambos problemas se pueden resolver configurando Istio para que realice la TLS or
     EOF
     {{< /text >}}
 
-    La `DestinationRule` anterior realizará la TLS origination de las solicitudes HTTP en el puerto 80 y el `ServiceEntry`
+    La `DestinationRule` anterior hará TLS origination de las solicitudes HTTP en el puerto 80 y el `ServiceEntry`
     luego redirigirá las solicitudes del puerto 80 al puerto de destino 443.
 
     {{< /tab >}}
@@ -185,7 +185,7 @@ Ambos problemas se pueden resolver configurando Istio para que realice la TLS or
     EOF
     {{< /text >}}
 
-    La `BackendTLSPolicy` anterior realizará la TLS origination de las solicitudes HTTP en el puerto `http` y el `ServiceEntry`
+    La `BackendTLSPolicy` anterior hará TLS origination de las solicitudes HTTP en el puerto `http` y el `ServiceEntry`
     luego redirigirá las solicitudes del puerto 80 al puerto de destino 443.
 
     {{< /tab >}}
@@ -200,14 +200,14 @@ Ambos problemas se pueden resolver configurando Istio para que realice la TLS or
     ...
     {{< /text >}}
 
-    Esta vez recibes _200 OK_ como primera y única respuesta. Istio realizó la TLS origination para _curl_, así que
+    Esta vez recibes _200 OK_ como primera y única respuesta. Istio hizo TLS origination para _curl_, así que
     la solicitud HTTP original se reenvió a `edition.cnn.com` como HTTPS. El servidor devolvió el contenido directamente,
     sin necesidad de redirección. Eliminaste el doble viaje de ida y vuelta entre el cliente y el servidor, y la
     solicitud salió del mesh cifrada, sin revelar que tu aplicación obtuvo la sección _politics_
     de `edition.cnn.com`.
 
     Ten en cuenta que usaste el mismo comando que en la sección anterior. En las aplicaciones que acceden a servicios externos
-    de forma programática, no hace falta cambiar el código. Obtienes los beneficios de la TLS origination configurando Istio,
+    de forma programática, no hace falta cambiar el código. Obtienes los beneficios de hacer TLS origination con solo configurar Istio,
     sin cambiar una sola línea de código.
 
 1.  Ten en cuenta que las aplicaciones que usaban HTTPS para acceder al servicio externo siguen funcionando como antes:
@@ -224,7 +224,7 @@ Como el tráfico entre el pod de la aplicación y el proxy sidecar en el host lo
 un atacante capaz de penetrar en el nodo de tu aplicación aún podría ver la comunicación sin cifrar
 en la red local del nodo. En algunos entornos, un requisito de seguridad estricto
 podría establecer que todo el tráfico debe estar cifrado, incluso en la red local de los nodos.
-Con un requisito tan estricto, las aplicaciones deberían usar solo HTTPS (TLS). La TLS origination descrita en este
+Con un requisito tan estricto, las aplicaciones deberían usar solo HTTPS (TLS). Hacer TLS origination como en este
 ejemplo no sería suficiente.
 
 Ten en cuenta también que, incluso con HTTPS originado por la aplicación, un atacante podría saber que se están enviando solicitudes a `edition.cnn.com`
@@ -260,15 +260,15 @@ $ kubectl delete backendtlspolicy edition-cnn-com
 
 ## TLS origination con TLS mutuo para el tráfico de salida {#mutual-tls-origination-for-egress-traffic}
 
-Esta sección describe cómo configurar un sidecar para realizar la TLS origination hacia un servicio externo, esta vez usando un
+Esta sección describe cómo configurar un sidecar para hacer TLS origination hacia un servicio externo, esta vez usando un
 servicio que requiere TLS mutuo. Este ejemplo es bastante más complejo porque requiere la siguiente configuración:
 
 1. Generar certificados de cliente y servidor
 1. Desplegar un servicio externo que admita el protocolo TLS mutuo
 1. Configurar el cliente (pod curl) para que use las credenciales creadas en el paso 1
 
-Una vez completada esta configuración, puedes configurar el tráfico externo para que pase por el sidecar, que realizará
-la TLS origination.
+Una vez completada esta configuración, puedes configurar el tráfico externo para que pase por el sidecar, que hará
+TLS origination.
 
 ### Generar certificados y claves de cliente y servidor {#generate-client-and-server-certificates-and-keys}
 
@@ -463,9 +463,9 @@ para guardar la configuración del servidor NGINX:
     $ kubectl create rolebinding client-credential-role-binding --role=client-credential-role --serviceaccount=default:curl
     {{< /text >}}
 
-### Configurar la TLS origination con TLS mutuo para el tráfico de salida en el sidecar {#configure-mutual-tls-origination-for-egress-traffic-at-sidecar}
+### Configurar TLS origination con TLS mutuo para el tráfico de salida en el sidecar {#configure-mutual-tls-origination-for-egress-traffic-at-sidecar}
 
-1.  Agrega un `ServiceEntry` para redirigir las solicitudes HTTP al puerto 443 y una `DestinationRule` para realizar la TLS origination con TLS mutuo:
+1.  Agrega un `ServiceEntry` para redirigir las solicitudes HTTP al puerto 443 y una `DestinationRule` para hacer TLS origination con TLS mutuo:
 
     {{< text bash >}}
     $ kubectl apply -f - <<EOF
@@ -510,7 +510,7 @@ para guardar la configuración del servidor NGINX:
     EOF
     {{< /text >}}
 
-    La `DestinationRule` anterior realizará la TLS origination con mTLS de las solicitudes HTTP en el puerto 80 y el `ServiceEntry`
+    La `DestinationRule` anterior hará TLS origination con mTLS de las solicitudes HTTP en el puerto 80 y el `ServiceEntry`
     luego redirigirá las solicitudes del puerto 80 al puerto de destino 443.
 
     {{< boilerplate auto-san-validation >}}
