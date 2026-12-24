@@ -16,9 +16,14 @@ aliases:
 请考虑升级您的环境以删除已弃用的功能。
 
 - **弃用** 弃用了 `proxyMetadata` 中 `ISTIO_META_DNS_AUTO_ALLOCATE` 的使用，
-  转而使用较新版本的 [DNS 自动分配](/zh/docs/ops/configuration/traffic-management/dns-proxy#address-auto-allocation)。
-  Istio IP `auto-allocation` 的新用户应采用新的基于状态的控制器。
-  现有用户可以继续使用较旧的实现。
+  转而使用基于状态的
+  [DNS 自动分配控制器](/zh/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation)。
+  要在 Istio 1.25 中保留旧版 Sidecar IP 分配，请在 istiod 中设置
+  `PILOT_ENABLE_IP_AUTOALLOCATE=false`，并在代理元数据中保留
+  `ISTIO_META_DNS_AUTO_ALLOCATE=true`。
+  这是一个网格级设置：禁用它也会禁用 Ambient 工作负载和 waypoint 的基于状态的 IP 自动分配。
+  要使用基于状态的控制器，请保留 `PILOT_ENABLE_IP_AUTOALLOCATE=true`（默认值），
+  并从代理元数据中移除 `ISTIO_META_DNS_AUTO_ALLOCATE`。
   ([Issue #53596](https://github.com/istio/istio/issues/53596))
 
 - **弃用** 弃用了 `traffic.sidecar.istio.io/kubevirtInterfaces`，改用 `istio.io/reroute-virtual-interfaces`。
@@ -35,8 +40,8 @@ aliases:
 - **提升** 将 `PILOT_ENABLE_IP_AUTOALLOCATE` 值默认提升为 `true`。
   这将启用 [IP 自动分配](/zh/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation)的新迭代，
   解决分配不稳定、Ambient 支持和提高可见性等长期存在的问题。
-  未设置 `spec.address` 的 `ServiceEntry` 对象现在将看到一个新字段 `status.addresses`，
-  该字段会被自动设置。注意：除非代理配置为执行 DNS 代理（默认情况下保持关闭状态），否则不会使用这些。
+  控制器会将分配的地址写入未设置 `spec.addresses` 的合格 `ServiceEntry` 对象的
+  `status.addresses` 字段。Sidecar 需要启用 DNS 捕获才能使用这些地址。
 
 - **更新** 更新了 `PILOT_SEND_UNHEALTHY_ENDPOINTS` 功能（默认情况下处于关闭状态），
   以不包括终止端点。这可确保在缩减或推出事件期间服务不会被视为不健康。
