@@ -14,7 +14,14 @@ aliases:
 
 These notices describe functionality that will be removed in a future release according to [Istio's deprecation policy](/docs/releases/feature-stages/#feature-phase-definition). Please consider upgrading your environment to remove the deprecated functionality.
 
-- **Deprecated** use of `ISTIO_META_DNS_AUTO_ALLOCATE` in `proxyMetadata` in favor of a newer version of [DNS auto-allocation](/docs/ops/configuration/traffic-management/dns-proxy#address-auto-allocation). New users of Istio IP `auto-allocation` should adopt the new status based controller. Existing users may continue to use the older implementation.
+- **Deprecated** use of `ISTIO_META_DNS_AUTO_ALLOCATE` in `proxyMetadata` in favor of the status-based
+  [DNS auto-allocation controller](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation).
+  To keep legacy sidecar IP allocation in Istio 1.25, set `PILOT_ENABLE_IP_AUTOALLOCATE=false` in istiod
+  and keep `ISTIO_META_DNS_AUTO_ALLOCATE=true` in the proxy metadata.
+  This is a mesh-wide setting: disabling it also disables status-based IP auto-allocation for ambient workloads
+  and waypoints.
+  To use the status-based controller, keep `PILOT_ENABLE_IP_AUTOALLOCATE=true` (the default) and remove
+  `ISTIO_META_DNS_AUTO_ALLOCATE` from the proxy metadata.
   ([Issue #53596](https://github.com/istio/istio/issues/53596))
 
 - **Deprecated** `traffic.sidecar.istio.io/kubevirtInterfaces`, in favor of `istio.io/reroute-virtual-interfaces`.
@@ -30,8 +37,8 @@ These notices describe functionality that will be removed in a future release ac
 - **Promoted** the `PILOT_ENABLE_IP_AUTOALLOCATE` value to default to `true`.
   This enables the new iteration of [IP auto-allocation](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation),
   fixing long-standing issues around allocation instability, ambient support, and increased visibility.
-  `ServiceEntry` objects without `spec.address` set will now see a new field, `status.addresses`, automatically set.
-  Note: these will not be used unless proxies are configured to do DNS proxying, which remains off-by-default.
+  The controller writes assigned addresses to `status.addresses` on eligible `ServiceEntry` objects
+  without `spec.addresses` set. Sidecars need DNS capture enabled to use these addresses.
 
 - **Updated** the `PILOT_SEND_UNHEALTHY_ENDPOINTS` feature (which is off by default) to not include terminating endpoints.
   This ensures a service is not considered unhealthy during scale down or rollout events.
