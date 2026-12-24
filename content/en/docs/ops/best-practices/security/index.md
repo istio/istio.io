@@ -673,7 +673,11 @@ Istiod exposes several ports for debugging and monitoring. By default, debug end
   depend on this interface and will not function if it is disabled.
 * Port `15010` exposes the XDS service over plaintext gRPC. XDS debug endpoints (`syncz`, `config_dump`) on this port require authentication by default,
   which effectively blocks plaintext access when enabled. Use port 15012 (TLS) for authenticated XDS debug access.
-  The plaintext XDS service itself can be disabled by adding the `--grpcAddr=""` flag to the istiod deployment.
+  Adding the `--grpcAddr=""` flag to the istiod deployment disables the dedicated port `15010` listener,
+  but istiod instead multiplexes plaintext XDS gRPC traffic onto port `8080`.
+  By default, the `istiod` `Service` does not expose port `8080`, so it is reachable only through the istiod pod IP.
+  In untrusted networks, restrict access to both port `15010` and port `8080` from other pods
+  (for example, with a `NetworkPolicy`) rather than relying on `--grpcAddr=""` alone.
   Note: highly sensitive services, such as the certificate signing and distribution services, are never served over plaintext.
 * Port `15012` exposes the XDS service over TLS/mTLS gRPC (recommended for production). XDS debug endpoints are available via this port
   with automatic mTLS authentication.
