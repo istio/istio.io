@@ -663,7 +663,7 @@ Distroless 镜像目前仍是 Alpha 特性。
 
 ## 避免使用 Alpha 或者实验阶段特性 {#avoid-alpha-and-experimental-features}
 
-所有的 Istio 特性以及 APIs 都定义了[特性阶段](/zh/docs/releases/feature-stages/)，
+所有的 Istio 特性以及 API 都定义了[特性阶段](/zh/docs/releases/feature-stages/)，
 即定义了它的稳定性，弃用策略以及安全策略。
 
 因为 Alpha 以及实验阶段特性没有有力的安全保障，因此推荐尽量避免使用它们。

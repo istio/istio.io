@@ -108,7 +108,7 @@ Istiod 将始终向 Kubernetes 开放所有命名空间的监视。
 
 在 Istio 中，配置**更改**的成本很高，因为它们需要重新计算。
 虽然 `Endpoints` 更改（通常来自 Pod 向上或向下扩展）经过了大量优化，
-但大多数其他配置的代驾都相当高昂。当控制器不断地对对象进行更改时，
+但大多数其他配置的代价都相当高昂。当控制器不断地对对象进行更改时，
 这可能特别有害（有时这种情况是意外发生的！）。有一些用于检测哪些配置正在更改的工具：
 * Istiod 将记录每个更改，例如：`Push debounce stable 1 for config Gateway/default/gateway: ..., full=true`。
   这会展示 `default` 命名空间中的 `Gateway` 对象已被更改。

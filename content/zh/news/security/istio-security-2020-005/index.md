@@ -33,6 +33,6 @@ $ istioctl manifest apply --set values.telemetry.v2.enabled=false
 
 ## 致谢{#credit}
 
-我们在此对 `Joren Zandstra` 的的原始错误报告表示感谢。
+我们在此对 `Joren Zandstra` 的原始错误报告表示感谢。
 
 {{< boilerplate "security-vulnerability" >}}
