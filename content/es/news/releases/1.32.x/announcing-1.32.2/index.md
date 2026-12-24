@@ -57,6 +57,8 @@ Antes de actualizar a 1.32.2:
 
 - **Corregido** que se descartara el tráfico `hostPort` hacia los pods del mesh ambient en AWS EKS con Security Groups for Pods cuando `AMBIENT_ENABLE_AWS_BRANCH_ENI_PROBE` está habilitado. La regla de enrutamiento (ip rule) que `istio-cni` añade para los pods con branch ENI ahora solo coincide con el tráfico originado en el host, y se reemplazan las reglas que dejaron versiones anteriores.
 
+- **Corregido** que ztunnel no arrancara con `<jemalloc>: Unsupported system page size` en nodos arm64 cuyo kernel usa páginas de 16K o 64K, como la Raspberry Pi 5. Ahora el ztunnel para arm64 se compila para páginas de 64K, por lo que funciona en kernels con páginas de 4K, 16K y 64K. ([Issue #2231](https://github.com/istio/ztunnel/issues/2231))
+
 - **Corregido** un problema por el que istiod podía dejar de enviar configuración a los proxies durante una rotación intensa de endpoints o direcciones cuando `PILOT_ENABLE_EDS_DEBOUNCE` o `PILOT_ENABLE_WDS_DEBOUNCE` tiene el valor `false`. Cada una de esas actualizaciones iniciaba su propio push y, con una rotación sostenida, esos pushes se acumulaban en la cola de push, lo que aumentaba el uso de CPU y memoria de istiod y bloqueaba los pushes normales, de modo que los proxies conservaban una configuración obsoleta. Ahora las actualizaciones que llegan mientras hay un push en curso se combinan en el siguiente push. La nueva métrica `pilot_debounce_bypass_events` reporta cuántas actualizaciones incluyó cada uno de esos pushes.
 
 - **Corregido** un problema por el que se añadía una variante después del digest en la etiqueta de una imagen, lo que producía una referencia no válida. ([Issue #63078](https://github.com/istio/istio/issues/63078))
