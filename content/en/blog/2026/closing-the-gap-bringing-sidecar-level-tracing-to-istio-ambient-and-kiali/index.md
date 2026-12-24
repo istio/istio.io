@@ -31,6 +31,8 @@ Note that this shift was exclusive to the OpenTelemetry (OTel) provider; traditi
 
 Istio 1.30 refined the situation by treating the waypoint as a "first-class citizen." The waypoint now preserves the architectural reality of the hop without obfuscating the destination. The _operation name_ of the span correctly reflects the redirected service traffic, while the _infrastructure metadata_ points to the waypoint.
 
+**Update:** From [Istio 1.31.5](/news/releases/1.31.x/announcing-1.31.5/#changes), waypoint spans with OpenTelemetry/Datadog are attributed to the destination service’s fully qualified hostname by default.
+
 {{< image width="90%" link="./service-traces-istio-130.png" caption="Service traces with Istio 1.30" >}}
 
 ## The Missing Link: Workload Visibility
