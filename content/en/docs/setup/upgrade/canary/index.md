@@ -81,11 +81,19 @@ istio-sidecar-injector-canary   2          114s
 ## Data plane
 
 Refer to [Gateway Canary Upgrade](/docs/setup/additional-setup/gateway/#canary-upgrade-advanced) to understand how to run revision specific instances of Istio gateway.
-In this example, since we use the `default` Istio profile, Istio gateways do not run revision-specific instances, but are instead in-place upgraded to use the new control plane revision. You can verify that the `istio-ingress` gateway is using the `canary` revision by running the following command:
+In this example, since we use the `default` Istio profile, Istio gateways do not run revision-specific instances, but are instead in-place upgraded to use the new control plane revision.
+
+Once the rollout is complete, list the ingress gateway pods:
 
 {{< text bash >}}
-$ istioctl proxy-status | grep "$(kubectl -n istio-system get pod -l app=istio-ingressgateway -o jsonpath='{.items..metadata.name}')" | awk -F '[[:space:]][[:space:]]+' '{print $8}'
-istiod-canary-6956db645c-vwhsk
+$ kubectl get pods -n istio-system -l app=istio-ingressgateway
+{{< /text >}}
+
+Verify that each running ingress gateway pod appears in the following output with an `istiod-canary` instance
+in the `ISTIOD` column:
+
+{{< text bash >}}
+$ istioctl proxy-status --revision canary -n istio-system
 {{< /text >}}
 
 However, simply installing the new revision has no impact on the existing sidecar proxies. To upgrade these,
@@ -123,15 +131,16 @@ One way to restart all pods in namespace `test-ns` is using:
 
 {{< text bash >}}
 $ kubectl rollout restart deployment -n test-ns
+$ kubectl rollout status deployment/curl -n test-ns
 {{< /text >}}
 
 When the pods are re-injected, they will be configured to point to the `istiod-canary` control plane. You can verify this by using `istioctl proxy-status`.
 
 {{< text bash >}}
-$ istioctl proxy-status | grep "\.test-ns "
+$ istioctl proxy-status --revision canary -n test-ns
 {{< /text >}}
 
-The output will show all pods under the namespace that are using the canary revision.
+Verify that the new `curl` pod appears in the output with an `istiod-canary` instance in the `ISTIOD` column.
 
 ## Stable revision labels
 
