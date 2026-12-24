@@ -50,6 +50,9 @@ Istio 1.30 将 waypoint 视为“一等公民”，进一步完善了这一状�
 其中，Span 的**操作名称**能够正确反映被重定向的服务流量，
 而**基础设施元数据**则指向 waypoint。
 
+**更新：**从 [Istio 1.31.5](/zh/news/releases/1.31.x/announcing-1.31.5/#changes) 开始，
+OpenTelemetry/Datadog 的 waypoint span 默认归属于目标服务的完全限定主机名。
+
 {{< image width="90%" link="./service-traces-istio-130.png" caption="Istio 1.30 中的服务链路追踪" >}}
 
 ## 缺失的一环：工作负载可见性 {#the-missing-link-workload-visibility}
