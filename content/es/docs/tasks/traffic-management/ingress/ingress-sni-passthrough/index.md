@@ -1,6 +1,6 @@
 ---
-title: Ingress Gateway without TLS Termination
-description: Describes how to configure SNI passthrough for an ingress gateway.
+title: Ingress gateway sin terminación TLS
+description: Describe cómo configurar el SNI passthrough para un ingress gateway.
 weight: 30
 keywords: [traffic-management,ingress,https]
 aliases:
@@ -9,43 +9,43 @@ owner: istio/wg-networking-maintainers
 test: yes
 ---
 
-The [Securing Gateways with HTTPS](/es/docs/tasks/traffic-management/ingress/secure-ingress/) task describes how to configure HTTPS
-ingress access to an HTTP service. This example describes how to configure HTTPS ingress access to an HTTPS service,
-i.e., configure an ingress gateway to perform SNI passthrough, instead of TLS termination on incoming requests.
+La tarea [Proteger gateways con HTTPS](/es/docs/tasks/traffic-management/ingress/secure-ingress/) describe cómo configurar el acceso de entrada HTTPS
+a un servicio HTTP. Este ejemplo describe cómo configurar el acceso de entrada HTTPS a un servicio HTTPS,
+es decir, cómo configurar un ingress gateway para que realice SNI passthrough en lugar de terminar TLS en las solicitudes entrantes.
 
-The example HTTPS service used for this task is a simple [NGINX](https://www.nginx.com) server.
-In the following steps you first deploy the NGINX service in your Kubernetes cluster.
-Then you configure a gateway to provide ingress access to the service via host `nginx.example.com`.
+El servicio HTTPS de ejemplo que se usa en esta tarea es un servidor [NGINX](https://www.nginx.com) sencillo.
+En los siguientes pasos, primero despliegas el servicio NGINX en tu clúster de Kubernetes.
+Luego configuras un gateway para proporcionar acceso de entrada al servicio a través del host `nginx.example.com`.
 
 {{< boilerplate gateway-api-gamma-experimental >}}
 
-## Before you begin
+## Antes de empezar {#before-you-begin}
 
-Setup Istio by following the instructions in the [Installation guide](/es/docs/setup/).
+Configura Istio siguiendo las instrucciones de la [guía de instalación](/es/docs/setup/).
 
-## Generate client and server certificates and keys
+## Generar certificados y claves de cliente y servidor {#generate-client-and-server-certificates-and-keys}
 
-For this task you can use your favorite tool to generate certificates and keys. The commands below use
+Para esta tarea puedes usar tu herramienta favorita para generar certificados y claves. Los comandos siguientes usan
 [openssl](https://man.openbsd.org/openssl.1):
 
-1.  Create a root certificate and private key to sign the certificate for your services:
+1.  Crea un certificado raíz y una clave privada para firmar el certificado de tus servicios:
 
     {{< text bash >}}
-    $ mkdir example_certs
+    $ mkdir -p example_certs
     $ openssl req -x509 -sha256 -nodes -days 365 -newkey rsa:2048 -subj '/O=example Inc./CN=example.com' -keyout example_certs/example.com.key -out example_certs/example.com.crt
     {{< /text >}}
 
-1.  Create a certificate and a private key for `nginx.example.com`:
+1.  Crea un certificado y una clave privada para `nginx.example.com`:
 
     {{< text bash >}}
     $ openssl req -out example_certs/nginx.example.com.csr -newkey rsa:2048 -nodes -keyout example_certs/nginx.example.com.key -subj "/CN=nginx.example.com/O=some organization"
     $ openssl x509 -req -sha256 -days 365 -CA example_certs/example.com.crt -CAkey example_certs/example.com.key -set_serial 0 -in example_certs/nginx.example.com.csr -out example_certs/nginx.example.com.crt
     {{< /text >}}
 
-## Deploy an NGINX server
+## Desplegar un servidor NGINX {#deploy-an-nginx-server}
 
-1. Create a Kubernetes [Secret](https://kubernetes.io/docs/concepts/configuration/secret/) to hold the server's
-   certificate.
+1. Crea un [Secret](https://kubernetes.io/docs/concepts/configuration/secret/) de Kubernetes para guardar el certificado
+   del servidor.
 
     {{< text bash >}}
     $ kubectl create secret tls nginx-server-certs \
@@ -53,7 +53,7 @@ For this task you can use your favorite tool to generate certificates and keys. 
       --cert example_certs/nginx.example.com.crt
     {{< /text >}}
 
-1.  Create a configuration file for the NGINX server:
+1.  Crea un archivo de configuración para el servidor NGINX:
 
     {{< text bash >}}
     $ cat <<\EOF > ./nginx.conf
@@ -69,6 +69,7 @@ For this task you can use your favorite tool to generate certificates and keys. 
 
       server {
         listen 443 ssl;
+        listen [::]:443 ssl;
 
         root /usr/share/nginx/html;
         index index.html;
@@ -81,14 +82,14 @@ For this task you can use your favorite tool to generate certificates and keys. 
     EOF
     {{< /text >}}
 
-1.  Create a Kubernetes [ConfigMap](https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/)
-to hold the configuration of the NGINX server:
+1.  Crea un [ConfigMap](https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/) de Kubernetes
+para guardar la configuración del servidor NGINX:
 
     {{< text bash >}}
     $ kubectl create configmap nginx-configmap --from-file=nginx.conf=./nginx.conf
     {{< /text >}}
 
-1.  Deploy the NGINX server:
+1.  Despliega el servidor NGINX:
 
     {{< text bash >}}
     $ cat <<EOF | kubectl apply -f -
@@ -142,9 +143,9 @@ to hold the configuration of the NGINX server:
     EOF
     {{< /text >}}
 
-1.  To test that the NGINX server was deployed successfully, send a request to the server from its sidecar proxy
-    without checking the server's certificate (use the `-k` option of `curl`). Ensure that the server's certificate is
-    printed correctly, i.e., `common name (CN)` is equal to `nginx.example.com`.
+1.  Para comprobar que el servidor NGINX se desplegó correctamente, envía una solicitud al servidor desde su proxy sidecar
+    sin verificar el certificado del servidor (usa la opción `-k` de `curl`). Asegúrate de que el certificado del servidor
+    se muestre correctamente, es decir, que el `common name (CN)` sea igual a `nginx.example.com`.
 
     {{< text bash >}}
     $ kubectl exec "$(kubectl get pod  -l run=my-nginx -o jsonpath={.items..metadata.name})" -c istio-proxy -- curl -sS -v -k --resolve nginx.example.com:443:127.0.0.1 https://nginx.example.com
@@ -173,10 +174,10 @@ to hold the configuration of the NGINX server:
     ...
     {{< /text >}}
 
-## Configure an ingress gateway
+## Configurar un ingress gateway {#configure-an-ingress-gateway}
 
-1.  Define a `Gateway` exposing port 443 with passthrough TLS mode. This instructs
-    the gateway to pass the ingress traffic "as is", without terminating TLS:
+1.  Define un `Gateway` que exponga el puerto 443 con el modo TLS passthrough. Esto le indica
+    al gateway que deje pasar el tráfico de entrada "tal cual", sin terminar TLS:
 
 {{< tabset category-name="config-api" >}}
 
@@ -232,7 +233,7 @@ EOF
 
 {{< /tabset >}}
 
-2)  Configure routes for traffic entering via the `Gateway`:
+2)  Configura las rutas para el tráfico que entra a través del `Gateway`:
 
 {{< tabset category-name="config-api" >}}
 
@@ -288,21 +289,21 @@ EOF
 
 {{< /tabset >}}
 
-3)  Determine the ingress IP and port:
+3)  Determina la IP y el puerto de entrada:
 
 {{< tabset category-name="config-api" >}}
 
 {{< tab name="Istio APIs" category-value="istio-apis" >}}
 
-Follow the instructions in
-[Determining the ingress IP and ports](/es/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports)
-to set the `SECURE_INGRESS_PORT` and `INGRESS_HOST` environment variables.
+Sigue las instrucciones de
+[Determinación de la IP y los puertos de entrada](/es/docs/tasks/traffic-management/ingress/ingress-control/#determining-the-ingress-ip-and-ports)
+para establecer las variables de entorno `SECURE_INGRESS_PORT` e `INGRESS_HOST`.
 
 {{< /tab >}}
 
 {{< tab name="Gateway API" category-value="gateway-api" >}}
 
-Use the following commands to set the `SECURE_INGRESS_PORT` and `INGRESS_HOST` environment variables:
+Usa los siguientes comandos para establecer las variables de entorno `SECURE_INGRESS_PORT` e `INGRESS_HOST`:
 
 {{< text bash >}}
 $ kubectl wait --for=condition=programmed gtw mygateway
@@ -314,8 +315,8 @@ $ export SECURE_INGRESS_PORT=$(kubectl get gtw mygateway -o jsonpath='{.spec.lis
 
 {{< /tabset >}}
 
-4)  Access the NGINX service from outside the cluster. Note that the correct certificate is returned by the server and
-    it is successfully verified (_SSL certificate verify ok_ is printed).
+4)  Accede al servicio NGINX desde fuera del clúster. Observa que el servidor devuelve el certificado correcto y
+    que este se verifica correctamente (se imprime _SSL certificate verify ok_).
 
     {{< text bash >}}
     $ curl -v --resolve "nginx.example.com:$SECURE_INGRESS_PORT:$INGRESS_HOST" --cacert example_certs/example.com.crt "https://nginx.example.com:$SECURE_INGRESS_PORT"
@@ -334,9 +335,9 @@ $ export SECURE_INGRESS_PORT=$(kubectl get gtw mygateway -o jsonpath='{.spec.lis
       <title>Welcome to nginx!</title>
     {{< /text >}}
 
-## Cleanup
+## Limpieza {#cleanup}
 
-1.  Delete the gateway configuration and route:
+1.  Elimina la configuración del gateway y la ruta:
 
 {{< tabset category-name="config-api" >}}
 
@@ -360,7 +361,7 @@ $ kubectl delete tlsroute nginx
 
 {{< /tabset >}}
 
-2)  Remove the NGINX resources and configuration file:
+2)  Elimina los recursos de NGINX y el archivo de configuración:
 
     {{< text bash >}}
     $ kubectl delete secret nginx-server-certs
@@ -370,7 +371,7 @@ $ kubectl delete tlsroute nginx
     $ rm ./nginx.conf
     {{< /text >}}
 
-1)  Delete the certificates and keys:
+1)  Elimina los certificados y las claves:
 
     {{< text bash >}}
     $ rm -rf ./example_certs

@@ -189,7 +189,7 @@ En el ejemplo anterior, no necesitaste instalar un gateway de ingress `Deploymen
 En la configuración por defecto, un gateway `Deployment` y `Service` se provisionan automáticamente basándose en la configuración del `Gateway`.
 Para casos de uso avanzados, el despliegue manual aún está permitido.
 
-### Despliegue automático
+### Despliegue automático {#automated-deployment}
 
 Por defecto, cada `Gateway` provisionará automáticamente un `Service` y un `Deployment`.
 Estos se nombrarán `<Nombre-Gateway>-<Nombre-GatewayClass>` (con la excepción del `GatewayClass` `istio-waypoint`, que no añade un sufijo).

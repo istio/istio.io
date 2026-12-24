@@ -18,7 +18,7 @@ Esta tarea describe cómo configurar Istio para exponer un service fuera de la s
 
 {{< boilerplate gateway-api-support >}}
 
-## Antes de empezar
+## Antes de empezar {#before-you-begin}
 
 *   Configure Istio siguiendo las instrucciones de la [guía de instalación](/es/docs/setup/).
 
@@ -439,7 +439,7 @@ para los services de borde.
 En los pasos anteriores, creó un service dentro de la service mesh
 y expuso un endpoint HTTP del service al tráfico externo.
 
-## Uso de puertos de nodo del service de ingress gateway
+## Uso de puertos de nodo del service de ingress gateway {#using-node-ports-of-the-ingress-gateway-service}
 
 {{< warning >}}
 No debe usar estas instrucciones si su entorno de Kubernetes tiene un balanceador de carga externo que admita
