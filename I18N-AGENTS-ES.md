@@ -37,6 +37,10 @@ Use Spanish articles/adjectives around the English term where needed.
 - **Envoy**: keep **“Envoy”**.
 - **Gateway API**: keep **“Gateway API”**.
 - **gateway**: keep **“gateway”** (e.g., “Istio ingress gateway”, “Kubernetes Gateway”).
+- **TLS origination**: keep **“TLS origination”** (do not translate).
+  - Prefer no gendered article: ✅ “hacer TLS origination” / “aplicar TLS origination”
+  - ❌ “la TLS origination” / “el TLS origination”
+  - If it reads awkwardly, rephrase (e.g. “para que Istio inicie TLS…”) instead of forcing an article.
 - **Kubernetes**: keep **“Kubernetes”**.
 - **Istio resources / CRDs** (e.g., `VirtualService`, `DestinationRule`, `PeerAuthentication`): **never translate resource kind names**.
 

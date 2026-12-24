@@ -1,21 +1,21 @@
 ---
-title: Cleanup
-description: Cleanup steps for locality load balancing.
+title: Limpieza
+description: Pasos de limpieza para el balanceo de carga por localidad.
 weight: 30
 keywords: [locality,load balancing]
 test: yes
 owner: istio/wg-networking-maintainers
 ---
-Now that you've completed the locality load balancing tasks, let's
-cleanup.
+Ahora que completaste las tareas de balanceo de carga por localidad, hagamos
+la limpieza.
 
-## Remove generated files
+## Eliminar los archivos generados {#remove-generated-files}
 
 {{< text bash >}}
 $ rm -f sample.yaml helloworld-region*.zone*.yaml
 {{< /text >}}
 
-## Remove the `sample` namespace
+## Eliminar el namespace `sample` {#remove-the-sample-namespace}
 
 {{< text bash >}}
 $ for CTX in "$CTX_PRIMARY" "$CTX_R1_Z1" "$CTX_R1_Z2" "$CTX_R2_Z3" "$CTX_R3_Z4"; \
@@ -24,4 +24,4 @@ $ for CTX in "$CTX_PRIMARY" "$CTX_R1_Z1" "$CTX_R1_Z2" "$CTX_R2_Z3" "$CTX_R3_Z4";
   done
 {{< /text >}}
 
-**Congratulations!** You successfully completed the locality load balancing task!
+**¡Felicitaciones!** ¡Completaste correctamente la tarea de balanceo de carga por localidad!
