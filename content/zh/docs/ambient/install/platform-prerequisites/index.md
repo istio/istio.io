@@ -341,3 +341,26 @@ OpenShift 要求在 `kube-system` 命名空间中安装 `ztunnel` 和 `istio-cni
 当使用 Cilium 替换 kube-proxy 时，请注意
 [Cilium 文档](https://docs.cilium.io/en/stable/network/servicemesh/istio/)中描述的，
 为确保在 Ambient 模式下与 Istio 正确运行所需的额外配置选项。
+
+### Antrea
+
+当 Antrea 以 CNI 链式模式（`trafficEncapMode: networkPolicyOnly`）运行时，
+它会将主 CNI 配置文件复制到 `05-antrea.conflist`，之后仅监视该主配置文件。
+Istio 对此链式模式的支持要求 Istio 1.32.1、1.31.5、1.30.9 或更高版本
+（请参阅 [Istio PR #62550](https://github.com/istio/istio/pull/62550)）。
+
+请保留 Istio CNI 插件的默认链式模式，并将其指向主 CNI 配置文件，
+使两个插件无论在节点上以何种顺序启动，都能链接到同一个文件：
+
+{{< text syntax=bash >}}
+$ helm install istio-cni istio/cni -n istio-system --set profile=ambient --set cniConfFileName=10-aws.conflist --wait
+{{< /text >}}
+
+请使用主 CNI 配置文件的名称，例如 EKS 上的 `10-aws.conflist`
+或 AKS 上的 `10-azure.conflist`。
+
+也可以启用 `istioOwnedCNIConfig`，但前提是不要设置 `cniConfFileName`：
+Istio CNI agent 随后会自动跟随 Antrea 的配置文件。
+不要同时设置 `istioOwnedCNIConfig` 和显式的 `cniConfFileName`：
+Istio 自有的配置文件会排序在 `05-antrea.conflist` 之前，
+导致容器运行时永远不会使用 Antrea 的文件，新 Pod 也不会执行 Antrea 网络策略。
