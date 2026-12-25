@@ -537,13 +537,13 @@ These environment variables affect the behavior of the <code>install-cni</code> 
 <td><a href='#ambient-enable-multi-network-waypoint'><code>AMBIENT_ENABLE_MULTI_NETWORK_WAYPOINT</code></a></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>If true and AMBIENT_ENABLE_MULTI_NETWORK is also true, it will enable waypoints to route requests to clusters on remote networks, while by default waypoints will keep traffic local.</td>
+<td>If true and AMBIENT_ENABLE_MULTI_NETWORK is also true, it will enable waypoints to route requests to clusters on remote networks. Defaults to true when PILOT_ENABLE_AMBIENT=true.</td>
 </tr>
 <tr id='ambient-enable-status'>
 <td><a href='#ambient-enable-status'><code>AMBIENT_ENABLE_STATUS</code></a></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>If enabled, status messages for ambient mode will be written to resources. Currently, this does not do leader election, so may be unsafe to enable with multiple replicas.</td>
+<td>If enabled, status messages for ambient mode will be written to resources. Currently, this does not do leader election, so may be unsafe to enable with multiple replicas. Defaults to true when PILOT_ENABLE_AMBIENT=true.</td>
 </tr>
 <tr id='ambient-enable-tls-proxy-http-metrics'>
 <td><a href='#ambient-enable-tls-proxy-http-metrics'><code>AMBIENT_ENABLE_TLS_PROXY_HTTP_METRICS</code></a></td>
@@ -775,7 +775,7 @@ https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl#fip
 <td><a href='#enable-ingress-waypoint-routing'><code>ENABLE_INGRESS_WAYPOINT_ROUTING</code></a></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>If true, Gateways will call service waypoints if the &#39;istio.io/ingress-use-waypoint&#39; label set on the Service.</td>
+<td>If true, Gateways will call service waypoints if the &#39;istio.io/ingress-use-waypoint&#39; label set on the Service. Defaults to true when PILOT_ENABLE_AMBIENT=true.</td>
 </tr>
 <tr id='enable-layered-waypoint-authorization-policies'>
 <td><a href='#enable-layered-waypoint-authorization-policies'><code>ENABLE_LAYERED_WAYPOINT_AUTHORIZATION_POLICIES</code></a></td>
@@ -1295,7 +1295,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><a href='#pilot-enable-ambient-waypoints'><code>PILOT_ENABLE_AMBIENT_WAYPOINTS</code></a></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>If enabled, controllers required for ambient will run. This is required to run ambient mesh.</td>
+<td>If enabled, controllers required for ambient will run. This is required to run ambient mesh. Defaults to true when PILOT_ENABLE_AMBIENT=true.</td>
 </tr>
 <tr id='pilot-enable-analysis'>
 <td><a href='#pilot-enable-analysis'><code>PILOT_ENABLE_ANALYSIS</code></a></td>
@@ -1475,7 +1475,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><a href='#pilot-enable-sending-hbone'><code>PILOT_ENABLE_SENDING_HBONE</code></a></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>If enabled, HBONE will be allowed when sending to destinations.</td>
+<td>If enabled, HBONE will be allowed when sending to destinations. Defaults to true when PILOT_ENABLE_AMBIENT=true.</td>
 </tr>
 <tr id='pilot-enable-serviceentry-select-pods'>
 <td><a href='#pilot-enable-serviceentry-select-pods'><code>PILOT_ENABLE_SERVICEENTRY_SELECT_PODS</code></a></td>
@@ -1487,7 +1487,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><a href='#pilot-enable-sidecar-listening-hbone'><code>PILOT_ENABLE_SIDECAR_LISTENING_HBONE</code></a></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>If enabled, HBONE support can be configured for proxies.</td>
+<td>If enabled, HBONE support can be configured for proxies. Defaults to true when PILOT_ENABLE_AMBIENT=true.</td>
 </tr>
 <tr id='pilot-enable-strict-gateway-merging'>
 <td><a href='#pilot-enable-strict-gateway-merging'><code>PILOT_ENABLE_STRICT_GATEWAY_MERGING</code></a></td>
@@ -1667,7 +1667,7 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td><a href='#pilot-node-untaint-check-ztunnel'><code>PILOT_NODE_UNTAINT_CHECK_ZTUNNEL</code></a></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>If enabled, the node-untaint controller also requires ztunnel to be ready on a node before removing the readiness taint. Only applies when ambient is enabled.</td>
+<td>If enabled, the node-untaint controller also requires ztunnel to be ready on a node before removing the readiness taint. Only applies when ambient is enabled. Defaults to true when PILOT_ENABLE_AMBIENT=true.</td>
 </tr>
 <tr id='pilot-node-untaint-controllers-taint-name'>
 <td><a href='#pilot-node-untaint-controllers-taint-name'><code>PILOT_NODE_UNTAINT_CONTROLLERS_TAINT_NAME</code></a></td>
