@@ -76,11 +76,18 @@ istio-sidecar-injector-canary   2          114s
 请参阅[网关金丝雀升级](/zh/docs/setup/additional-setup/gateway/#canary-upgrade-advanced)，
 以了解如何运行 Istio Gateway 的特定修订版本的实例。在此示例中，由于我们使用了 `default` Istio
 配置文件，因此 Istio Gateway 不运行特定修订版本的实例，而是原地升级以使用新的控制平面修订版本。
-您可以通过运行以下命令来验证 `istio-ingress` Gateway 是否正在使用 `canary` 修订版本：
+
+滚动升级完成后，列出入口网关 Pod：
 
 {{< text bash >}}
-$ istioctl proxy-status | grep "$(kubectl -n istio-system get pod -l app=istio-ingressgateway -o jsonpath='{.items..metadata.name}')" | awk -F '[[:space:]][[:space:]]+' '{print $8}'
-istiod-canary-6956db645c-vwhsk
+$ kubectl get pods -n istio-system -l app=istio-ingressgateway
+{{< /text >}}
+
+验证每个正在运行的入口网关 Pod 都出现在以下输出中，
+且其 `ISTIOD` 列对应一个 `istiod-canary` 实例：
+
+{{< text bash >}}
+$ istioctl proxy-status --revision canary -n istio-system
 {{< /text >}}
 
 但是，仅安装新版本不会对现有的 Sidecar 代理产生影响。要升级它们，必须将它们配置为指向新的
@@ -119,16 +126,17 @@ $ kubectl label namespace test-ns istio-injection- istio.io/rev=canary
 
 {{< text bash >}}
 $ kubectl rollout restart deployment -n test-ns
+$ kubectl rollout status deployment/curl -n test-ns
 {{< /text >}}
 
 当 Pod 被重新注入时，它们将被配置为指向 `istiod-canary`
 控制平面。您可以使用 `istioctl proxy-status` 来验证。
 
 {{< text bash >}}
-$ istioctl proxy-status | grep "\.test-ns "
+$ istioctl proxy-status --revision canary -n test-ns
 {{< /text >}}
 
-输出会展示命名空间下所有正在使用修订版本的 Pod。
+验证新的 `curl` Pod 出现在输出中，且其 `ISTIOD` 列对应一个 `istiod-canary` 实例。
 
 ## 稳定修订标签 {#stable-revision-labels}
 
