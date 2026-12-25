@@ -86,7 +86,7 @@ $ cd istio-$ISTIO_VERSION/
 $ export PATH=$PATH:$(pwd)/bin
 {{< /text >}}
 
-截止目前，我们已经可以通过 istioctl 命令行工具来灵活的自定义 Istio 控制平面和数据平面配置参数。
+截至目前，我们已经可以通过 istioctl 命令行工具来灵活的自定义 Istio 控制平面和数据平面配置参数。
 
 ## 设置 MOSN 作为 Istio 的 Sidecar
 

@@ -1,6 +1,6 @@
 ---
 title: 升级说明
-description: 运维人员在升级至 Istio 1.2 版本前必须理解的的重要变化。
+description: 运维人员在升级至 Istio 1.2 版本前必须理解的重要变化。
 weight: 20
 ---
 
