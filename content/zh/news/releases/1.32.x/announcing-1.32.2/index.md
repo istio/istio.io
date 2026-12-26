@@ -99,6 +99,10 @@ aliases:
   AWS EKS Pod 安全组环境中的 Ambient Pod 会丢弃 `hostPort` 流量的问题。
   `istio-cni` 为 branch ENI Pod 添加的 IP 规则现在仅匹配主机发起的流量，
   并会替换旧版本遗留的规则。
+- **修复** 在内核使用 16K 或 64K 页面大小的 arm64 节点（例如 Raspberry Pi 5）上，
+  ztunnel 因 `<jemalloc>: Unsupported system page size` 无法启动的问题。
+  arm64 ztunnel 现在针对 64K 页面构建，因此可在 4K、16K 和 64K 页面内核上运行。
+  （[Issue #2231](https://github.com/istio/ztunnel/issues/2231)）
 - **修复** 当 `PILOT_ENABLE_EDS_DEBOUNCE` 或 `PILOT_ENABLE_WDS_DEBOUNCE`
   设置为 `false` 时，端点或地址发生大量变更可能导致 istiod 停止向代理推送配置的问题。
   原先每次更新都会启动独立推送，持续变更会使推送在队列中堆积并阻塞常规推送。
