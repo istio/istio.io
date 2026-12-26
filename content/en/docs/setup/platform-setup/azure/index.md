@@ -20,49 +20,72 @@ Please refer to [Deploy Istio-based service mesh add-on for Azure Kubernetes Ser
 for details and instructions.
 {{< /tip >}}
 
-You can deploy a Kubernetes cluster to Azure via [AKS](https://azure.microsoft.com/en-us/services/kubernetes-service/) or [Cluster API provider for Azure (CAPZ) for self-managed Kubernetes or AKS](https://capz.sigs.k8s.io/) which fully supports Istio.
+You can deploy a Kubernetes cluster to Azure with [AKS](https://azure.microsoft.com/services/kubernetes-service/) or [Cluster API provider for Azure (CAPZ) for self-managed Kubernetes or AKS](https://capz.sigs.k8s.io/), which supports Istio.
 
 ## AKS
 
-You can create an AKS cluster via numerous means such as [the az cli](https://docs.microsoft.com/en-us/azure/aks/kubernetes-walkthrough), [the Azure portal](https://docs.microsoft.com/en-us/azure/aks/kubernetes-walkthrough-portal), [az cli with Bicep](https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-bicep?tabs=azure-cli), or [Terraform](https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-terraform?tabs=bash)
+You can create an AKS cluster with [the Azure CLI](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-cli), [the Azure portal](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-portal), [Bicep](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-bicep?tabs=azure-cli), or [Terraform](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-terraform?tabs=bash). You can also use [AKS Automatic](https://learn.microsoft.com/azure/aks/intro-aks-automatic) for preconfigured defaults, including Azure CNI Overlay powered by Cilium and managed Gateway API CRDs (AKS 1.36+).
 
-For the `az` cli option, complete `az login` authentication OR use cloud shell, then run the following commands below.
+For the Azure CLI option, complete `az login` authentication or use Azure Cloud Shell, then run the following commands.
 
-1. Determine the desired region name which supports AKS
+1. Determine a region name that supports AKS:
 
     {{< text bash >}}
     $ az provider list --query "[?namespace=='Microsoft.ContainerService'].resourceTypes[] | [?resourceType=='managedClusters'].locations[]" -o tsv
     {{< /text >}}
 
-1. Verify the supported Kubernetes versions for the desired region
+1. Verify the supported Kubernetes versions for the region:
 
-    Replace `my location` using the desired region value from the above step, and then execute:
-
-    {{< text bash >}}
-    $ az aks get-versions --location "my location" --query "orchestrators[].orchestratorVersion"
-    {{< /text >}}
-
-1. Create the resource group and deploy the AKS cluster
-
-    Replace `myResourceGroup` and `myAKSCluster` with desired names, `my location` using the value from step 1, `1.28.3` if not supported in the region, and then execute:
+    Replace `<location>` with a region value from the previous step, then run:
 
     {{< text bash >}}
-    $ az group create --name myResourceGroup --location "my location"
-    $ az aks create --resource-group myResourceGroup --name myAKSCluster --node-count 3 --kubernetes-version 1.28.3 --generate-ssh-keys
+    $ az aks get-versions --location "<location>" --output table
     {{< /text >}}
 
-1. Get the AKS `kubeconfig` credentials
+    Choose a version within Istio's [supported Kubernetes versions](/docs/releases/supported-releases/#support-status-of-istio-releases) ({{< supported_kubernetes_versions >}}).
 
-   Replace `myResourceGroup` and `myAKSCluster` with the names from the previous step and execute:
+1. Create the resource group and deploy the AKS cluster:
+
+    Replace `myResourceGroup`, `myAKSCluster`, `<location>`, and `<kubernetes-version>` with your chosen values, then run:
+
+    {{< text bash >}}
+    $ az group create --name myResourceGroup --location "<location>"
+    $ az aks create --resource-group myResourceGroup --name myAKSCluster --node-count 3 --kubernetes-version "<kubernetes-version>" --network-plugin azure --network-plugin-mode overlay
+    {{< /text >}}
+
+    To deploy an [AKS Automatic](https://learn.microsoft.com/azure/aks/intro-aks-automatic) cluster instead (with Azure CNI Overlay powered by Cilium and managed Gateway API CRDs preconfigured on AKS 1.36+), run:
+
+    {{< text bash >}}
+    $ az aks create --resource-group myResourceGroup --name myAKSCluster --sku automatic
+    {{< /text >}}
+
+    {{< warning >}}
+    **AKS Deployment Safeguards and admission policies:** Clusters with [AKS Deployment Safeguards](https://learn.microsoft.com/azure/aks/deployment-safeguards) enabled in `Enforce` mode (locked to `Enforce` on AKS Automatic, and optional on AKS Standard) block the privileged host access or elevated capabilities required by Istio across both sidecar mode (`istio-init` and `istio-cni`) and ambient mode (`ztunnel` and `istio-cni`). Before installing Istio, exclude `istio-system` (and any sidecar-injected application namespaces when using `istio-init` instead of `istio-cni`) with `az aks safeguards update --resource-group myResourceGroup --name myAKSCluster --level Enforce --excluded-ns istio-system`. On AKS Standard clusters, you can alternatively set Deployment Safeguards to `Warn` mode. On AKS Automatic, excluding `istio-system` from Deployment Safeguards alone is not sufficient for the default upstream `istio-cni` and `ztunnel` Helm charts because AKS Automatic also enforces the `aks-managed-critical-addons-only` admission policy cluster-wide with no namespace exclusions, denying both `CriticalAddonsOnly` and wildcard (`operator: Exists` without a `key`) tolerations. Override the default `tolerations` on both charts with explicit keyed tolerations when installing those upstream charts on AKS Automatic.
+    {{< /warning >}}
+
+    {{< tip >}}
+    To use [Azure CNI Powered by Cilium](https://learn.microsoft.com/azure/aks/azure-cni-powered-by-cilium) on a Standard cluster, add `--network-dataplane cilium` to the `az aks create` command.
+    {{< /tip >}}
+
+1. Get the AKS `kubeconfig` credentials:
+
+    Replace `myResourceGroup` and `myAKSCluster` with the names from the previous step and run:
 
     {{< text bash >}}
     $ az aks get-credentials --resource-group myResourceGroup --name myAKSCluster
     {{< /text >}}
 
+### Using ambient mode on AKS
+
+When installing Istio in ambient mode (`ztunnel` and `istio-cni`) on AKS, account for the following platform requirements:
+
+- **Networking and Cilium:** Azure CNI Overlay is supported for ambient mode. When using Azure CNI Powered by Cilium (including on AKS Automatic), review the [Cilium platform prerequisites](/docs/ambient/install/platform-prerequisites/#cilium).
+- **Linux nodes and virtual nodes:** Both `ztunnel` and `istio-cni` run only on Linux nodes. Their default charts only set `nodeSelector` (`kubernetes.io/os: linux`) and tolerate `NoSchedule` and `NoExecute` taints by default. If your cluster uses AKS virtual nodes (`virtual-kubelet`), configure custom `nodeAffinity` on both charts to exclude `type=virtual-kubelet` nodes.
+- **Deployment Safeguards and admission policies:** Exclude `istio-system` from AKS Deployment Safeguards (or set Deployment Safeguards to `Warn` mode on AKS Standard clusters) as described in the Deployment Safeguards note under [AKS](#aks) above. On AKS Automatic, also override the default `tolerations` on the upstream `istio-cni` and `ztunnel` Helm charts with explicit keyed tolerations to satisfy the cluster-wide `aks-managed-critical-addons-only` admission policy.
+
 ### Using Gateway API with Azure
 
-If you are using Gateway API with AKS, you might also need add the following configuration to
-the `Gateway` resource:
+If you are using Gateway API with AKS, add the following configuration to the `Gateway` resource:
 
 {{< text yaml >}}
 infrastructure:
@@ -70,11 +93,11 @@ infrastructure:
     service.beta.kubernetes.io/port_<http[s] port>_health-probe_protocol: tcp
 {{< /text >}}
 
-where `<http[s] port>` is the port number of your HTTP(S) listener.
-If you have multiple HTTP(S) listeners, you need to add an annotation for each listener.
-This annotation is required for Azure Load Balancer health checks to work when the `/` path does not respond with a 200.
+where `<http[s] port>` is the port number of your HTTP or HTTPS listener.
+If you have multiple HTTP or HTTPS listeners, add an annotation for each listener.
+This annotation is required for Azure Load Balancer health probes to succeed when the `/` path does not return HTTP `200`, and applies to both `istio` and `istio-agentgateway` `GatewayClass` resources.
 
-For example, if you are following the [Ingress Gateways](docs/setup/getting-started) example using Gateway API, you will need deploy the following `Gateway` instead:
+For example, if you are following the [Ingress Gateways](/docs/tasks/traffic-management/ingress/ingress-control/) task using Gateway API, deploy the following `Gateway` instead:
 
 {{< text bash >}}
 $ kubectl apply -f - <<EOF
