@@ -50,6 +50,15 @@ _verify_same snip_configure_direct_traffic_to_a_wildcard_host_2 "$snip_configure
 
 snip_cleanup_direct_traffic_to_a_wildcard_host_1
 
+snip_dynamic_dns_sidecar_apply
+_wait_for_resource serviceentry default wikipedia-dynamic
+
+_verify_same snip_dynamic_dns_sidecar_request "$snip_dynamic_dns_sidecar_request_out"
+_verify_same snip_dynamic_dns_sidecar_resolve "$snip_dynamic_dns_sidecar_resolve_out"
+_verify_contains confirm_blocking "command terminated with exit code 35"
+
+snip_dynamic_dns_sidecar_cleanup
+
 if [ "$GATEWAY_API" == "true" ]; then
     snip_configure_egress_gateway_traffic_to_a_wildcard_host_2
     kubectl wait --for=condition=programmed gtw wikipedia-egress-gateway
@@ -75,6 +84,7 @@ fi
 
 # @cleanup
 if [ "$GATEWAY_API" != "true" ]; then
+    snip_dynamic_dns_sidecar_cleanup
     snip_cleanup_direct_traffic_to_a_wildcard_host_1
     snip_cleanup_egress_gateway_traffic_to_a_wildcard_host_1
     snip_cleanup_1
