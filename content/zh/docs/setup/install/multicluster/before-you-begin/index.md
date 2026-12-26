@@ -18,18 +18,20 @@ owner: istio/wg-environments-maintainers
 ### 集群 {#cluster}
 
 本指南需要您具备两个 Kubernetes 集群，且版本需为
-[Kubernetes 支持的版本：](/zh/docs/releases/supported-releases#support-status-of-istio-releases){{< supported_kubernetes_versions >}}。
+[Kubernetes 支持的版本：](/zh/docs/releases/supported-releases#support-status-of-istio-releases)
+{{< supported_kubernetes_versions >}}。
 
 {{< tip >}}
 如果您正在 `kind` 测试多集群设置，则可以使用脚本
 `samples/kind-lb/setupkind.sh` 快速设置具有负载均衡器支持的集群：
 
 {{< text bash >}}
-$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-1 --ip-space 254
-$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-2 --ip-space 255
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster1 --ip-space 254
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster2 --ip-space 255
 {{< /text >}}
 
-对于单网络部署，您必须配置互不重叠的 Pod 和 Service CIDR，并设置跨集群路由：
+对于单网络部署，您必须配置互不重叠的 Pod
+和 Service CIDR，并设置跨集群路由：
 
 {{< text bash >}}
 $ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-1 --ip-space 254 --pod-subnet 10.10.0.0/16 --service-subnet 10.96.0.0/20
@@ -79,8 +81,8 @@ $ export CTX_CLUSTER2=<your cluster2 context>
 如果您使用 `kind`，请设置以下上下文：
 
 {{< text bash >}}
-$ export CTX_CLUSTER1=$(kubectl config get-contexts -o name | grep kind-cluster-1)
-$ export CTX_CLUSTER2=$(kubectl config get-contexts -o name | grep kind-cluster-2)
+$ export CTX_CLUSTER1=kind-cluster1
+$ export CTX_CLUSTER2=kind-cluster2
 {{< /text >}}
 
 {{< /tip >}}
@@ -105,27 +107,23 @@ Istio 的安装说明可能略有变化。
 生成并分别推送 CA 证书的秘钥给 `cluster1` 和 `cluster2`。
 
 {{< tip >}}
-如果您当前有一个自签名 CA 的独立集群（就像[入门](/zh/docs/setup/getting-started/)中描述的那样），
+如果您当前有一个自签名 CA 的独立集群
+（就像[入门](/zh/docs/setup/getting-started/)中描述的那样），
 您需要用一个[证书管理](/zh/docs/tasks/security/cert-management/)中介绍的方法，来改变 CA。
 改变 CA 通常需要重新安装 Istio。
 以下安装说明可能必须根据您对 CA 的选择进行更改。
 {{< /tip >}}
 
 {{< tip >}}
-如果您使用 `kind`，则可以使用提供的 Makefile
+对于测试用途，您可以使用提供的 Makefile
 为您的集群快速生成自签名 CA 证书：
 
 {{< text bash >}}
+$ make -f @tools/certs/Makefile.selfsigned.mk@ root-ca
 $ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    ROOTCA_CN="Root CA" \
-    ROOTCA_ORG=istio.io \
-    root-ca
-$ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    INTERMEDIATE_CN="Cluster 1 Intermediate CA" \
     INTERMEDIATE_ORG=istio.io \
     cluster1-cacerts
 $ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    INTERMEDIATE_CN="Cluster 2 Intermediate CA" \
     INTERMEDIATE_ORG=istio.io \
     cluster2-cacerts
 {{< /text >}}
@@ -133,7 +131,8 @@ $ make -f @tools/certs/Makefile.selfsigned.mk@ \
 这将为每个集群创建一个根 CA 和中间 CA 证书，
 然后您可以使用它们在集群之间建立信任。
 
-要在每个集群中创建 `cacerts` Secret，请在生成证书后使用以下命令：
+要在每个集群中创建 `cacerts` Secret，
+请在生成证书后使用以下命令：
 
 {{< text bash >}}
 $ kubectl --context="${CTX_CLUSTER1}" create namespace istio-system
@@ -171,13 +170,15 @@ $ kubectl --context="${CTX_CLUSTER2}" create secret generic cacerts -n istio-sys
 - [在不同的网络上，主从架构的安装](/zh/docs/setup/install/multicluster/primary-remote_multi-network)
 
 {{< tip >}}
-如果您计划使用 Helm 安装 Istio 多集群，请首先遵循 Helm 安装指南中的
+如果您计划使用 Helm 安装 Istio 多集群，
+请首先遵循 Helm 安装指南中的
 [Helm 先决条件](/zh/docs/setup/install/helm/#prerequisites)。
 {{< /tip >}}
 
 {{< tip >}}
 对于跨越两个以上集群的网格，您可能需要使用一个以上的选项。
-例如，每个 Region 一个主集群（即：多主）。每个 Zone 一个从集群，并使用 Region 主集群（即：主从）的控制平面。
+例如，每个 Region 一个主集群（即：多主）。每个 Zone 一个从集群，
+并使用 Region 主集群（即：主从）的控制平面。
 
 更多信息，参阅[部署模型](/zh/docs/ops/deployment/deployment-models)。
 {{< /tip >}}
