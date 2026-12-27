@@ -130,7 +130,7 @@ For reference, here are the types of load balancers created by Istio with a `Loa
 |Cloud Provider | Load Balancer Name            | Load Balancer Type
 ----------------|-------------------------------|-------------------
 |AWS EKS (legacy cloud provider) | Classic Elastic Load Balancer | TCP Proxy
-|AWS EKS (AWS Load Balancer Controller v2.5+ or EKS Auto Mode) | Network Load Balancer | Network
+|AWS EKS (EKS Auto Mode, or AWS Load Balancer Controller version 2.5 or later) | Network Load Balancer | Network
 |GCP GKE        | TCP/UDP Network Load Balancer | Network
 |Azure AKS      | Azure Load Balancer           | Network
 |IBM IKS/ROKS   | Network Load Balancer         | Network
@@ -182,7 +182,7 @@ spec:
 
 {{< /tabset >}}
 
-If your cluster uses the AWS Load Balancer Controller v2.5+ or EKS Auto Mode, a Network Load Balancer
+If your cluster uses EKS Auto Mode, or the AWS Load Balancer Controller version 2.5 or later, a Network Load Balancer
 is created by default, so this annotation is not needed. The load balancer may be internal by default.
 To make the gateway publicly accessible, set the
 `service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing` annotation.
