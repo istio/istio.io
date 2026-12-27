@@ -45,6 +45,8 @@ _verify_contains snip_dynamic_dns_ambient_check "inbound-vip|443|tcp|*.wikipedia
 
 # @cleanup
 snip_dynamic_dns_ambient_cleanup
+# wait for the waypoint to be gone before the Gateway API CRDs are removed below
+kubectl wait --for=delete deployment/waypoint -n default --timeout=2m
 snip_cleanup_1
 snip_cleanup_2
 kubectl delete ns istio-system
