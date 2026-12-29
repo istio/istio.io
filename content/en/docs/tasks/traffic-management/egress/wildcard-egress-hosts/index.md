@@ -136,6 +136,90 @@ the default) is used in the service entry below.
 $ kubectl delete serviceentry wikipedia
 {{< /text >}}
 
+## Configure direct traffic using `DYNAMIC_DNS` resolution {#dynamic-dns}
+
+The `ServiceEntry` in the previous section uses `NONE` resolution, so the sidecar forwards each request to the
+IP address that the application resolved. With `DYNAMIC_DNS` resolution, the proxy ignores that address. It reads the
+hostname from the request, resolves the hostname itself, and connects to the result:
+
+* For HTTP traffic, the proxy uses the `Host` header.
+* For TLS traffic, the proxy uses the [SNI](https://en.wikipedia.org/wiki/Server_Name_Indication) value and
+  does not decrypt the connection.
+
+In sidecar mode, the sidecar of the calling workload does this work. In {{< gloss "ambient" >}}ambient mode{{< /gloss >}},
+ztunnel answers the application's DNS query with a virtual IP address that belongs to the `ServiceEntry`, and sends the
+traffic to a {{< gloss "waypoint" >}}waypoint proxy{{< /gloss >}}. The waypoint reads and resolves the hostname.
+
+Sidecars support `DYNAMIC_DNS` resolution in Istio 1.30 and later. Waypoints support it for HTTP traffic in Istio 1.28 and
+later, and for TLS traffic in Istio 1.29 and later. Wildcard hosts for TLS traffic are an
+[alpha](/docs/releases/feature-stages/) feature.
+
+The steps below use sidecar mode. For ambient mode, see
+[Configure `DYNAMIC_DNS` resolution in ambient mode](#dynamic-dns-ambient).
+
+{{< warning >}}
+The client chooses the SNI value, and the proxy cannot read the encrypted request. A malicious client can set the SNI value
+to one hostname and request a different hostname inside the connection. Do not rely on a wildcard `ServiceEntry` alone to
+secure egress traffic.
+{{< /warning >}}
+
+### Use `DYNAMIC_DNS` in sidecar mode
+
+1.  Define a `ServiceEntry` for `*.wikipedia.org` with `DYNAMIC_DNS` resolution:
+
+    {{< text syntax=bash snip_id=dynamic_dns_sidecar_apply >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: networking.istio.io/v1
+    kind: ServiceEntry
+    metadata:
+      name: wikipedia-dynamic
+    spec:
+      hosts:
+      - "*.wikipedia.org"
+      location: MESH_EXTERNAL
+      ports:
+      - number: 80
+        name: http
+        protocol: HTTP
+      - number: 443
+        name: tls
+        protocol: TLS
+      resolution: DYNAMIC_DNS
+    EOF
+    {{< /text >}}
+
+1.  Send HTTPS requests to two of the Wikipedia sites:
+
+    {{< text syntax=bash snip_id=dynamic_dns_sidecar_request >}}
+    $ kubectl exec deploy/curl -c curl -- sh -c 'curl -s https://en.wikipedia.org/wiki/Main_Page | grep -o "<title>.*</title>"; curl -s https://de.wikipedia.org/wiki/Wikipedia:Hauptseite | grep -o "<title>.*</title>"'
+    <title>Wikipedia, the free encyclopedia</title>
+    <title>Wikipedia – Die freie Enzyklopädie</title>
+    {{< /text >}}
+
+1.  Confirm that the sidecar resolves the hostname itself. The following command makes `curl` connect to `203.0.113.1`, an
+    address that is reserved for documentation, and the request still reaches Wikipedia:
+
+    {{< text syntax=bash snip_id=dynamic_dns_sidecar_resolve >}}
+    $ kubectl exec deploy/curl -c curl -- curl -s -o /dev/null -w "%{http_code}\n" --resolve en.wikipedia.org:443:203.0.113.1 https://en.wikipedia.org/wiki/Main_Page
+    200
+    {{< /text >}}
+
+1.  Delete the `ServiceEntry`:
+
+    {{< text syntax=bash snip_id=dynamic_dns_sidecar_cleanup >}}
+    $ kubectl delete serviceentry wikipedia-dynamic
+    {{< /text >}}
+
+### Limitations of `DYNAMIC_DNS` resolution {#dynamic-dns-limitations}
+
+* Every entry in `hosts` must be a wildcard. A wildcard does not match its parent domain: `*.wikipedia.org` matches
+  `en.wikipedia.org`, but not `wikipedia.org`.
+* The `addresses` and `endpoints` fields must be empty.
+* Raw TCP traffic is not supported, because it has no hostname for the proxy to read. The port `protocol` must be `HTTP`,
+  `HTTP2`, `GRPC`, or `TLS`. For HTTPS traffic, use `TLS`; Istio rejects `HTTPS`.
+
+Ambient mode has [more limitations](#dynamic-dns-ambient-limitations).
+
 ## Configure egress gateway traffic to a wildcard host
 
 When all wildcard hosts are served by a single server, the configuration for
@@ -392,6 +476,105 @@ Although not as easy and somewhat fragile as it relies on Istio implementation d
 by using the [SNI](https://en.wikipedia.org/wiki/Server_Name_Indication) value in an HTTPS, or any TLS, request to
 identify the original destination to which to route the request. One example of this configuration approach can be
 found in [routing egress traffic to wildcard destinations](/blog/2023/egress-sni/).
+
+## Configure `DYNAMIC_DNS` resolution in ambient mode {#dynamic-dns-ambient}
+
+This section does the same as [Configure direct traffic using `DYNAMIC_DNS` resolution](#dynamic-dns), but in ambient mode.
+It needs a different Istio installation from the one in [Before you begin](#before-you-begin). If you followed the previous
+sections, complete the [Cleanup](#cleanup) steps first. Then delete the `istio-system` namespace, and remove the
+`istio-injection` label from the `default` namespace if you added it:
+
+{{< text syntax=bash snip_id=none >}}
+$ kubectl delete namespace istio-system
+$ kubectl label namespace default istio-injection-
+{{< /text >}}
+
+1.  Install Istio with the ambient profile, and turn on wildcard TLS support for waypoints:
+
+    {{< text syntax=bash snip_id=dynamic_dns_ambient_install >}}
+    $ istioctl install --set profile=ambient --skip-confirmation \
+        --set values.pilot.env.ENABLE_WILDCARD_HOST_SERVICE_ENTRIES_FOR_TLS=true
+    {{< /text >}}
+
+    [`ENABLE_WILDCARD_HOST_SERVICE_ENTRIES_FOR_TLS`](/docs/reference/commands/pilot-discovery/#enable-wildcard-host-service-entries-for-tls)
+    is off by default because of the [SNI risk](#dynamic-dns). Turn it on only if you trust the clients in your mesh.
+    Without it, HTTP requests to the wildcard host work, but the waypoint closes TLS connections.
+
+1.  Add the `default` namespace to the ambient mesh, and deploy the [curl]({{< github_tree >}}/samples/curl) sample app:
+
+    {{< text syntax=bash snip_id=dynamic_dns_ambient_deploy >}}
+    $ kubectl label namespace default istio.io/dataplane-mode=ambient
+    $ kubectl apply -f @samples/curl/curl.yaml@
+    {{< /text >}}
+
+1.  Deploy a waypoint.
+
+    {{< boilerplate gateway-api-install-crds >}}
+
+    {{< text syntax=bash snip_id=dynamic_dns_ambient_waypoint >}}
+    $ istioctl waypoint apply -n default
+    ✅ waypoint default/waypoint applied
+    {{< /text >}}
+
+1.  Define the `ServiceEntry`, with the `istio.io/use-waypoint` label to attach it to the waypoint:
+
+    {{< text syntax=bash snip_id=dynamic_dns_ambient_apply >}}
+    $ kubectl apply -f - <<EOF
+    apiVersion: networking.istio.io/v1
+    kind: ServiceEntry
+    metadata:
+      name: wikipedia-dynamic
+      labels:
+        istio.io/use-waypoint: waypoint
+    spec:
+      hosts:
+      - "*.wikipedia.org"
+      location: MESH_EXTERNAL
+      ports:
+      - number: 80
+        name: http
+        protocol: HTTP
+      - number: 443
+        name: tls
+        protocol: TLS
+      resolution: DYNAMIC_DNS
+    EOF
+    {{< /text >}}
+
+1.  Send HTTPS requests to two of the Wikipedia sites:
+
+    {{< text syntax=bash snip_id=dynamic_dns_ambient_request >}}
+    $ kubectl exec deploy/curl -c curl -- sh -c 'curl -s https://en.wikipedia.org/wiki/Main_Page | grep -o "<title>.*</title>"; curl -s https://de.wikipedia.org/wiki/Wikipedia:Hauptseite | grep -o "<title>.*</title>"'
+    <title>Wikipedia, the free encyclopedia</title>
+    <title>Wikipedia – Die freie Enzyklopädie</title>
+    {{< /text >}}
+
+1.  Confirm that the requests went through the waypoint. The output has one line for each hostname that the waypoint
+    connected to:
+
+    {{< text syntax=bash snip_id=dynamic_dns_ambient_check >}}
+    $ kubectl exec deploy/waypoint -- pilot-agent request GET clusters | grep '^inbound-vip|443|.*wikipedia.org.*:443::cx_total:'
+    inbound-vip|443|tcp|*.wikipedia.org::208.80.154.224:443::cx_total::1
+    inbound-vip|443|tcp|*.wikipedia.org::208.80.154.224:443::cx_total::1
+    {{< /text >}}
+
+1.  Delete the `ServiceEntry` and the waypoint, and remove the `default` namespace from the ambient mesh:
+
+    {{< text syntax=bash snip_id=dynamic_dns_ambient_cleanup >}}
+    $ kubectl delete serviceentry wikipedia-dynamic
+    $ istioctl waypoint delete waypoint -n default
+    $ kubectl label namespace default istio.io/dataplane-mode-
+    {{< /text >}}
+
+### Limitations of `DYNAMIC_DNS` resolution in ambient mode {#dynamic-dns-ambient-limitations}
+
+These limitations are in addition to the [limitations of `DYNAMIC_DNS` resolution](#dynamic-dns-limitations):
+
+* The `ServiceEntry` must use a waypoint. Without one, connections to the matching hosts fail, even if they worked
+  before you created the `ServiceEntry`.
+* The waypoint supports only `HTTP` and `TLS` ports. Istio accepts `HTTP2` and `GRPC` ports, but requests to them fail.
+* The `location` must be `MESH_EXTERNAL`.
+* The `REGISTRY_ONLY` outbound traffic policy does not block hosts that have no `ServiceEntry`.
 
 ## Cleanup
 
