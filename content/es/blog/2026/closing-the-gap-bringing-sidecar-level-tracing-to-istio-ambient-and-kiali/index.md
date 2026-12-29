@@ -31,6 +31,8 @@ Ten en cuenta que este cambio fue exclusivo del proveedor OpenTelemetry (OTel); 
 
 Istio 1.30 refinó la situación al tratar al waypoint como un "ciudadano de primera clase". Ahora el waypoint preserva la realidad arquitectónica del salto sin ocultar el destino. El _nombre de la operación_ del span refleja correctamente el tráfico de servicio redirigido, mientras que los _metadatos de infraestructura_ apuntan al waypoint.
 
+**Actualización:** A partir de [Istio 1.31.5](/news/releases/1.31.x/announcing-1.31.5/#changes), los spans del waypoint con OpenTelemetry/Datadog se atribuyen al hostname completamente cualificado del servicio de destino por defecto.
+
 {{< image width="90%" link="./service-traces-istio-130.png" caption="Trazas de servicio con Istio 1.30" >}}
 
 ## El eslabón perdido: la visibilidad de los workloads
