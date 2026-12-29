@@ -290,3 +290,18 @@ aplicar cualquier `NetworkPolicy` de DENEGACIÓN predeterminada en una instalaci
     Esta anulación de política *no* es necesaria a menos que ya tengas otras `NetworkPolicies` o `CiliumNetworkPolicies` de denegación predeterminada aplicadas en tu cluster.
 
     Consulta [el problema #49277](https://github.com/istio/istio/issues/49277) y [CiliumClusterWideNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy) para obtener más detalles.
+
+### Antrea
+
+Cuando Antrea se ejecuta en modo de encadenamiento de CNI (`trafficEncapMode: networkPolicyOnly`), copia el archivo de configuración del CNI primario en `05-antrea.conflist` y, a partir de ese momento, solo vigila ese archivo primario.
+La compatibilidad de Istio con este modo de encadenamiento requiere Istio 1.32.1, 1.31.5, 1.30.9 o posterior (consulta el [PR #62550 de Istio](https://github.com/istio/istio/pull/62550)).
+
+Mantén el complemento de CNI de Istio en su modo encadenado por defecto y haz que apunte al archivo de configuración del CNI primario, para que ambos complementos se encadenen sobre el mismo archivo sin importar cuál se inicie primero en un nodo:
+
+{{< text syntax=bash >}}
+$ helm install istio-cni istio/cni -n istio-system --set profile=ambient --set cniConfFileName=10-aws.conflist --wait
+{{< /text >}}
+
+Usa el nombre del archivo de configuración de tu CNI primario, por ejemplo `10-aws.conflist` en EKS o `10-azure.conflist` en AKS.
+
+Como alternativa, puedes habilitar `istioOwnedCNIConfig`, siempre que `cniConfFileName` no esté configurado: en ese caso, el agente CNI de Istio sigue automáticamente el archivo de configuración de Antrea. No combines `istioOwnedCNIConfig` con un `cniConfFileName` explícito: el archivo de configuración propio de Istio se ordena antes que `05-antrea.conflist`, por lo que el runtime de contenedores nunca usa el archivo de Antrea y las políticas de red de Antrea no se aplican a los pods nuevos.
