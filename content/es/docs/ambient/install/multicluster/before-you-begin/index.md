@@ -76,7 +76,7 @@ Istio pueden cambiar ligeramente.
 Esta guía asumirá que usas una raíz común para generar certificados intermedios
 para cada clúster primario.
 Sigue las [instrucciones](/es/docs/tasks/security/cert-management/plugin-ca-cert/)
-para generar y enviar un secreto de certificado CA a ambos clústeres `cluster1` y `cluster2`.
+para generar y enviar un secret de certificado CA a ambos clústeres `cluster1` y `cluster2`.
 
 {{< tip >}}
 Si actualmente tienes un solo clúster con una CA auto-firmada (como se describe
