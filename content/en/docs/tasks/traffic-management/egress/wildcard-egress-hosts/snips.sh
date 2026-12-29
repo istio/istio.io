@@ -116,71 +116,6 @@ snip_dynamic_dns_sidecar_cleanup() {
 kubectl delete serviceentry wikipedia-dynamic
 }
 
-snip_dynamic_dns_ambient_install() {
-istioctl install --set profile=ambient --skip-confirmation \
-    --set values.pilot.env.ENABLE_WILDCARD_HOST_SERVICE_ENTRIES_FOR_TLS=true
-}
-
-snip_dynamic_dns_ambient_deploy() {
-kubectl label namespace default istio.io/dataplane-mode=ambient
-kubectl apply -f samples/curl/curl.yaml
-}
-
-snip_dynamic_dns_ambient_waypoint() {
-istioctl waypoint apply -n default
-}
-
-! IFS=$'\n' read -r -d '' snip_dynamic_dns_ambient_waypoint_out <<\ENDSNIP
-✅ waypoint default/waypoint applied
-ENDSNIP
-
-snip_dynamic_dns_ambient_apply() {
-kubectl apply -f - <<EOF
-apiVersion: networking.istio.io/v1
-kind: ServiceEntry
-metadata:
-  name: wikipedia-dynamic
-  labels:
-    istio.io/use-waypoint: waypoint
-spec:
-  hosts:
-  - "*.wikipedia.org"
-  location: MESH_EXTERNAL
-  ports:
-  - number: 80
-    name: http
-    protocol: HTTP
-  - number: 443
-    name: tls
-    protocol: TLS
-  resolution: DYNAMIC_DNS
-EOF
-}
-
-snip_dynamic_dns_ambient_request() {
-kubectl exec deploy/curl -c curl -- sh -c 'curl -s https://en.wikipedia.org/wiki/Main_Page | grep -o "<title>.*</title>"; curl -s https://de.wikipedia.org/wiki/Wikipedia:Hauptseite | grep -o "<title>.*</title>"'
-}
-
-! IFS=$'\n' read -r -d '' snip_dynamic_dns_ambient_request_out <<\ENDSNIP
-<title>Wikipedia, the free encyclopedia</title>
-<title>Wikipedia – Die freie Enzyklopädie</title>
-ENDSNIP
-
-snip_dynamic_dns_ambient_check() {
-kubectl exec deploy/waypoint -- pilot-agent request GET clusters | grep '^inbound-vip|443|.*wikipedia.org.*:443::cx_total:'
-}
-
-! IFS=$'\n' read -r -d '' snip_dynamic_dns_ambient_check_out <<\ENDSNIP
-inbound-vip|443|tcp|*.wikipedia.org::208.80.154.224:443::cx_total::1
-inbound-vip|443|tcp|*.wikipedia.org::208.80.154.224:443::cx_total::1
-ENDSNIP
-
-snip_dynamic_dns_ambient_cleanup() {
-kubectl delete serviceentry wikipedia-dynamic
-istioctl waypoint delete waypoint -n default
-kubectl label namespace default istio.io/dataplane-mode-
-}
-
 snip_configure_egress_gateway_traffic_to_a_wildcard_host_1() {
 kubectl apply -f - <<EOF
 apiVersion: networking.istio.io/v1
@@ -368,6 +303,71 @@ kubectl delete se www-wikipedia
 kubectl delete gtw --cascade=foreground wikipedia-egress-gateway
 kubectl delete tlsroute direct-wikipedia-to-egress-gateway
 kubectl delete tlsroute forward-wikipedia-from-egress-gateway
+}
+
+snip_dynamic_dns_ambient_install() {
+istioctl install --set profile=ambient --skip-confirmation \
+    --set values.pilot.env.ENABLE_WILDCARD_HOST_SERVICE_ENTRIES_FOR_TLS=true
+}
+
+snip_dynamic_dns_ambient_deploy() {
+kubectl label namespace default istio.io/dataplane-mode=ambient
+kubectl apply -f samples/curl/curl.yaml
+}
+
+snip_dynamic_dns_ambient_waypoint() {
+istioctl waypoint apply -n default
+}
+
+! IFS=$'\n' read -r -d '' snip_dynamic_dns_ambient_waypoint_out <<\ENDSNIP
+✅ waypoint default/waypoint applied
+ENDSNIP
+
+snip_dynamic_dns_ambient_apply() {
+kubectl apply -f - <<EOF
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: wikipedia-dynamic
+  labels:
+    istio.io/use-waypoint: waypoint
+spec:
+  hosts:
+  - "*.wikipedia.org"
+  location: MESH_EXTERNAL
+  ports:
+  - number: 80
+    name: http
+    protocol: HTTP
+  - number: 443
+    name: tls
+    protocol: TLS
+  resolution: DYNAMIC_DNS
+EOF
+}
+
+snip_dynamic_dns_ambient_request() {
+kubectl exec deploy/curl -c curl -- sh -c 'curl -s https://en.wikipedia.org/wiki/Main_Page | grep -o "<title>.*</title>"; curl -s https://de.wikipedia.org/wiki/Wikipedia:Hauptseite | grep -o "<title>.*</title>"'
+}
+
+! IFS=$'\n' read -r -d '' snip_dynamic_dns_ambient_request_out <<\ENDSNIP
+<title>Wikipedia, the free encyclopedia</title>
+<title>Wikipedia – Die freie Enzyklopädie</title>
+ENDSNIP
+
+snip_dynamic_dns_ambient_check() {
+kubectl exec deploy/waypoint -- pilot-agent request GET clusters | grep '^inbound-vip|443|.*wikipedia.org.*:443::cx_total:'
+}
+
+! IFS=$'\n' read -r -d '' snip_dynamic_dns_ambient_check_out <<\ENDSNIP
+inbound-vip|443|tcp|*.wikipedia.org::208.80.154.224:443::cx_total::1
+inbound-vip|443|tcp|*.wikipedia.org::208.80.154.224:443::cx_total::1
+ENDSNIP
+
+snip_dynamic_dns_ambient_cleanup() {
+kubectl delete serviceentry wikipedia-dynamic
+istioctl waypoint delete waypoint -n default
+kubectl label namespace default istio.io/dataplane-mode-
 }
 
 snip_cleanup_1() {
