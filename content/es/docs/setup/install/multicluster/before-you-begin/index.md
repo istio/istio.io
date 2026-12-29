@@ -23,8 +23,8 @@ Esta guía requiere que tengas dos clústeres de Kubernetes con cualquiera de la
 Si estás probando una configuración multiclúster en `kind`, puedes usar el script `samples/kind-lb/setupkind.sh` para crear rápidamente clústeres con soporte de balanceador de carga:
 
 {{< text bash >}}
-$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-1 --ip-space 254
-$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster-2 --ip-space 255
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster1 --ip-space 254
+$ @samples/kind-lb/setupkind.sh@ --cluster-name cluster2 --ip-space 255
 {{< /text >}}
 
 Para despliegues de una sola red, debes configurar CIDR de pods y de servicios que no se solapen, y configurar el enrutamiento entre clústeres:
@@ -78,8 +78,8 @@ $ export CTX_CLUSTER2=<your cluster2 context>
 Si usas `kind`, establece los siguientes contextos:
 
 {{< text bash >}}
-$ export CTX_CLUSTER1=$(kubectl config get-contexts -o name | grep kind-cluster-1)
-$ export CTX_CLUSTER2=$(kubectl config get-contexts -o name | grep kind-cluster-2)
+$ export CTX_CLUSTER1=kind-cluster1
+$ export CTX_CLUSTER2=kind-cluster2
 {{< /text >}}
 
 {{< /tip >}}
@@ -118,20 +118,15 @@ de instalación que aparecen más abajo según la CA que elijas.
 {{< /tip >}}
 
 {{< tip >}}
-Si usas `kind`, puedes generar rápidamente certificados de CA autofirmados
+Para hacer pruebas, puedes generar rápidamente certificados de CA autofirmados
 para tus clústeres con el Makefile incluido:
 
 {{< text bash >}}
+$ make -f @tools/certs/Makefile.selfsigned.mk@ root-ca
 $ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    ROOTCA_CN="Root CA" \
-    ROOTCA_ORG=istio.io \
-    root-ca
-$ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    INTERMEDIATE_CN="Cluster 1 Intermediate CA" \
     INTERMEDIATE_ORG=istio.io \
     cluster1-cacerts
 $ make -f @tools/certs/Makefile.selfsigned.mk@ \
-    INTERMEDIATE_CN="Cluster 2 Intermediate CA" \
     INTERMEDIATE_ORG=istio.io \
     cluster2-cacerts
 {{< /text >}}

@@ -7,7 +7,7 @@
 
 {{< warning >}}
 Este documento configura Istio usando características de la API de Gateway que son
-[experimentales](https://gateway-api.sigs.k8s.io/geps/overview/#status)
+[experimentales](https://gateway-api.sigs.k8s.io/docs/concepts/versioning/#release-channels)
 Antes de usar las instrucciones de la API de Gateway, asegúrate de:
 
 1) Instalar la **versión experimental** de las CRD de la API de Gateway:

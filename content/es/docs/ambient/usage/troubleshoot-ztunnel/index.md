@@ -8,7 +8,7 @@ test: no
 
 Esta guía describe algunas opciones para monitorear la configuración y la ruta de datos del proxy ztunnel. Esta información también puede ayudar con algunas soluciones de problemas de alto nivel y en la identificación de información que sería útil recopilar y proporcionar en un informe de error si hay algún problema.
 
-## Ver el estado del proxy ztunnel
+## Ver el estado del proxy ztunnel {#viewing-ztunnel-proxy-state}
 
 El proxy ztunnel obtiene la configuración y la información de descubrimiento del {{< gloss >}}control plane{{< /gloss >}} de istiod a través de las API de xDS.
 
@@ -76,6 +76,24 @@ A veces, es posible que desees ver el estado de los recursos de configuración d
 $ export ISTIOD=$(kubectl get pods -n istio-system -l app=istiod -o=jsonpath='{.items[0].metadata.name}')
 $ kubectl debug -it $ISTIOD -n istio-system --image=curlimages/curl -- curl localhost:15014/debug/config_dump?proxyID="$ZTUNNEL".istio-system
 {{< /text >}}
+
+## Comprobar las actualizaciones de xDS con las métricas de ztunnel {#checking-xds-updates-with-ztunnel-metrics}
+
+Para comprobar si un proxy ztunnel recibe actualizaciones de configuración de istiod, compara
+los contadores de xDS de ese proxy a lo largo del tiempo. Por defecto, ztunnel expone estos contadores
+en `/metrics` en el puerto `15020`. Los contadores son experimentales y pueden cambiar.
+
+| Contador | Etiqueta | Qué cuenta |
+|---------|-------|----------------|
+| `istio_xds_connection_terminations_total` | `reason` | Conexiones que terminaron e intentos de conexión que fallaron |
+| `istio_xds_message_total` | `url` | Respuestas de xDS recibidas, sin importar cuántos recursos contenga cada una |
+| `istio_xds_message_bytes_total` | `url` | Bytes de los payloads de recursos de esas respuestas |
+
+La etiqueta `url` identifica el tipo de recurso de xDS. Por ejemplo, si una respuesta solo elimina
+recursos, el contador de mensajes aumenta en uno y el de bytes no cambia.
+
+El proxy cuenta cada respuesta antes de validar la actualización. Si el contador de mensajes aumenta
+pero falta la configuración esperada, [revisa el estado del proxy](#viewing-ztunnel-proxy-state).
 
 ## Verificar el tráfico de ztunnel a través de los registros
 

@@ -13,6 +13,10 @@ Esta tarea te muestra cómo configurar timeouts de solicitud en Envoy usando Ist
 
 {{< boilerplate gateway-api-support >}}
 
+Los [timeouts de HTTPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/#timeouts-optional)
+están disponibles en el canal Standard de Gateway API a partir de `v1.2.0`. Puedes usar el ejemplo de timeout
+con un paquete (bundle) Standard compatible que ya esté instalado en tu clúster.
+
 ## Antes de comenzar
 
 * Configura Istio siguiendo las instrucciones en la
