@@ -287,8 +287,11 @@ $ kubectl patch svc httpbin-gateway-istio -n foo -p '{"spec":{"externalTrafficPo
 {{< /tabset >}}
 
 {{< tip >}}
-If your AWS Network Load Balancer uses `ip` targets, client IP preservation is disabled by default for TCP.
-To enable it, set the
+On AWS, `externalTrafficPolicy: Local` only preserves the client IP for Network Load Balancers with `instance` targets,
+which is the default for the AWS Load Balancer Controller. EKS Auto Mode uses `ip` targets by default.
+With `ip` targets, traffic goes straight to the pods and client IP preservation is disabled by default for TCP,
+so `ipBlocks` and `remoteIpBlocks` policies may not match the original client IP.
+To enable client IP preservation, set the
 `service.beta.kubernetes.io/aws-load-balancer-target-group-attributes: preserve_client_ip.enabled=true` annotation
 on the gateway service.
 {{< /tip >}}
