@@ -76,6 +76,10 @@ remove_toc_prefix: 'install-cni '
 <td>File mode of the kubeconfig file  (default `384`)</td>
 </tr>
 <tr>
+<td><code>--kubelet-cgroup &lt;string&gt;</code></td>
+<td>Host cgroup v2 path containing kubelet; when set, only sockets from this subtree bypass ambient interception for health probes  (default ``)</td>
+</tr>
+<tr>
 <td><code>--log-level &lt;string&gt;</code></td>
 <td>Fallback value for log level in CNI config file, if not specified in helm template  (default `warn`)</td>
 </tr>
@@ -1080,6 +1084,12 @@ Only applies when traffic from all groups (i.e. &#34;*&#34;) is being redirected
 <td>Integer</td>
 <td><code>384</code></td>
 <td>File mode of the kubeconfig file</td>
+</tr>
+<tr id='kubelet-cgroup'>
+<td><a href='#kubelet-cgroup'><code>KUBELET_CGROUP</code></a></td>
+<td>String</td>
+<td><code></code></td>
+<td>Host cgroup v2 path containing kubelet; when set, only sockets from this subtree bypass ambient interception for health probes</td>
 </tr>
 <tr id='kube-ca-file'>
 <td><a href='#kube-ca-file'><code>KUBE_CA_FILE</code></a></td>
