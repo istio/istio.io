@@ -9,7 +9,7 @@ test: yes
 
 This task describes how to configure Istio to use the Kubernetes [Gateway API Inference Extension](https://gateway-api-inference-extension.sigs.k8s.io/).
 The Gateway API Inference Extension aims to improve and standardize routing to self-hosted AI models in Kubernetes.
-It utilizes CRDs from the [Kubernetes Gateway API](/docs/tasks/traffic-management/ingress/gateway-api-inference-extension) and leverages Envoy's [External Processing](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter) filter to extend any Gateway into an inference gateway.
+It utilizes CRDs from the [Kubernetes Gateway API](/docs/tasks/traffic-management/ingress/gateway-api/) and leverages Envoy's [External Processing](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter) filter to extend any Gateway into an inference gateway.
 
 ## API Resources
 
@@ -18,7 +18,7 @@ The Gateway API Inference Extension introduces two API types in order to assist 
 [`InferencePool`](https://gateway-api-inference-extension.sigs.k8s.io/api-types/inferencepool/) represents a collection of backends for an inference workload, and contains a reference to an associated endpoint picker service.
 The Envoy `ext_proc` filter is used to route incoming requests to the endpoint picker service in order to make an informed routing decision to an optimal backend in the inference pool.
 
-[`InferenceObjective`](https://gateway-api-inference-extension.sigs.k8s.io/api-types/inferenceobjective/) allows specifying the serving objectives of the request associated with it.
+[`InferenceObjective`](https://github.com/kubernetes-sigs/gateway-api-inference-extension/blob/v1.0.1/site-src/reference/x-spec.md#inferenceobjective) allows specifying the serving objectives of the request associated with it.
 
 ## Setup
 
@@ -39,7 +39,7 @@ The Envoy `ext_proc` filter is used to route incoming requests to the endpoint p
 
 ## Configuring an `InferencePool`
 
-For a detailed guide on setting up a local test environment, see the [Gateway API Inference Extension documentation](https://gateway-api-inference-extension.sigs.k8s.io/guides/).
+For a detailed guide on setting up a local test environment, see the [Gateway API Inference Extension documentation](https://github.com/kubernetes-sigs/gateway-api-inference-extension/blob/v1.0.1/site-src/guides/index.md).
 
 In this example, we will deploy a inference model service using a vLLM simulator, and use an `InferencePool` and the endpoint picker in order to route requests to individual backends.
 
