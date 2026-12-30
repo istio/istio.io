@@ -164,7 +164,7 @@ Kubernetes cluster, e.g., from a browser. A gateway is used for this purpose.
 
     {{< boilerplate external-loadbalancer-support >}}
 
-    Create a [Kubernetes Gateway](https://gateway-api.sigs.k8s.io/api-types/gateway/) using the following command:
+    Create a [Kubernetes Gateway](https://gateway-api.sigs.k8s.io/reference/api-types/gateway/) using the following command:
 
     {{< text bash >}}
     $ kubectl apply -f @samples/bookinfo/gateway-api/bookinfo-gateway.yaml@

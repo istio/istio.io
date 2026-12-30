@@ -39,7 +39,7 @@ Along with the Beta promotion, we have enhanced all of our
 [ingress tasks](/docs/tasks/traffic-management/ingress/) to include parallel instructions for
 configuring ingress using either the Gateway API or the Istio configuration API.
 Also, although using the Gateway API for more generally configuring internal mesh traffic is still an
-[experimental feature](https://gateway-api.sigs.k8s.io/concepts/versioning/#release-channels-eg-experimental-standard)
+[experimental feature](https://gateway-api.sigs.k8s.io/docs/concepts/versioning/#release-channels)
 of the Gateway API, pending [upstream agreement](https://gateway-api.sigs.k8s.io/contributing/gamma/),
 several other Istio documents have been updated with Gateway API instructions to allow early experimentation.
 Refer to the [Gateway API task](/docs/tasks/traffic-management/ingress/gateway-api/) for more information.

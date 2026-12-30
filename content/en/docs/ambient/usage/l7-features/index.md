@@ -20,7 +20,7 @@ Usage of VirtualService with the ambient data plane mode is considered Alpha. Mi
 
 The Gateway API defines the relationship between objects (such as routes and gateways) in terms of *attachment*.
 
-* Route objects (such as [HTTPRoute](https://gateway-api.sigs.k8s.io/api-types/httproute/)) include a way to reference the **parent** resources it wants to attach to.
+* Route objects (such as [HTTPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/)) include a way to reference the **parent** resources it wants to attach to.
 * Policy objects are considered [*metaresources*](https://gateway-api.sigs.k8s.io/geps/gep-713/): objects that augments the behavior of a **target** object in a standard way.
 
 The tables below show the type of attachment that is configured for each object.

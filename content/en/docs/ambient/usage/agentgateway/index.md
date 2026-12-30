@@ -25,7 +25,7 @@ and configure agentgateway for each role.
 Istiod configures agentgateway **exclusively through Kubernetes Gateway API resources**, which it
 delivers to the proxy over xDS. The proxy is a distinct {{< gloss >}}data plane{{< /gloss >}}
 implementation from Envoy: when a `Gateway` selects an agentgateway
-[`GatewayClass`](https://gateway-api.sigs.k8s.io/api-types/gatewayclass/), Istiod provisions and
+[`GatewayClass`](https://gateway-api.sigs.k8s.io/reference/api-types/gatewayclass/), Istiod provisions and
 manages an agentgateway `Deployment` and `Service` for it, in the same way it manages Istio's
 Envoy-based gateways.
 

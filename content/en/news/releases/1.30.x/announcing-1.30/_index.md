@@ -27,7 +27,7 @@ Istio 1.30 ships experimental support for [agentgateway](https://agentgateway.de
 
 ### Gateway API and TLSRoute improvements
 
-This release adds support for [`TLSRoute`](https://gateway-api.sigs.k8s.io/api-types/tlsroute/) termination and mixed mode, support for TLS passthrough listeners on east-west gateways, and reports attached `ListenerSets` and routes in `Gateway` status. Combined, these changes make Istio's Gateway API implementation closer to feature parity with the in-tree spec and improve operability for multi-tenant gateway scenarios.
+This release adds support for [`TLSRoute`](https://gateway-api.sigs.k8s.io/reference/api-types/tlsroute/) termination and mixed mode, support for TLS passthrough listeners on east-west gateways, and reports attached `ListenerSets` and routes in `Gateway` status. Combined, these changes make Istio's Gateway API implementation closer to feature parity with the in-tree spec and improve operability for multi-tenant gateway scenarios.
 
 ### Ambient mode enhancements
 

@@ -68,7 +68,7 @@ Breaking this down, we have a few parts:
 * Optionally, we can modify the request. Here, we add a header.
 * Finally, we select a destination for the request. In this example, we are picking between two versions of our application.
 
-For more details, see [Istio's traffic routing internals](/docs/ops/configuration/traffic-management/traffic-routing/) and [Gateway API's Service documentation](https://gateway-api.sigs.k8s.io/mesh/service-facets/).
+For more details, see [Istio's traffic routing internals](/docs/ops/configuration/traffic-management/traffic-routing/) and [Gateway API's Service documentation](https://gateway-api.sigs.k8s.io/docs/mesh/service-facets/).
 
 ## Which API should I use?
 
@@ -78,7 +78,7 @@ Here is the breakdown:
 
 | API Name     | Object Types                                                                                                                          | Status                            | Recommendation                                                             |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------|----------------------------------------------------------------------------|
-| Gateway APIs | [HTTPRoute](https://gateway-api.sigs.k8s.io/api-types/httproute/), [Gateway](https://gateway-api.sigs.k8s.io/api-types/gateway/), ... | Stable in Gateway API v1.0 (2023) | Use for new deployments, in particular with [ambient mode](/docs/ambient/) |
+| Gateway APIs | [HTTPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/), [Gateway](https://gateway-api.sigs.k8s.io/reference/api-types/gateway/), ... | Stable in Gateway API v1.0 (2023) | Use for new deployments, in particular with [ambient mode](/docs/ambient/) |
 | Istio APIs   | [Virtual Service](/docs/reference/config/networking/virtual-service/), [Gateway](/docs/reference/config/networking/gateway/)          | `v1` in Istio 1.22 (2024)         | Use for existing deployments, or where advanced features are needed        |
 | Ingress API  | [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress)                                                            | Stable in Kubernetes v1.19 (2020) | Use only for legacy deployments                                            |
 
@@ -92,7 +92,7 @@ This mirrors Kubernetes' approach with [`Ingress`](https://kubernetes.io/docs/co
 This stability graduation represents the culmination of countless hours of work and collaboration across the project.
 It is incredible to look at the [list of organizations](https://gateway-api.sigs.k8s.io/implementations/) involved in the API and consider back at how far we have come.
 
-A special thanks goes out to my [co-leads on the effort](https://gateway-api.sigs.k8s.io/mesh/gamma/): Flynn, Keith Mattix, and Mike Morris, as well as the countless others involved.
+A special thanks goes out to my [co-leads on the effort](https://gateway-api.sigs.k8s.io/docs/mesh/gamma/): Flynn, Keith Mattix, and Mike Morris, as well as the countless others involved.
 
 Interested in getting involved, or even just providing feedback?
 Check out Istio's [community page](/get-involved/) or the Gateway API [contributing guide](https://gateway-api.sigs.k8s.io/contributing/)!
