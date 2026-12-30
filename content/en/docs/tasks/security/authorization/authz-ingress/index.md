@@ -107,7 +107,7 @@ either a `NodePort` or a `LoadBalancer` service.
 
 * A `LoadBalancer` is just like a `NodePort`, except it also creates an environment specific external
   load balancer to handle distributing traffic to the worker nodes.  For example, in AWS EKS, the `LoadBalancer`
-  service will create a Classic ELB with your worker nodes as targets. If your Kubernetes environment
+  service will create a Classic ELB or a Network Load Balancer, depending on the controller your cluster uses. If your Kubernetes environment
   does not have a `LoadBalancer` implementation, then it will just behave like a `NodePort`.  An Istio
   ingress gateway creates a `LoadBalancer` service.
 
@@ -129,14 +129,16 @@ For reference, here are the types of load balancers created by Istio with a `Loa
 
 |Cloud Provider | Load Balancer Name            | Load Balancer Type
 ----------------|-------------------------------|-------------------
-|AWS EKS        | Classic Elastic Load Balancer | TCP Proxy
+|AWS EKS (legacy cloud provider) | Classic Elastic Load Balancer | TCP Proxy
+|AWS EKS (EKS Auto Mode, or AWS Load Balancer Controller version 2.5 or later) | Network Load Balancer | Network
 |GCP GKE        | TCP/UDP Network Load Balancer | Network
 |Azure AKS      | Azure Load Balancer           | Network
 |IBM IKS/ROKS   | Network Load Balancer         | Network
 |DO DOKS        | Load Balancer                 | Network
 
 {{< tip >}}
-You can instruct AWS EKS to create a Network Load Balancer with an annotation on the gateway service:
+If your EKS cluster uses the legacy cloud provider, you can create a Network Load Balancer
+instead of a Classic ELB with an annotation on the gateway service:
 
 {{< tabset category-name="config-api" >}}
 
@@ -179,6 +181,11 @@ spec:
 {{< /tab >}}
 
 {{< /tabset >}}
+
+If your cluster uses EKS Auto Mode, or the AWS Load Balancer Controller version 2.5 or later, a Network Load Balancer
+is created by default, so this annotation is not needed. The load balancer may be internal by default.
+To make the gateway publicly accessible, set the
+`service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing` annotation.
 
 {{< /tip >}}
 
@@ -278,6 +285,16 @@ $ kubectl patch svc httpbin-gateway-istio -n foo -p '{"spec":{"externalTrafficPo
 {{< /tab >}}
 
 {{< /tabset >}}
+
+{{< tip >}}
+On AWS, `externalTrafficPolicy: Local` only preserves the client IP for Network Load Balancers with `instance` targets,
+which is the default for the AWS Load Balancer Controller. EKS Auto Mode uses `ip` targets by default.
+With `ip` targets, traffic goes straight to the pods and client IP preservation is disabled by default for TCP,
+so `ipBlocks` and `remoteIpBlocks` policies may not match the original client IP.
+To enable client IP preservation, set the
+`service.beta.kubernetes.io/aws-load-balancer-target-group-attributes: preserve_client_ip.enabled=true` annotation
+on the gateway service.
+{{< /tip >}}
 
 ### HTTP/HTTPS Load Balancer {#http-https}
 
