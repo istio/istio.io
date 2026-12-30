@@ -48,11 +48,32 @@ snip_global_rate_limit_advanced_case_1
 # apply global ratelimit advanced case envoyfilter
 snip_global_rate_limit_advanced_case_2
 
+# The rate limit service counts requests in fixed windows that start on the
+# minute. A try that starts late in a minute sends its last requests into the
+# next window, gets a fresh quota there and fails, and the retries that follow
+# then find that window's quota already used. Start each try early enough that
+# all of its requests land in the same window.
+_in_one_minute() {
+    local sec=$(( $(date +%s) % 60 ))
+    if (( sec > 45 )); then
+        sleep $(( 61 - sec ))
+    fi
+    "$@"
+}
+
+verify_global_rate_limit_1() {
+    _in_one_minute snip_verify_global_rate_limit_1
+}
+
+verify_global_rate_limit_2() {
+    _in_one_minute snip_verify_global_rate_limit_2
+}
+
 # verify global ratelimit
-_verify_same snip_verify_global_rate_limit_1 "$snip_verify_global_rate_limit_1_out"
+_verify_same verify_global_rate_limit_1 "$snip_verify_global_rate_limit_1_out"
 
 # verify global ratelimit advanced case (/productpage and api use independent buckets)
-_verify_same snip_verify_global_rate_limit_2 "$snip_verify_global_rate_limit_2_out"
+_verify_same verify_global_rate_limit_2 "$snip_verify_global_rate_limit_2_out"
 
 # apply local ratelimit envoyfilter
 snip_local_rate_limit_2

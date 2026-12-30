@@ -51,7 +51,7 @@ when calling the `httpbin` service:
             http1MaxPendingRequests: 1
             maxRequestsPerConnection: 1
         outlierDetection:
-          consecutive5xxErrors: 1
+          consecutive5xxErrors: 5
           interval: 1s
           baseEjectionTime: 3m
           maxEjectionPercent: 100
@@ -76,7 +76,7 @@ when calling the `httpbin` service:
             maxConnections: 1
         outlierDetection:
           baseEjectionTime: 3m
-          consecutive5xxErrors: 1
+          consecutive5xxErrors: 5
           interval: 1s
           maxEjectionPercent: 100
     {{< /text >}}
@@ -261,6 +261,7 @@ one connection and request concurrently, you should see some failures when the
     cluster.outbound|8000||httpbin.default.svc.cluster.local;.upstream_rq_pending_active: 0
     cluster.outbound|8000||httpbin.default.svc.cluster.local;.upstream_rq_pending_failure_eject: 0
     cluster.outbound|8000||httpbin.default.svc.cluster.local;.upstream_rq_pending_overflow: 21
+    cluster.outbound|8000||httpbin.default.svc.cluster.local;.upstream_rq_pending_timeout: 0
     cluster.outbound|8000||httpbin.default.svc.cluster.local;.upstream_rq_pending_total: 29
     {{< /text >}}
 
