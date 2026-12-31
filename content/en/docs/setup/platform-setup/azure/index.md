@@ -53,14 +53,14 @@ For the Azure CLI option, complete `az login` authentication or use Azure Cloud 
     $ az aks create --resource-group myResourceGroup --name myAKSCluster --node-count 3 --kubernetes-version "<kubernetes-version>" --network-plugin azure --network-plugin-mode overlay
     {{< /text >}}
 
-    To deploy an [AKS Automatic](https://learn.microsoft.com/azure/aks/intro-aks-automatic) cluster instead (with Azure CNI Overlay powered by Cilium and managed Gateway API CRDs preconfigured on AKS 1.36+), run:
+    To deploy an AKS Automatic cluster instead, run:
 
     {{< text bash >}}
-    $ az aks create --resource-group myResourceGroup --name myAKSCluster --sku automatic
+    $ az aks create --resource-group myResourceGroup --name myAKSCluster --sku automatic --kubernetes-version "<kubernetes-version>"
     {{< /text >}}
 
     {{< warning >}}
-    **AKS Deployment Safeguards and admission policies:** Clusters with [AKS Deployment Safeguards](https://learn.microsoft.com/azure/aks/deployment-safeguards) enabled in `Enforce` mode (locked to `Enforce` on AKS Automatic, and optional on AKS Standard) block the privileged host access or elevated capabilities required by Istio across both sidecar mode (`istio-init` and `istio-cni`) and ambient mode (`ztunnel` and `istio-cni`). Before installing Istio, exclude `istio-system` (and any sidecar-injected application namespaces when using `istio-init` instead of `istio-cni`) with `az aks safeguards update --resource-group myResourceGroup --name myAKSCluster --level Enforce --excluded-ns istio-system`. On AKS Standard clusters, you can alternatively set Deployment Safeguards to `Warn` mode. On AKS Automatic, excluding `istio-system` from Deployment Safeguards alone is not sufficient for the default upstream `istio-cni` and `ztunnel` Helm charts because AKS Automatic also [blocks reserved and broad wildcard tolerations](https://learn.microsoft.com/azure/aks/automatic/aks-automatic-managed-system-node-pools-about#security-restrictions-for-managed-system-node-pools) cluster-wide, with no namespace exclusions. The admission error names the `aks-managed-critical-addons-only` policy. Override the default `tolerations` on both charts as shown in [Setting tolerations on AKS Automatic](#setting-tolerations-on-aks-automatic).
+    **AKS Deployment Safeguards and admission policies:** Clusters with [AKS Deployment Safeguards](https://learn.microsoft.com/azure/aks/deployment-safeguards) enabled in `Enforce` mode (locked to `Enforce` on AKS Automatic, and optional on AKS Standard) block the privileged host access or elevated capabilities required by Istio across both sidecar mode (`istio-init` and `istio-cni`) and ambient mode (`ztunnel` and `istio-cni`). Before installing Istio, exclude `istio-system` (and any sidecar-injected application namespaces when using `istio-init` instead of `istio-cni`) with `az aks safeguards update --resource-group myResourceGroup --name myAKSCluster --level Enforce --excluded-ns istio-system`. Separate multiple namespaces with spaces, such as `--excluded-ns istio-system <application-namespace>`. On AKS Standard clusters, you can alternatively set Deployment Safeguards to `Warn` mode. On AKS Automatic, excluding `istio-system` from Deployment Safeguards alone is not sufficient for the default upstream `istio-cni` and `ztunnel` Helm charts because AKS Automatic also [blocks reserved and broad wildcard tolerations](https://learn.microsoft.com/azure/aks/automatic/aks-automatic-managed-system-node-pools-about#security-restrictions-for-managed-system-node-pools) cluster-wide, with no namespace exclusions. The admission error names the `aks-managed-critical-addons-only` policy. Override the default `tolerations` on both charts as shown in [Setting tolerations on AKS Automatic](#setting-tolerations-on-aks-automatic).
     {{< /warning >}}
 
     {{< tip >}}
@@ -91,7 +91,7 @@ By default, the `istio/cni` and `istio/ztunnel` charts tolerate `CriticalAddonsO
 tolerations:
 - key: <taint-key>
   operator: Exists
-  effect: NoSchedule
+  effect: <taint-effect>
 {{< /text >}}
 
 If your node pools have no custom taints, set `tolerations: []` instead. Kubernetes [automatically adds tolerations](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/#taints-and-tolerations) for node conditions, such as `node.kubernetes.io/disk-pressure`, to `DaemonSet` pods.
