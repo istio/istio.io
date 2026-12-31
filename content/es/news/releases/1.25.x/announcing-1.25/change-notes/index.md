@@ -14,7 +14,14 @@ aliases:
 
 Estos avisos describen funcionalidades que se eliminarán en una versión futura según la [política de obsolescencia de Istio](/docs/releases/feature-stages/#feature-phase-definition). Considera actualizar tu entorno para eliminar las funcionalidades obsoletas.
 
-- **Obsoleto** el uso de `ISTIO_META_DNS_AUTO_ALLOCATE` en `proxyMetadata` en favor de una versión más reciente de [auto-asignación de DNS](/docs/ops/configuration/traffic-management/dns-proxy#address-auto-allocation). Los nuevos usuarios de la auto-asignación de IPs de Istio deben adoptar el nuevo controlador basado en estado. Los usuarios existentes pueden continuar usando la implementación anterior.
+- **Obsoleto** el uso de `ISTIO_META_DNS_AUTO_ALLOCATE` en `proxyMetadata` en favor del
+  [controlador de auto-asignación de DNS](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation) basado en estado.
+  Para seguir usando en Istio 1.25 la asignación de IPs anterior de los sidecars, establece `PILOT_ENABLE_IP_AUTOALLOCATE=false` en istiod
+  y mantén `ISTIO_META_DNS_AUTO_ALLOCATE=true` en los metadatos del proxy.
+  `PILOT_ENABLE_IP_AUTOALLOCATE` se aplica a todo el mesh: deshabilitarlo también deshabilita la auto-asignación de IPs basada en estado para los workloads en modo ambient
+  y para los waypoints.
+  Para usar el controlador basado en estado, mantén `PILOT_ENABLE_IP_AUTOALLOCATE=true` (el valor por defecto) y elimina
+  `ISTIO_META_DNS_AUTO_ALLOCATE` de los metadatos del proxy.
   ([Issue #53596](https://github.com/istio/istio/issues/53596))
 
 - **Obsoleta** la anotación `traffic.sidecar.istio.io/kubevirtInterfaces`, en favor de `istio.io/reroute-virtual-interfaces`.
@@ -29,8 +36,8 @@ Estos avisos describen funcionalidades que se eliminarán en una versión futura
 - **Promovido** el valor `PILOT_ENABLE_IP_AUTOALLOCATE` para que sea `true` por defecto.
   Esto habilita la nueva iteración de la [auto-asignación de IPs](/docs/ops/configuration/traffic-management/dns-proxy/#address-auto-allocation),
   resolviendo problemas de larga data relacionados con la inestabilidad de la asignación, el soporte en modo ambient y mayor visibilidad.
-  Los objetos `ServiceEntry` sin `spec.address` definido verán ahora el nuevo campo `status.addresses` configurado automáticamente.
-  Nota: estos no se usarán a menos que los proxies estén configurados para hacer DNS proxying, que sigue desactivado por defecto.
+  El controlador escribe las direcciones asignadas en `status.addresses` de los objetos `ServiceEntry` elegibles
+  que no tienen `spec.addresses` definido. Los sidecars necesitan tener habilitada la captura de DNS para usar estas direcciones.
 
 - **Actualizado** la característica `PILOT_SEND_UNHEALTHY_ENDPOINTS` (desactivada por defecto) para excluir endpoints en proceso de terminación.
   Esto asegura que un servicio no se considere no saludable durante eventos de reducción de escala o despliegues.

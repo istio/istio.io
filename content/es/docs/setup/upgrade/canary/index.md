@@ -81,11 +81,19 @@ istio-sidecar-injector-canary   2          114s
 ## Data plane
 
 Consulta [Actualización canary de gateways](/es/docs/setup/additional-setup/gateway/#canary-upgrade-advanced) para entender cómo ejecutar instancias del gateway de Istio específicas de una revisión.
-En este ejemplo, como usamos el perfil `default` de Istio, los gateways de Istio no ejecutan instancias específicas de una revisión, sino que se actualizan in-place para usar la nueva revisión del control plane. Puedes verificar que el gateway `istio-ingress` está usando la revisión `canary` ejecutando el siguiente comando:
+En este ejemplo, como usamos el perfil `default` de Istio, los gateways de Istio no ejecutan instancias específicas de una revisión, sino que se actualizan in-place para usar la nueva revisión del control plane.
+
+Cuando termine el despliegue, lista los pods del ingress gateway:
 
 {{< text bash >}}
-$ istioctl proxy-status | grep "$(kubectl -n istio-system get pod -l app=istio-ingressgateway -o jsonpath='{.items..metadata.name}')" | awk -F '[[:space:]][[:space:]]+' '{print $8}'
-istiod-canary-6956db645c-vwhsk
+$ kubectl get pods -n istio-system -l app=istio-ingressgateway
+{{< /text >}}
+
+Verifica que, en la salida del siguiente comando, cada pod del ingress gateway en ejecución aparezca con una instancia de `istiod-canary`
+en la columna `ISTIOD`:
+
+{{< text bash >}}
+$ istioctl proxy-status --revision canary -n istio-system
 {{< /text >}}
 
 Sin embargo, instalar la nueva revisión no tiene ningún efecto sobre los sidecar proxies existentes. Para actualizarlos,
@@ -123,15 +131,16 @@ Una forma de reiniciar todos los pods del namespace `test-ns` es:
 
 {{< text bash >}}
 $ kubectl rollout restart deployment -n test-ns
+$ kubectl rollout status deployment/curl -n test-ns
 {{< /text >}}
 
 Cuando se vuelva a inyectar el sidecar, los pods quedarán configurados para apuntar al control plane `istiod-canary`. Puedes verificarlo con `istioctl proxy-status`.
 
 {{< text bash >}}
-$ istioctl proxy-status | grep "\.test-ns "
+$ istioctl proxy-status --revision canary -n test-ns
 {{< /text >}}
 
-La salida mostrará todos los pods del namespace que usan la revisión canary.
+Verifica que el nuevo pod de `curl` aparezca en la salida con una instancia de `istiod-canary` en la columna `ISTIOD`.
 
 ## Etiquetas de revisión estables {#stable-revision-labels}
 
