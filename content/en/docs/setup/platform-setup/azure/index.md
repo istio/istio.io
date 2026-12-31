@@ -60,7 +60,7 @@ For the Azure CLI option, complete `az login` authentication or use Azure Cloud 
     {{< /text >}}
 
     {{< warning >}}
-    **AKS Deployment Safeguards and admission policies:** Clusters with [AKS Deployment Safeguards](https://learn.microsoft.com/azure/aks/deployment-safeguards) enabled in `Enforce` mode (locked to `Enforce` on AKS Automatic, and optional on AKS Standard) block the privileged host access or elevated capabilities required by Istio across both sidecar mode (`istio-init` and `istio-cni`) and ambient mode (`ztunnel` and `istio-cni`). Before installing Istio, exclude `istio-system` (and any sidecar-injected application namespaces when using `istio-init` instead of `istio-cni`) with `az aks safeguards update --resource-group myResourceGroup --name myAKSCluster --level Enforce --excluded-ns istio-system`. On AKS Standard clusters, you can alternatively set Deployment Safeguards to `Warn` mode. On AKS Automatic, excluding `istio-system` from Deployment Safeguards alone is not sufficient for the default upstream `istio-cni` and `ztunnel` Helm charts because AKS Automatic also enforces the `aks-managed-critical-addons-only` admission policy cluster-wide with no namespace exclusions, denying both `CriticalAddonsOnly` and wildcard (`operator: Exists` without a `key`) tolerations. Override the default `tolerations` on both charts with explicit keyed tolerations when installing those upstream charts on AKS Automatic.
+    **AKS Deployment Safeguards and admission policies:** Clusters with [AKS Deployment Safeguards](https://learn.microsoft.com/azure/aks/deployment-safeguards) enabled in `Enforce` mode (locked to `Enforce` on AKS Automatic, and optional on AKS Standard) block the privileged host access or elevated capabilities required by Istio across both sidecar mode (`istio-init` and `istio-cni`) and ambient mode (`ztunnel` and `istio-cni`). Before installing Istio, exclude `istio-system` (and any sidecar-injected application namespaces when using `istio-init` instead of `istio-cni`) with `az aks safeguards update --resource-group myResourceGroup --name myAKSCluster --level Enforce --excluded-ns istio-system`. On AKS Standard clusters, you can alternatively set Deployment Safeguards to `Warn` mode. On AKS Automatic, excluding `istio-system` from Deployment Safeguards alone is not sufficient for the default upstream `istio-cni` and `ztunnel` Helm charts because AKS Automatic also [blocks reserved and broad wildcard tolerations](https://learn.microsoft.com/azure/aks/automatic/aks-automatic-managed-system-node-pools-about#security-restrictions-for-managed-system-node-pools) cluster-wide, with no namespace exclusions. The admission error names the `aks-managed-critical-addons-only` policy. Override the default `tolerations` on both charts as shown in [Setting tolerations on AKS Automatic](#setting-tolerations-on-aks-automatic).
     {{< /warning >}}
 
     {{< tip >}}
@@ -81,7 +81,22 @@ When installing Istio in ambient mode (`ztunnel` and `istio-cni`) on AKS, accoun
 
 - **Networking and Cilium:** Azure CNI Overlay is supported for ambient mode. When using Azure CNI Powered by Cilium (including on AKS Automatic), review the [Cilium platform prerequisites](/docs/ambient/install/platform-prerequisites/#cilium).
 - **Linux nodes and virtual nodes:** Both `ztunnel` and `istio-cni` run only on Linux nodes. Their default charts only set `nodeSelector` (`kubernetes.io/os: linux`) and tolerate `NoSchedule` and `NoExecute` taints by default. If your cluster uses AKS virtual nodes (`virtual-kubelet`), configure custom `nodeAffinity` on both charts to exclude `type=virtual-kubelet` nodes.
-- **Deployment Safeguards and admission policies:** Exclude `istio-system` from AKS Deployment Safeguards (or set Deployment Safeguards to `Warn` mode on AKS Standard clusters) as described in the Deployment Safeguards note under [AKS](#aks) above. On AKS Automatic, also override the default `tolerations` on the upstream `istio-cni` and `ztunnel` Helm charts with explicit keyed tolerations to satisfy the cluster-wide `aks-managed-critical-addons-only` admission policy.
+- **Deployment Safeguards and admission policies:** Exclude `istio-system` from AKS Deployment Safeguards (or set Deployment Safeguards to `Warn` mode on AKS Standard clusters) as described in the Deployment Safeguards note under [AKS](#aks) above. On AKS Automatic, also [override the default `tolerations`](#setting-tolerations-on-aks-automatic) on the upstream `istio-cni` and `ztunnel` Helm charts.
+
+### Setting tolerations on AKS Automatic
+
+By default, the `istio/cni` and `istio/ztunnel` charts tolerate `CriticalAddonsOnly`, and tolerate all `NoSchedule` and `NoExecute` taints without setting a `key`. AKS Automatic rejects both. To override these defaults, save the following values as `aks-automatic-values.yaml`, with one entry for each custom taint on your node pools:
+
+{{< text yaml >}}
+tolerations:
+- key: <taint-key>
+  operator: Exists
+  effect: NoSchedule
+{{< /text >}}
+
+If your node pools have no custom taints, set `tolerations: []` instead. Kubernetes [automatically adds tolerations](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/#taints-and-tolerations) for node conditions, such as `node.kubernetes.io/disk-pressure`, to `DaemonSet` pods.
+
+Both charts read the same top-level `tolerations` value, so add `-f aks-automatic-values.yaml` to the `helm install` command for each chart.
 
 ### Using Gateway API with Azure
 
