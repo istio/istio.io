@@ -237,31 +237,31 @@ clusterIpv4Cidr: 10.4.0.0/14
 servicesIpv4Cidr: 10.7.240.0/20
 ENDSNIP
 
-snip_kubenet_1() {
+snip_azure_cni_overlay_1() {
 az aks show --resource-group "${RESOURCE_GROUP}" --name "${CLUSTER}" | grep Cidr
 }
 
-! IFS=$'\n' read -r -d '' snip_kubenet_1_out <<\ENDSNIP
+! IFS=$'\n' read -r -d '' snip_azure_cni_overlay_1_out <<\ENDSNIP
     "podCidr": "10.244.0.0/16",
     "podCidrs": [
     "serviceCidr": "10.0.0.0/16",
     "serviceCidrs": [
 ENDSNIP
 
-snip_azure_cni_1() {
+snip_azure_cni_nonoverlay_1() {
 az aks show --resource-group "${RESOURCE_GROUP}" --name "${CLUSTER}" | grep serviceCidr
 }
 
-! IFS=$'\n' read -r -d '' snip_azure_cni_1_out <<\ENDSNIP
+! IFS=$'\n' read -r -d '' snip_azure_cni_nonoverlay_1_out <<\ENDSNIP
     "serviceCidr": "10.0.0.0/16",
     "serviceCidrs": [
 ENDSNIP
 
-snip_azure_cni_2() {
+snip_azure_cni_nonoverlay_2() {
 az aks show --resource-group "${RESOURCE_GROUP}" --name "${CLUSTER}" | grep nodeResourceGroup
 }
 
-! IFS=$'\n' read -r -d '' snip_azure_cni_2_out <<\ENDSNIP
+! IFS=$'\n' read -r -d '' snip_azure_cni_nonoverlay_2_out <<\ENDSNIP
   "nodeResourceGroup": "MC_user-rg_user-cluster_region",
   "nodeResourceGroupProfile": null,
 az network vnet list -g MC_user-rg_user-cluster_region | grep name
